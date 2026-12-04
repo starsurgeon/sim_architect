@@ -1,0 +1,77 @@
+@startuml 04_domains
+!include style.iuml
+left to right direction
+package "sim_entities" {
+ class "Entity" as Entity {
+   entityId : EntityId
+   classification : EntityKind
+ }
+ class "MotionState" as Motion {
+   position : Position
+   groundTrack : GroundTrackTrue
+   speed : SpeedWithKind
+ }
+ class "FlightState" as FlightState {
+   altitude : AltitudeWithReference
+ }
+ Entity "1" o-- "0..1" Motion
+ Entity "1" o-- "0..1" FlightState
+}
+package "sim_environment" {
+ class "WeatherObservation" as Weather {
+   observationId : ObservationId
+   validity : TimeInterval
+   coverage : SpatialCoverage
+   wind / visibility : fachliche Werte
+ }
+ class "WeatherField" as Field {
+   fieldId : FieldId
+   validity : TimeInterval
+   gridOrCoverage : SpatialCoverage
+ }
+ Field "0..1" o-- "0..*" Weather : fachlich zugeordnet
+}
+package "sim_communications" {
+ class "RadioTransmission" as Radio {
+   transmissionId : TransmissionId
+   channel : ChannelId
+   sender : ParticipantRef
+   occurredAt : TimePoint
+   contentRef : ContentReference
+ }
+ class "ChannelState" as Channel {
+   channelId : ChannelId
+   participants : ParticipantRefs
+ }
+ Radio "0..*" --> "0..1" Channel : zugeordnet
+}
+package "sim_scenario" {
+ class "ScenarioMetadata" as Meta {
+   scenarioId : ScenarioId
+   callsign / role : Text
+ }
+ class "Group" as Group {
+   groupId : GroupId
+   members : EntityIds
+ }
+ Meta --> Entity : Korrelation über eigene ID
+ Group --> Entity : Mitgliedschaft über IDs
+}
+class "ObservationContext\n<<sim_types>>" as Context {
+   contributionId : ContributionId
+   sourceKey : opaker SourceObjectKey
+   sessionEpoch : Epoch
+   sequence : SourceSequence
+   time : TimeContext
+   quality : QualityStatus
+}
+Context <.. Motion : begleitet Quellenbeitrag
+Context <.. Weather
+Context <.. Radio
+note bottom of Context
+Keine SEN- oder generierten FOM-Typen.
+Zeitkontext enthält Uhrdomäne und Laufkennung.
+Unbekannt, veraltet und nicht unterstützt sind explizite Zustände.
+Ein fachliches Entity kann Beiträge mehrerer Quellen haben.
+end note
+@enduml

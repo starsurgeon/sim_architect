@@ -1,0 +1,32 @@
+@startuml 11_binding_states
+!include style.iuml
+hide empty description
+[*] --> Discovered
+state "Entdeckt" as Discovered
+state "Unversorgt" as Unmapped
+state "Wartet auf Plugin" as Waiting
+state "Wird angebunden" as Attaching
+state "Aktiv" as Active
+state "Veraltet / getrennt" as Stale
+state "Entfernt" as Removed
+Discovered --> Unmapped : kein eindeutiges Mapping
+Discovered --> Waiting : kompatibles Mapping
+Unmapped --> Waiting : Rescan findet Mapping
+Waiting --> Attaching : Factory bereit; Identität noch gültig
+Attaching --> Active : Initialstand und Feed bereit
+Attaching --> Unmapped : Mapping / Bindung fehlerhaft
+Active --> Stale : Quelle getrennt / Frische verloren
+Stale --> Active : gleiche Sitzung erfolgreich resynchronisiert
+Discovered --> Removed : Objekt entfernt
+Unmapped --> Removed : Objekt entfernt
+Waiting --> Removed : Objekt entfernt
+Attaching --> Removed : Objekt entfernt
+Active --> Removed : Objekt entfernt
+Stale --> Removed : neue Sitzung oder explizit entfernt
+Removed --> [*]
+note bottom of Stale
+Neue Epoch erzeugt eine neue Bindung.
+Verspätete Callbacks alter Generationen werden verworfen.
+Ein Verbindungsverlust ist keine bestätigte Objektlöschung.
+end note
+@enduml

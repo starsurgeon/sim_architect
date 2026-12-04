@@ -1,0 +1,21 @@
+# Docker Desktop stellt die Engine bereit. MobaXterm/VS Code verwenden diese
+# über die WSL-Integration; in WSL wird keine zweite Docker-Engine installiert.
+services:
+  backend-dev:
+    image: sim-backend-dev:debian12-gcc12
+    build:
+      context: .
+      dockerfile: .devcontainer/Dockerfile
+      args:
+        USER_UID: "${LOCAL_UID:-1000}"
+        USER_GID: "${LOCAL_GID:-1000}"
+    working_dir: /workspace
+    volumes:
+      - type: bind
+        source: .
+        target: /workspace
+    cap_add:
+      - SYS_PTRACE
+    init: true
+    stdin_open: true
+    tty: true

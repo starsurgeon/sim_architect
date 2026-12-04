@@ -1,0 +1,27 @@
+@startuml 10_library_states
+!include style.iuml
+hide empty description
+[*] --> Catalogued : Metadaten erfasst
+state "Erfasst" as Catalogued
+state "Kompatibel" as Eligible
+state "Inkompatibel / gesperrt" as Rejected
+state "Lädt" as Loading
+state "Bereit und gepinnt" as Ready
+state "Laden fehlgeschlagen" as Failed
+Catalogued --> Eligible : API / Buildprofil zulässig
+Catalogued --> Rejected : Prüfung nicht bestanden
+Eligible --> Loading : erster Bedarf
+Loading --> Ready : Factory verfügbar
+Loading --> Failed : Laden / Initialisieren fehlschlägt
+Failed --> Loading : ausdrücklich erlaubter Wiederholungsversuch
+Ready --> Ready : weitere Handler erzeugen / zerstören
+Ready --> [*] : Prozess endet
+Rejected --> [*] : Prozess endet
+Eligible --> [*] : Prozess endet
+Failed --> [*] : Prozess endet
+note right of Ready
+Kein Laufzeit-Unload.
+Typregistrierung, Fabriken und Callbacks
+können weiterhin auf Bibliothekscode verweisen.
+end note
+@enduml

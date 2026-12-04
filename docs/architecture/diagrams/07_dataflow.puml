@@ -1,0 +1,36 @@
+@startuml 07_dataflow
+!include style.iuml
+top to bottom direction
+component "Quellenadapter / Mapping\nnormalisiert fachliche Daten" as Adapter
+queue "Zustands-Updates\nbegrenzt; ersetzbare Vollstände\noder gesicherte Deltafolge" as SQ
+queue "Ereignis-Feed\nSequenz, Cursor, Deduplikation\nLücken explizit" as EQ
+component "Application\nIdentität, Zeit, Qualität\nAuswahl- und Zusammenführungsregeln" as App
+component "sim_state\nQuellenbeiträge und\naktueller Anwendungszustand" as State
+component "sim_event_store\nEreignisverlauf und\nAufbewahrungsregeln" as Events
+component "ProjectionService\nEntityView, WeatherView\nGroupView, CommunicationView" as Proj
+interface "sim_presentation_api" as API
+component "Qt-ViewModels / QML" as Qt
+component "Optionaler Stream-Pfad\nAudio-/Medienpuffer\nseparat ausgehandelt" as Stream #F1F1F1
+Adapter --> SQ : Zustand
+Adapter --> EQ : Ereignis
+SQ --> App
+EQ --> App
+App --> State : normalisierte Beiträge anwenden
+App --> Events : Ereignis übernehmen
+State --> Proj : unveränderliche Lesestände
+Events --> Proj : Ereignisse ab Cursor
+Proj --> API : Ansichten / Änderungsfeeds
+API --> Qt
+Adapter ..> Stream : Stream-Referenz und Medien
+Stream ..> Qt : eigener Konsument
+note bottom of Events
+Ersetzung alter Snapshots gilt nicht für Funksprüche.
+Bei Überlast: vereinbarte Rückstau-, Wiederholungs- oder Lückenregel.
+Aufbewahrung bleibt bei Objektentfernung wirksam.
+end note
+note bottom of State
+Letzter Vollstand ist ersetzbar.
+Deltas nur zusammenführen, wenn die Semantik erhalten bleibt;
+sonst Sequenzlücke erkennen und resynchronisieren.
+end note
+@enduml

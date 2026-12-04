@@ -1,0 +1,46 @@
+@startuml 03_ports
+!include style.iuml
+left to right direction
+package "sim_source_api" {
+ interface "IBackendFactory" as Factory
+ interface "IBackendSession" as Session
+ interface "ISourceSink" as Sink
+}
+package "Fachmodule: eigene Integrationsports" {
+ interface "IEntityObservationSink" as EntSink
+ interface "IEnvironmentObservationSink" as EnvSink
+ interface "ICommunicationEventSink" as ComSink
+ interface "IFlightControl" as Flight
+ interface "IScenarioCatalog" as ScenarioPort
+}
+package "sim_presentation_api" {
+ interface "IPresentationQueries" as Queries
+ interface "IUserCommands" as UserCommands
+}
+class "BackendSession\n<<Adapterimplementierung>>" as Backend
+class "ApplicationService" as App
+class "ProjectionService" as Proj
+class "QtViewModels" as VM
+Backend ..|> Session
+Backend ..|> Flight
+App ..|> Sink
+App ..|> EntSink
+App ..|> EnvSink
+App ..|> ComSink
+App ..|> UserCommands
+Proj ..|> Queries
+App --> Flight : nutzt angebotene Fähigkeit
+App --> ScenarioPort : nutzt
+App --> Proj : liefert Anwendungszustand
+Backend --> EntSink : liefert Werte
+Backend --> EnvSink : liefert Werte
+Backend --> ComSink : liefert Ereignisse
+VM --> Queries
+VM --> UserCommands
+Factory --> Session : erzeugt
+note bottom of Session
+Gemeinsame Quellen-API enthält keine universelle
+Payload-Liste aller Fachbereiche.
+Fachliche Feeds und Befehle gehören ihren Modulen.
+end note
+@enduml

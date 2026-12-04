@@ -1,0 +1,56 @@
+@startuml 02_packages
+!include style.iuml
+top to bottom direction
+package "sim_types" as Types #EAF6EF
+package "Fachmodule" as Domains {
+ package "sim_entities" as Entities
+ package "sim_environment" as Env
+ package "sim_communications" as Comms
+ package "sim_scenario" as Scenario
+}
+Domains ..> Types : gemeinsame Werttypen
+package "sim_source_api" as Source #EAF6EF
+package "sim_presentation_api" as View #EAF6EF
+package "sim_state" as State
+package "sim_event_store" as Events
+package "sim_application" as App
+package "sim_qt" as Qt #EAF2F9
+package "Integrationsbereich" {
+ package "sim_plugin_host" as Host
+ package "sim_backend_sen" as Sen
+ package "sim_sen_plugin_sdk" as SDK
+ package "sim_mapping_sen_<profil>" as Mapper
+ package "sim_adapter_catalog" as Catalog
+ package "Weitere Backend-Plugins" as Others
+}
+package "sim_studio\nComposition Root" as Root #FFF6DF
+Source ..> Types
+View ..> Domains
+State ..> Domains
+Events ..> Domains
+App ..> State
+App ..> Events
+App ..> Domains
+App ..> Source
+App ..> View
+Qt ..> View
+Host ..> Source
+Sen ..> Source
+Sen ..> SDK
+Mapper ..> SDK
+Mapper ..> Domains
+Catalog ..> Source
+Catalog ..> Scenario
+Others ..> Source
+SDK ..> Source
+SDK ..> Domains
+Root ..> App
+Root ..> Qt
+Root ..> Host
+note bottom of Root
+Gestrichelte Pfeile: erlaubte Quellcode-Abhängigkeiten.
+Implementierungen werden zur Laufzeit über Factories verbunden.
+Alle fachlichen Module dürfen sim_types verwenden.
+Externe SDKs sind nur in der Infrastruktur zulässig.
+end note
+@enduml

@@ -1,0 +1,45 @@
+{
+  "name": "SIM Backend - Debian 12 / GCC 12 / LLVM 23",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "developer",
+  "updateRemoteUserUID": true,
+  "init": true,
+  "capAdd": [
+    "SYS_PTRACE"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "llvm-vs-code-extensions.vscode-clangd"
+      ],
+      "settings": {
+        "cmake.useCMakePresets": "always",
+        "cmake.configureOnOpen": false,
+        "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+        "files.eol": "\n",
+        "clangd.path": "/usr/bin/clangd-23",
+        "clangd.arguments": [
+          "--background-index",
+          "--clang-tidy",
+          "--query-driver=/usr/bin/g++-12,/usr/bin/gcc-12"
+        ],
+        "clangd.checkUpdates": false,
+        "C_Cpp.intelliSenseEngine": "disabled",
+        "editor.formatOnSave": true,
+        "[cpp]": {
+          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+        },
+        "[c]": {
+          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+        }
+      }
+    }
+  }
+}

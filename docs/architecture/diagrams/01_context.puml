@@ -1,0 +1,30 @@
+@startuml 01_context
+!include style.iuml
+top to bottom direction
+actor "Bediener" as User
+component "Externe SE\nmehrere SEN-Busse\nVerantwortung: SE-Anbieter" as SE #F4EDE6
+component "Weitere externe\nBackends" as Other #F4EDE6
+artifact "Lokaler Szenariokatalog" as File
+package "Eigene Anwendung" {
+  component "SEN-Backend-Plugin\n+ Produkt-Mappings" as Sen
+  component "Weitere Quellenadapter" as Adapters
+  component "Anwendungskern\nDomänen, Zustand, Ereignisse\nAnwendungsfälle und Projektionen" as Core #EAF6EF
+  component "Qt / QML\nPräsentation" as UI
+  Sen -right-> Core : normalisierte Beobachtungen\nund Befehlsergebnisse
+  Core -left-> Sen : fachliche Aufträge
+  Adapters --> Core : eigene Quellenverträge
+  Core --> Adapters : fachliche Aufträge
+  Core -right-> UI : Ansichten und Ereignisse
+  UI -left-> Core : Benutzerabsichten
+}
+SE --> Sen : Discovery, Zustand, Ereignisse
+Sen --> SE : unterstützte Steueraufrufe
+Other --> Adapters
+File <--> Adapters : Metadaten lesen / schreiben
+User --> UI
+note bottom of Core
+Eigene Verträge und Begriffe.
+SE-Eigentum, SEN-Typen und FOM-Semantik
+werden an der Integrationsgrenze getrennt.
+end note
+@enduml

@@ -1,0 +1,36 @@
+@startuml 09_lifecycle
+!include style.iuml
+autonumber
+participant "SEN / Discovery" as D
+participant "Bindungsverwaltung" as B
+participant "Handler" as H
+participant "Application / State" as A
+participant "Plugin-Registry" as R
+== Explizite Objektentfernung ==
+D -> B : Objekt entfernt(Quellenschlüssel, Generation)
+B -> H : detach; neue Aufträge sperren
+H -> H : Subscriptions / Callbacks lösen; ausstehende Aufrufe beenden
+H ->> A : Quellenbeiträge zurückziehen; Auftragsausgänge melden
+B -> B : Handler durch erzeugende Factory zerstören
+A -> A : andere Beiträge neu zusammenführen
+note over A
+Andere Quellen / Katalogeinträge bleiben erhalten.
+Ereignishistorie folgt der Aufbewahrungsregel.
+end note
+== Verbindungsverlust und neue Sitzung ==
+D -> B : Verbindung verloren(Epoch e)
+B ->> A : Quelle nicht verfügbar; offene Ausgänge ggf. unbekannt
+A -> A : letzte Werte als veraltet markieren; Routing sperren
+D -> B : neue Sitzung(Epoch e+1); Bestand neu entdecken
+B -> B : neue Bindungen; alte Generationen verwerfen
+B ->> A : frische Beiträge / neue Zuständigkeit
+== Passendes Plugin später verfügbar ==
+R -> B : Registry nach explizitem Rescan aktualisiert
+B -> B : noch vorhandene unversorgte Bindungen neu prüfen
+B -> R : eindeutiges Mapping anfordern
+note over B,R
+Ladevorgang entspricht Sequenz 06.
+Kein automatischer Austausch aktiver Mappings.
+Geladene Bibliotheken bleiben bis Prozessende gepinnt.
+end note
+@enduml

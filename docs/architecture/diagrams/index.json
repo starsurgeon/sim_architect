@@ -1,0 +1,62 @@
+[
+  {
+    "id": "01_context",
+    "title": "Systemkontext und Verantwortung",
+    "kind": "Komponentendiagramm"
+  },
+  {
+    "id": "02_packages",
+    "title": "Bibliotheken und erlaubte Abhängigkeiten",
+    "kind": "Paketdiagramm"
+  },
+  {
+    "id": "03_ports",
+    "title": "Technologieunabhängige Ports und Anwendungsfälle",
+    "kind": "Klassendiagramm"
+  },
+  {
+    "id": "04_domains",
+    "title": "Fachliche Modelle für Entitäten Umwelt und Kommunikation",
+    "kind": "Klassendiagramm"
+  },
+  {
+    "id": "05_plugins",
+    "title": "Backend- und Mapping-Plugins hinter der Integrationsgrenze",
+    "kind": "Komponentendiagramm"
+  },
+  {
+    "id": "06_discovery",
+    "title": "Discovery und bedarfsgerechtes Laden",
+    "kind": "Sequenzdiagramm"
+  },
+  {
+    "id": "07_dataflow",
+    "title": "Getrennte Pfade für Zustand Ereignisse und Streams",
+    "kind": "Komponentendiagramm"
+  },
+  {
+    "id": "08_commands",
+    "title": "Asynchroner Steuerauftrag und beobachtete Wirkung",
+    "kind": "Sequenzdiagramm"
+  },
+  {
+    "id": "09_lifecycle",
+    "title": "Entfernung Wiederverbindung und erneute Plugin-Prüfung",
+    "kind": "Sequenzdiagramm"
+  },
+  {
+    "id": "10_library_states",
+    "title": "Zustände einer Plugin-Bibliothek",
+    "kind": "Zustandsdiagramm"
+  },
+  {
+    "id": "11_binding_states",
+    "title": "Zustände einer Objektbindung",
+    "kind": "Zustandsdiagramm"
+  },
+  {
+    "id": "12_runtime",
+    "title": "Prozesse Threads und Verantwortlichkeit",
+    "kind": "Deploymentdiagramm"
+  }
+]

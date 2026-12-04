@@ -1,0 +1,39 @@
+@startuml 05_plugins
+!include style.iuml
+top to bottom direction
+component "Composition Root" as Root
+component "sim_plugin_host\nRegistry, Kompatibilität, Library Pins" as Host
+artifact "Plugin-Metadaten\nIDs, API, Buildprofil, FOM-Profil" as Manifest
+interface "IBackendFactory\n<<eigene Source API>>" as Factory
+package "SEN-Integrationsbereich: SEN darf hier bekannt sein" {
+ component "sim_backend_sen\nVerbindungen, Busse, Discovery\nResolver und Handlerverwaltung" as Backend
+ interface "ISenMapperFactory\n<<sim_sen_plugin_sdk>>" as MF
+ component "sim_mapping_sen_profil_a\nProdukt-Mapping" as MA
+ component "sim_mapping_sen_profil_b\nProdukt-Mapping" as MB
+ component "Objekt- / Fähigkeits-Handler\nmehrere Instanzen je Plugin" as Handler
+ artifact "SEN-SDK + generierte\nFOM-Bindings" as Bindings #F4EDE6
+ Backend --> MF : kompatible Factory wählen
+ MA ..|> MF
+ MB ..|> MF
+ MA --> Handler : erzeugt und zerstört
+ MB --> Handler : erzeugt und zerstört
+ Handler ..> Bindings : privat
+ Backend ..> Bindings : privat
+}
+interface "Fachliche Feeds und Befehle\n<<eigene Verträge>>" as Boundary
+component "Application / State" as App #EAF6EF
+Root --> Host : Backends konfigurieren
+Host --> Manifest : Metadaten lesen
+Host --> Factory : Backend erzeugen
+Backend ..|> Factory
+Backend --> Host : Mapping-Bibliothek anfordern
+Handler --> Boundary : Beobachtungen / Resultate
+Boundary --> App
+App --> Boundary : fachliche Aufträge
+note bottom of Handler
+Handler ist eine technische Bindung, kein fachliches Entity.
+Mehrere Handler können zu einem Entity beitragen.
+Fabriken / Instanzen werden vom erzeugenden Modul zerstört.
+Bibliotheken bleiben bis Prozessende geladen.
+end note
+@enduml

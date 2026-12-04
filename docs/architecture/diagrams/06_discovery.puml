@@ -1,0 +1,40 @@
+@startuml 06_discovery
+!include style.iuml
+autonumber
+participant "SEN-Runner\nDiscovery" as D
+participant "Resolver" as R
+participant "Plugin-Host\nLoader-Worker" as H
+participant "Mapping-Plugin" as P
+participant "SEN-Runner\nBindungsverwaltung" as B
+participant "Application" as A
+== Start: Backend aktiv, Mapping-Metadaten bekannt ==
+D -> R : Objekt entdeckt(Quellenschlüssel, Generation, Typbeschreibung)
+R -> H : kompatible Kandidaten aus Metadaten bestimmen
+alt kein eindeutiger kompatibler Kandidat
+ H --> R : fehlt / inkompatibel / mehrdeutig
+ R -> R : unversorgte Bindung registrieren
+ R -> A : Quellen-Diagnose, keine erfundenen Fachdaten
+else eindeutiges Mapping
+ R ->> H : Bibliothek bereitstellen (Ladeauftrag zusammenfassen)
+ H -> H : API / Buildprofil prüfen; einmal laden
+ H -> P : Factory initialisieren
+ H ->> B : Factory bereit; Attach-Auftrag mit Generation
+ B -> B : Existenz, Epoch und Generation erneut prüfen
+ alt Objekt inzwischen entfernt oder Sitzung ersetzt
+  B -> B : Attach verwerfen; kein Handler aktivieren
+ else Objekt weiterhin gültig
+  B -> P : Bindung herstellen, Typ-/Proxyvorbedingung prüfen
+  P -> P : Initialstand und Feed herstellen; Lücken ggf. melden
+  P ->> A : initiale fachliche Beobachtungen
+  P ->> A : folgende Änderungen / Ereignisse
+ end
+end
+note over H,P
+Datei-I/O und Bibliotheksladen außerhalb zeitkritischer Discovery.
+SEN-Zugriffe und Subscription-Lebensdauer im zuständigen Runner.
+end note
+note over P,B
+OD-01: späte Registrierung typisierter SEN-Bindings mit 0.7.1 prüfen.
+Dieser Ablauf beschreibt das Ziel, noch keinen Nachweis dafür.
+end note
+@enduml

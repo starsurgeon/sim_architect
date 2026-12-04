@@ -1,0 +1,90 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "backend: configure",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--preset",
+        "gcc12-debug"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "backend: build",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "gcc12-debug"
+      ],
+      "dependsOn": "backend: configure",
+      "problemMatcher": [
+        "$gcc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "backend: test",
+      "type": "process",
+      "command": "ctest",
+      "args": [
+        "--preset",
+        "gcc12-debug"
+      ],
+      "dependsOn": "backend: build",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "backend: format check",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "scripts/quality.py",
+        "format"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "backend: format apply",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "scripts/quality.py",
+        "format",
+        "--write"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "backend: clang-tidy",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "scripts/quality.py",
+        "tidy"
+      ],
+      "dependsOn": "backend: configure",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "backend: clangd check",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "scripts/quality.py",
+        "clangd-check"
+      ],
+      "dependsOn": "backend: configure",
+      "problemMatcher": []
+    }
+  ]
+}

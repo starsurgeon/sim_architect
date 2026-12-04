@@ -1,0 +1,11 @@
+/build/
+/out/
+CMakeUserPresets.json
+__pycache__/
+*.pyc
+/.cache/
+/VALIDATION-*.log
+/*.zip
+/.env
+/.env.*
+!/.env.example

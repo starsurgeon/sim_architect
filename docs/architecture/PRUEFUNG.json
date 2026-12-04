@@ -1,0 +1,25 @@
+{
+  "document": "SIM Architektur UML",
+  "version": "1.0",
+  "date": "2026-12-04",
+  "pdf_pages": 18,
+  "uml_diagrams": 12,
+  "plantuml_version": "1.2025.10",
+  "checks": [
+    "PlantUML syntax check",
+    "12 SVG and PNG renders generated locally",
+    "PDF with vector diagrams reopened and text checked",
+    "All 18 PDF pages rendered with Poppler and visually reviewed",
+    "Detailed review of ports, discovery, commands and acceptance pages",
+    "No application implementation generated"
+  ],
+  "open_decisions": [
+    "OD-01",
+    "OD-02",
+    "OD-03",
+    "OD-04",
+    "OD-05",
+    "OD-06",
+    "OD-07"
+  ]
+}

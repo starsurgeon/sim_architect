@@ -1,0 +1,85 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "gcc12-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "/usr/bin/gcc-12",
+        "CMAKE_CXX_COMPILER": "/usr/bin/g++-12",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "gcc12-debug",
+      "displayName": "Debian 12 / GCC 12 / Debug",
+      "inherits": "gcc12-base",
+      "binaryDir": "${sourceDir}/build/gcc12-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "gcc12-release",
+      "displayName": "Debian 12 / GCC 12 / Release",
+      "inherits": "gcc12-base",
+      "binaryDir": "${sourceDir}/build/gcc12-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "gcc12-sanitize",
+      "displayName": "Debian 12 / GCC 12 / ASan + UBSan",
+      "inherits": "gcc12-base",
+      "binaryDir": "${sourceDir}/build/gcc12-sanitize",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SIM_ENABLE_SANITIZERS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "gcc12-debug",
+      "configurePreset": "gcc12-debug"
+    },
+    {
+      "name": "gcc12-release",
+      "configurePreset": "gcc12-release"
+    },
+    {
+      "name": "gcc12-sanitize",
+      "configurePreset": "gcc12-sanitize"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "gcc12-debug",
+      "configurePreset": "gcc12-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc12-release",
+      "configurePreset": "gcc12-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc12-sanitize",
+      "configurePreset": "gcc12-sanitize",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

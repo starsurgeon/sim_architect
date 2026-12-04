@@ -1,0 +1,41 @@
+@startuml 12_runtime
+!include style.iuml
+top to bottom direction
+node "SE-Anbieter\nseparater Prozess / Rechner" as Remote {
+ component "SE-Projekt\nSEN-Busse A ... N" as SE
+}
+node "Eigene Applikation / ein Prozess" as Own {
+ node "GUI-Thread" as GUI {
+  component "Qt-Modelle / ViewModels / QML" as UI
+ }
+ node "Application-Worker\nein Schreiber für State / Ereignisannahme" as AW {
+  component "Anwendungsfälle, State\nEventStore, Projektionen" as App
+ }
+ node "Loader-Worker" as LW {
+  component "Plugin-Host\nMetadaten und Laden" as PH
+ }
+ node "SEN-Runner je betreuter Busgruppe" as SR {
+  component "Discovery, native Proxies\nMapping-Handler / Subscriptions" as SB
+ }
+ node "Dateiquellen-Worker" as FW {
+  component "Katalogadapter" as CA
+ }
+ artifact "Backend- und Mapping-Bibliotheken\nprozessweit geladen und gepinnt" as Lib
+ UI --> App : begrenzte Command-Queue
+ App --> UI : immutable Ansichten + Ereignisfeed
+ SB --> App : eigene Beobachtungen / Resultate
+ App --> SB : eigene fachliche Aufträge
+ PH --> SB : Attach-Auftrag im SEN-Kontext
+ PH ..> Lib : Bibliotheken verwalten
+ SB ..> Lib : Plugin-Code ausführen
+ CA --> App : Katalogstände / Ergebnisse
+ App --> CA : Metadatenaufträge
+}
+SE <--> SB : SEN-Transport
+note bottom of Own
+Bibliotheksgrenzen legen keine Threadzahl fest.
+Mehrere Busse dürfen von einem Runner betreut werden.
+Native Objekte / SEN-Callbacks bleiben im zuständigen Kontext.
+Optionales persistentes I/O und Medien-I/O werden gesondert geplant.
+end note
+@enduml

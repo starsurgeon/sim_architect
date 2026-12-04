@@ -1,0 +1,44 @@
+@startuml 08_commands
+!include style.iuml
+autonumber
+actor "Bediener" as U
+participant "Qt / QML\nGUI-Thread" as Q
+participant "Application\nCommandService" as A
+participant "Routing / State" as S
+participant "Backend / Handler\nSEN-Runner" as B
+participant "Externe SE" as E
+U -> Q : fachlichen Sollwert anfordern
+Q ->> A : Auftrag(CommandId, EntityId, Fähigkeit, Sollwert, Bedingungen)
+A -> S : Zuständigkeit, Fähigkeit und lokale Bedingungen prüfen
+alt Auftrag lokal unzulässig
+ A ->> Q : Abgelehnt(Fehlercode)
+else zuständiger Anbieter vorhanden
+ S --> A : aktuelles Routing mit Generation / Berechtigung
+ A ->> B : fachlichen Auftrag ausführen
+ B -> B : Routing und unterstützte Remote-Bedingungen prüfen
+ B ->> E : produkt- / FOM-spezifischer Methodenaufruf
+ alt ausdrückliche Backend-Ablehnung
+  E -->> B : Ablehnung
+  B ->> A : Abgelehnt
+  A ->> Q : Auftragsstatus aktualisieren
+ else Annahme bestätigt
+  E -->> B : Annahme bestätigt
+  B ->> A : Vom Backend angenommen
+  A ->> Q : Annahme anzeigen; Istwert bleibt beobachtet
+  opt passende spätere Beobachtung vorhanden
+   E ->> B : beobachtete Zustandsänderung
+   B ->> A : normalisierte Beobachtung
+   A -> S : Istzustand aktualisieren
+   A ->> Q : neue Ansicht; ggf. Wirkung beobachtet
+  end
+ else Timeout / Verbindung verloren
+  B ->> A : Ausgang unbekannt
+  A ->> Q : Unbekannt; kein automatischer Schreib-Retry
+ end
+end
+note over A,E
+Annahme bestätigt keine physische Wirkung.
+Remote-CAS oder eindeutige Wirkungskorrelation nur zusagen,
+wenn der Backend-Vertrag sie tatsächlich unterstützt.
+end note
+@enduml

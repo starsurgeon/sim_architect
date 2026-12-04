@@ -1,0 +1,15 @@
+SIM Architektur UML - Entwurf 1.0 - 04.12.2026
+
+PDF: lesbare Gesamtbeschreibung im A3-Querformat mit Vektordiagrammen.
+HTML: offline lesbare Gesamtbeschreibung; Diagramme und PlantUML-Quellen sind eingebettet.
+diagrams/: zwölf editierbare PlantUML-Dateien, gemeinsame style.iuml und SVG-Exporte.
+
+Nur Architekturdokumentation; keine C++-, Qt-, SEN- oder Build-Implementierung.
+Die bestehenden Prototypen wurden nicht verändert.
+
+Die UML-Quellen wurden lokal mit PlantUML 1.2025.10 geprüft und gerendert.
+Zum erneuten Rendern ist PlantUML mit Graphviz-Unterstützung erforderlich.
+style.iuml liegt neben den .puml-Dateien. Die verwendeten Schriften dürfen lokal ersetzt werden.
+
+Offene technische Entscheidungen sind OD-01 bis OD-07.
+SEN 0.7.1 Late Binding und eine konkrete Plugin-ABI wurden durch dieses Modell nicht nachgewiesen.
