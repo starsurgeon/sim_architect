@@ -1,6 +1,19 @@
+# Das Backend braucht aktuell nur QtCore. Diese eigene Build-Stufe bezieht
+# exakt Qt 6.11.2 aus dem offiziellen Archiv; kein interner Conan-Server nötig.
+FROM debian:12-slim AS qt-builder
+ARG DEBIAN_FRONTEND=noninteractive
+ARG QT_BUILD_JOBS=2
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc-12 g++-12 cmake ninja-build python3 ca-certificates pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+COPY scripts/build_qt.py /tmp/build_qt.py
+RUN python3 /tmp/build_qt.py --prefix /opt/qt/6.11.2 \
+    --work-dir /tmp/qt-source --jobs ${QT_BUILD_JOBS} \
+    --cc /usr/bin/gcc-12 --cxx /usr/bin/g++-12
+
 # Ubuntu 24.04 ist der WSL-Host. Dieser Container liefert die Zielumgebung
 # Debian 12 / GCC 12 sowie eine einheitliche Versionslinie der Clang-Werkzeuge.
-FROM debian:12-slim
+FROM debian:12-slim AS development
 ARG DEBIAN_FRONTEND=noninteractive
 ARG LLVM_VERSION=23
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -18,14 +31,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-${LLVM_VERSION} 100 \
     && update-alternatives --install /usr/bin/clang-tidy clang-tidy /usr/bin/clang-tidy-${LLVM_VERSION} 100 \
     && rm -rf /var/lib/apt/lists/*
-# Conan bleibt vom Debian-System-Python getrennt. Qt wird über das Projekt
-# aus eurem konfigurierten Conan-Remote bezogen, nicht aus Debians Qt 6.4.
+# Conan bleibt für weitere Pakete und explizite Conan-Presets verfügbar.
+# Der normale Backend-Build verwendet die QtCore-SDK aus der ersten Stufe.
 RUN python3 -m venv /opt/conan \
     && /opt/conan/bin/pip install --no-cache-dir "conan>=2.20,<3"
 ENV PATH="/opt/conan/bin:${PATH}"
 # Der Cache liegt im beschreibbaren, Git-ignorierten Projekt-Buildordner und
 # bleibt damit auch bei einem Container-Neubau vorhanden.
 ENV CONAN_HOME=/workspace/build/conan-home
+COPY --from=qt-builder /opt/qt/6.11.2 /opt/qt/6.11.2
+ENV SIM_QT_PREFIX=/opt/qt/6.11.2
+ENV CMAKE_PREFIX_PATH=/opt/qt/6.11.2
 # Kein Build als root: erzeugte Dateien sollen dem Entwickler gehören.
 ARG USER_UID=1000
 ARG USER_GID=1000

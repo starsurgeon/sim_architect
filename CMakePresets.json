@@ -11,7 +11,6 @@
       "hidden": true,
       "generator": "Ninja",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "/usr/bin/gcc-12",
         "CMAKE_CXX_COMPILER": "/usr/bin/g++-12",
         "BUILD_TESTING": "ON"
       }
@@ -22,9 +21,9 @@
       "inherits": "gcc12-base",
       "binaryDir": "${sourceDir}/build/gcc12-debug",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
-      },
-      "toolchainFile": "${sourceDir}/build/conan/Debug/conan_toolchain.cmake"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_PREFIX_PATH": "$env{SIM_QT_PREFIX}"
+      }
     },
     {
       "name": "gcc12-release",
@@ -32,9 +31,9 @@
       "inherits": "gcc12-base",
       "binaryDir": "${sourceDir}/build/gcc12-release",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
-      },
-      "toolchainFile": "${sourceDir}/build/conan/Release/conan_toolchain.cmake"
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_PREFIX_PATH": "$env{SIM_QT_PREFIX}"
+      }
     },
     {
       "name": "gcc12-sanitize",
@@ -43,9 +42,55 @@
       "binaryDir": "${sourceDir}/build/gcc12-sanitize",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SIM_ENABLE_SANITIZERS": "ON"
+        "SIM_ENABLE_SANITIZERS": "ON",
+        "CMAKE_PREFIX_PATH": "$env{SIM_QT_PREFIX}"
+      }
+    },
+    {
+      "name": "gcc12-conan-debug",
+      "displayName": "Debian 12 / GCC 12 / Debug / Conan",
+      "inherits": "gcc12-base",
+      "binaryDir": "${sourceDir}/build/gcc12-conan-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_PREFIX_PATH": ""
       },
-      "toolchainFile": "${sourceDir}/build/conan/Debug/conan_toolchain.cmake"
+      "toolchainFile": "${sourceDir}/build/conan/Debug/conan_toolchain.cmake",
+      "environment": {
+        "SIM_QT_PREFIX": "",
+        "CMAKE_PREFIX_PATH": ""
+      }
+    },
+    {
+      "name": "gcc12-conan-release",
+      "displayName": "Debian 12 / GCC 12 / Release / Conan",
+      "inherits": "gcc12-base",
+      "binaryDir": "${sourceDir}/build/gcc12-conan-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_PREFIX_PATH": ""
+      },
+      "toolchainFile": "${sourceDir}/build/conan/Release/conan_toolchain.cmake",
+      "environment": {
+        "SIM_QT_PREFIX": "",
+        "CMAKE_PREFIX_PATH": ""
+      }
+    },
+    {
+      "name": "gcc12-conan-sanitize",
+      "displayName": "Debian 12 / GCC 12 / ASan + UBSan / Conan",
+      "inherits": "gcc12-base",
+      "binaryDir": "${sourceDir}/build/gcc12-conan-sanitize",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SIM_ENABLE_SANITIZERS": "ON",
+        "CMAKE_PREFIX_PATH": ""
+      },
+      "toolchainFile": "${sourceDir}/build/conan/Debug/conan_toolchain.cmake",
+      "environment": {
+        "SIM_QT_PREFIX": "",
+        "CMAKE_PREFIX_PATH": ""
+      }
     }
   ],
   "buildPresets": [
@@ -60,6 +105,18 @@
     {
       "name": "gcc12-sanitize",
       "configurePreset": "gcc12-sanitize"
+    },
+    {
+      "name": "gcc12-conan-debug",
+      "configurePreset": "gcc12-conan-debug"
+    },
+    {
+      "name": "gcc12-conan-release",
+      "configurePreset": "gcc12-conan-release"
+    },
+    {
+      "name": "gcc12-conan-sanitize",
+      "configurePreset": "gcc12-conan-sanitize"
     }
   ],
   "testPresets": [
@@ -80,6 +137,27 @@
     {
       "name": "gcc12-sanitize",
       "configurePreset": "gcc12-sanitize",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc12-conan-debug",
+      "configurePreset": "gcc12-conan-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc12-conan-release",
+      "configurePreset": "gcc12-conan-release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc12-conan-sanitize",
+      "configurePreset": "gcc12-conan-sanitize",
       "output": {
         "outputOnFailure": true
       }

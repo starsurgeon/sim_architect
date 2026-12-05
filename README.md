@@ -1,6 +1,6 @@
 # SIM Backend – Qt-Plugins und Ereignisse
 
-Stand 0.2: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Diese Stufe ersetzt den selbst entwickelten C-Plugin-Lader und das öffentliche poll() durch Qt-Plugins und ereignisgesteuerte Zustellung.
+Stand 0.2.1: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Diese Stufe ersetzt den selbst entwickelten C-Plugin-Lader und das öffentliche poll() durch Qt-Plugins und ereignisgesteuerte Zustellung.
 
 Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Producer-Thread, eine Konsolenprobe und Vertragstests. Er verarbeitet Quellenstatus und technische Diagnosen. SEN-0.7.1-Anbindung, Produkt-/FOM-Abbildung, fachliche Feeds, Datenaggregation und GUI werden anschließend schrittweise ergänzt.
 
@@ -22,7 +22,8 @@ Die Probe ist nicht gegen ein konkretes Plugin gelinkt. Die Anwendung lädt es �
 2. [Thread-Regeln und Stoppen](docs/THREADING.md): Welche Operation gehört in welchen Thread? Was garantiert finished()?
 3. [Entscheidung für Qt-Plugins](docs/adr/0002-qt-plugins-events.md): Warum entfallen C-ABI und öffentliches poll()?
 4. [Werkzeuge](docs/TOOLING.md): clangd, clang-format, clang-tidy.
-5. [Validierungsstand](VALIDATION.md): Tatsächlich geprüfte und noch offene Umgebungen.
+5. [Qt-Buildwege](docs/BUILDING.md): Container-SDK, direkter Quellbuild oder explizit Conan.
+6. [Validierungsstand](VALIDATION.md): Tatsächlich geprüfte und noch offene Umgebungen.
 
 Zum Lesen des Codes: zuerst Backend.hpp in sim_source_api, danach backend_probe/main.cpp, TestBackend.cpp und schließlich BackendRuntime.cpp. Die Kommentare erklären insbesondere Speicherbesitz, Threads, begrenzte Zustellung und Shutdown.
 
@@ -41,20 +42,15 @@ Bei einem vorhandenen Klon im Projektordner **git pull --ff-only** verwenden. Da
 
 In VS Code **Dev Containers: Reopen in Container** wählen; nach dieser Dockerfile-Änderung **Rebuild and Reopen in Container**. clangd übernimmt Vervollständigung/Diagnosen/Formatierung; Microsoft C/C++ bleibt für GDB vorhanden.
 
-## Qt aus Conan beziehen
+## Qt ohne internen Conan-Server
 
-Das Projekt benötigt **qt/6.11.2 mit shared=True**. Dynamische Qt-Plugins setzen eine dynamisch gelinkte Qt-Laufzeit voraus. Die Factory-Schnittstelle wird mit derselben kompatiblen C++-/Qt-Konfiguration wie die Anwendung gebaut. Conanfiles enthalten keine Zugangsdaten.
+Der Dev Container baut **QtCore 6.11.2 als Shared Library** aus dem offiziellen Qt-Quellarchiv. Die SHA-256-Prüfsumme ist im Buildskript festgelegt. Die SDK liegt im Container unter **/opt/qt/6.11.2**. Auf dem WSL-Host muss dafür kein Qt-Conan-Paket vorhanden sein.
 
-Der Container verwendet **/workspace/build/conan-home** als Cache. Er liegt im Git-ignorierten, beschreibbaren Projekt-Buildordner und überlebt einen Container-Neubau. Vorhandene Conan-Remotes aus Windows/WSL werden nicht automatisch in diesen Cache übernommen.
+Beim ersten Container-Neubau wird das etwa 48 MiB große Archiv heruntergeladen und QtCore kompiliert. Das dauert einige Minuten. Spätere Container-Builds verwenden die unveränderte Docker-Buildstufe aus dem Cache. GUI/QML-Module werden in dieser Backend-Stufe nicht benötigt.
 
-Falls euer Qt-Paket aus einem internen Remote kommt, dieses einmal **im Container** konfigurieren und dort über **conan remote login** anmelden. Remote-URL und Paketoptionen entsprechen eurer Infrastruktur. Beispiel mit durch eure Angaben zu ersetzenden Werten:
+Die normalen **gcc12-debug / gcc12-release / gcc12-sanitize**-Presets verwenden diese installierte SDK. Sie rufen Conan nicht auf. Conan ist im Container für weitere Pakete und die getrennten `gcc12-conan-*`-Presets weiterhin vorhanden.
 
-~~~bash
-conan remote add firmenpakete https://EURE-CONAN-REMOTE-URL
-conan remote login firmenpakete EUER-BENUTZERNAME
-~~~
-
-Der Paketname steht in conanfile.txt. Falls euer Paket User/Channel oder andere Optionen verwendet, dort bzw. im Hostprofil anpassen. Voreingestellt sind das reguläre Qt-Paket und shared=True; GUI/QML-Module werden in dieser Backend-Stufe weder gelinkt noch verwendet. **--build=missing** erlaubt einen Paketbuild, wenn kein passendes Binary verfügbar ist; ein vollständiger Qt-Build kann entsprechend dauern und Systemabhängigkeiten der gewählten Paketoptionen erfordern.
+**qt/6.11.2 ist im aktuell geprüften ConanCenter nicht verfügbar. --build=missing benötigt ein vorhandenes Rezept und kann dieses Problem nicht lösen.** Ein internes Rezept kann ausdrücklich mit dem Conan-Buildweg verwendet werden. Alle Details, einschließlich eines direkten WSL-Quellbuilds, stehen in [docs/BUILDING.md](docs/BUILDING.md).
 
 ## Bauen und ausführen
 
@@ -62,12 +58,10 @@ Im Terminal des Dev Containers:
 
 ~~~bash
 bash scripts/build.sh
-source build/conan/Debug/conanrun.sh
-build/gcc12-debug/bin/sim-backend-probe \
-  --plugin build/gcc12-debug/plugins/libsim_backend_test.so
+bash scripts/run-probe.sh
 ~~~
 
-build.sh bezieht die Abhängigkeiten, konfiguriert CMake, baut und führt CTest aus. Die Probe empfängt automatisch drei Heartbeats, fordert das Stoppen an und endet nach **final Stopped**. Es gibt keine Poll-Schleife.
+build.sh verwendet die installierte QtCore-SDK, konfiguriert CMake, baut und führt CTest aus. Die Probe empfängt automatisch drei Heartbeats, fordert das Stoppen an und endet nach **final Stopped**. Es gibt keine Poll-Schleife.
 
 Die Schritte einzeln:
 
@@ -77,7 +71,7 @@ cmake --build --preset gcc12-debug
 bash scripts/test.sh gcc12-debug
 ~~~
 
-Release: **bash scripts/build.sh gcc12-release**. Sanitizer: **bash scripts/build.sh gcc12-sanitize**. Die Conan-Profile für Host und Build sind ausdrücklich angegeben; ein globales Defaultprofil ist nicht erforderlich.
+Release: **bash scripts/build.sh gcc12-release**. Sanitizer: **bash scripts/build.sh gcc12-sanitize**. Die normalen Presets benötigen kein Conan-Profil.
 
 Aus der normalen WSL-Sitzung ohne geöffneten Dev Container:
 
@@ -95,11 +89,11 @@ cmake --build build/local
 ctest --test-dir build/local --output-on-failure
 ~~~
 
-Die gcc12-Presets erwarten ausdrücklich den vorher erzeugten Conan-Toolchainpfad. Für eine andere Qt-Installation deshalb einen eigenen Buildordner wie oben verwenden.
+Die normalen gcc12-Presets lesen **SIM_QT_PREFIX**. Im Container ist diese Variable bereits gesetzt. Nur die ausdrücklich benannten gcc12-conan-*-Presets benötigen den erzeugten Conan-Toolchainpfad.
 
 ## VS Code und Analyse
 
-- **Strg+Umschalt+B:** Conan-Abhängigkeiten beziehen, konfigurieren, bauen.
+- **Strg+Umschalt+B:** mit installierter QtCore-SDK konfigurieren und bauen.
 - **backend: test:** Build und CTest.
 - **F5:** Probe mit dem Test-Plugin unter GDB.
 - **backend: format check / format apply:** Formatstil prüfen/anwenden.

@@ -18,7 +18,7 @@ Das Produkt verwendet Qt ohnehin. Eigene Datenverträge und die Grenze gegenübe
 
 ## Konsequenzen
 
-Es gibt keine Zusage für beliebige Compiler-/STL-Kombinationen. Anwendung und Plugins müssen mit kompatiblen Paketen gebaut werden. Qt wird dynamisch gelinkt; Conan fordert shared=True an. Plugin-IID und Vertragsversion müssen zur virtuellen C++-Schnittstelle passen.
+Es gibt keine Zusage für beliebige Compiler-/STL-Kombinationen. Anwendung und Plugins müssen mit kompatiblen Paketen gebaut werden. Qt wird dynamisch gelinkt. Seit 0.2.1 liefert der Container standardmäßig eine aus offiziellen Quellen gebaute QtCore-SDK; beim optionalen Conan-Weg wird shared=True angefordert. Siehe [Buildwege](../BUILDING.md). Plugin-IID und Vertragsversion müssen zur virtuellen C++-Schnittstelle passen.
 
 Qt lädt Bibliotheken, entscheidet aber weder die fachliche Plugin-Auswahl noch die Thread-Ausführung gewöhnlicher Methoden. Diese Verantwortlichkeiten bleiben explizit in Catalog, Runtime und Adapter.
 

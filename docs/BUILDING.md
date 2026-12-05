@@ -1,0 +1,75 @@
+# Qt 6.11.2 beziehen und das Backend bauen
+
+## Warum der bisherige Conan-Aufruf scheiterte
+
+Conan unterscheidet ein Rezept von einem passenden Binärpaket. --build=missing kann ein fehlendes Binary aus einem vorhandenen Rezept bauen. Fehlt bereits qt/6.11.2 als Rezept in allen konfigurierten Remotes, gibt es nichts zu bauen.
+
+Am 05.12.2026 liefert der offizielle ConanCenter-Endpunkt für qt/6.11.2 HTTP 404. Für qt/6.11.3 ist ein Rezept vorhanden; auch die aktuelle Rezeptliste führt 6.11.3. Das Projekt bleibt bei der angeforderten Version 6.11.2. Ein Wechsel des Patchlevels ist eine gesonderte Entscheidung.
+
+Der Standardbuild wurde deshalb von Conan entkoppelt. QtCore kommt aus dem offiziellen, fest gepinnten Qt-Quellarchiv. WSL-Host, Container und Windows besitzen getrennte Paket-/Installationsumgebungen; ein Paket auf einem anderen Entwicklungsrechner wird nicht automatisch verfügbar.
+
+## Empfohlen: SDK im Dev Container
+
+Im Container-Neubau läuft eine eigene qt-builder-Stufe unter Debian 12/GCC 12:
+
+1. Offizielles qtbase-everywhere-src-6.11.2.tar.xz herunterladen.
+2. Gegen SHA-256 **5b2e00eccaf5a4d8c14134ffa0ea8dfd0a35ae1ffc7f8d87fa4305a1ed23cf22** prüfen.
+3. QtCore als Shared Library mit den zugehörigen moc-/rcc-Werkzeugen bauen. GUI, Netzwerk, SQL und andere hier unbenötigte Module bleiben abgeschaltet; notwendige kleine Drittbibliotheken stammen aus dem Qt-Archiv.
+4. Die installierte SDK nach /opt/qt/6.11.2 in das Entwicklungsimage übernehmen. Quellen und Qt-Buildobjekte bleiben in der Builder-Stufe.
+
+Damit benötigt der WSL-Host nur den Projektklon und den Zugriff auf Docker Desktop. In VS Code nach dem Update **Dev Containers: Rebuild and Reopen in Container** wählen.
+
+Im Container-Terminal:
+
+~~~bash
+bash scripts/build.sh
+bash scripts/run-probe.sh
+~~~
+
+Aus der normalen WSL-Sitzung ist **bash scripts/container-check.sh** der entsprechende Komplettlauf. Beim ersten Image-Build werden rund 48 MiB Qt-Quellen geladen und kompiliert; Folge-Builds nutzen den Docker-Layercache. Standardmäßig laufen zwei Qt-Buildjobs. Bei Bedarf kann **docker compose build --build-arg QT_BUILD_JOBS=4 backend-dev** verwendet werden.
+
+## Alternative: Qt direkt in WSL bauen
+
+Dieser Weg ist für Arbeit ohne Container gedacht. Er installiert eine lokale SDK ohne Conan. CMake ab 3.25, Ninja, Python 3 mit LZMA-Unterstützung, CA-Zertifikate sowie gcc-12/g++-12 müssen in dieser WSL-Distribution vorhanden sein. Er verwendet deren Compiler und damit deren Betriebssystemumgebung; ein Ubuntu-WSL-Build ist kein Debian-12-Test.
+
+Im Projektordner:
+
+~~~bash
+python3 scripts/build_qt.py \
+  --prefix "$HOME/.local/qt/6.11.2" \
+  --work-dir "$PWD/build/qt-source" \
+  --cc /usr/bin/gcc-12 --cxx /usr/bin/g++-12 --jobs 2
+export SIM_QT_PREFIX="$HOME/.local/qt/6.11.2"
+bash scripts/build.sh
+bash scripts/run-probe.sh
+~~~
+
+Der Quell-/Buildcache wird wiederverwendet; das Archiv wird vor Verwendung geprüft. Das Skript benötigt keine Administratorrechte für diesen lokalen Installationspfad. Eine vorhandene kompatible Shared-Qt-6.11.2-Installation kann ebenfalls über SIM_QT_PREFIX angegeben werden.
+
+## Optional: internes Conan-Rezept verwenden
+
+Conan bleibt ausdrücklich wählbar. conanfile.txt fordert qt/6.11.2 mit shared=True; ein Remote mit diesem Rezept muss vorhanden sein. Zugangsdaten gehören in die persönliche Conan-Konfiguration. Der Container hält seinen Conan-Cache unter /workspace/build/conan-home.
+
+Mit korrekt konfiguriertem Remote:
+
+~~~bash
+bash scripts/build.sh gcc12-conan-debug
+bash scripts/run-probe.sh gcc12-conan-debug
+~~~
+
+Die weiteren Presets heißen gcc12-conan-release und gcc12-conan-sanitize. Host-/Buildprofile liegen unter conan/profiles/gcc12. Ein fehlendes Rezept wird nicht stillschweigend durch eine andere Qt-Version ersetzt.
+
+## Buildverzeichnisse und Cache-Wechsel
+
+SDK-Builds verwenden build/gcc12-debug usw.; Conan-Builds verwenden build/gcc12-conan-debug usw. Dadurch teilen die beiden Verfahren keinen CMake-Cache. configure.sh erkennt außerdem den ersten Wechsel eines vorhandenen alten Buildordners und konfiguriert diesen einmal mit **cmake --fresh**. Dabei werden CMake-Cacheinformationen neu erzeugt; Quellen bleiben erhalten.
+
+SIM_QT_PREFIX dient der SDK-Suche. Conan-Presets unterdrücken diesen SDK-Suchpfad und verwenden ihre explizite Toolchain. Die Test-/Probe-Skripte aktivieren conanrun.sh nur bei den Conan-Presets. Die SDK-Binaries finden Qt über den von CMake gesetzten Build-RPATH.
+
+Eine spätere QML-Oberfläche benötigt zusätzlich passende Qt-GUI-/Declarative-Module. Die jetzige minimale SDK deckt gezielt die Backend-Stufe ab.
+
+## Quellen
+
+- [Conan: Rezeptauflösung und --build](https://docs.conan.io/2/reference/commands/install.html)
+- [Aktuelle Qt-Rezeptversionen in ConanCenter](https://github.com/conan-io/conan-center-index/blob/master/recipes/qt/config.yml)
+- [Offizielles Qt-6.11.2-Quellarchiv](https://download.qt.io/archive/qt/6.11/6.11.2/submodules/)
+- [Offizielle SHA-256-Datei](https://download.qt.io/archive/qt/6.11/6.11.2/submodules/qtbase-everywhere-src-6.11.2.tar.xz.sha256)

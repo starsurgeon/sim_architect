@@ -1,14 +1,14 @@
 {
   "date": "2026-12-05",
-  "stage": "backend foundation 0.2: Qt plugins and event delivery",
+  "stage": "backend foundation 0.2.1: installed QtCore SDK by default",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
   "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "native_tests": "3/3 suites passed; 54 new Qt plugin/event checks",
-  "sanitizers": "ASan + UBSan: 3/3 suites passed; QtCore not instrumented",
-  "cmake_package_consumer": "passed: find_package(SimBackend 0.2)",
+  "native_tests": "4/4 suites passed; 54 backend checks + 6 Qt setup tests",
+  "sanitizers": "Evidence from 0.2 unchanged C++ code: ASan + UBSan 3/3 suites passed",
+  "cmake_package_consumer": "Evidence from 0.2 unchanged API: passed find_package(SimBackend 0.2)",
   "tooling": {
     "llvm_major": 23,
     "format": "passed; original configuration unchanged",
@@ -17,6 +17,8 @@
   },
   "compose_config": "passed",
   "linux_gcc12_container": "not executed: agent WSL/Docker access denied",
-  "conan_qt_resolution": "prepared; internal remote not verified",
-  "sen_adapter": "next increment; not implemented"
+  "conan_qt_resolution": "ConanCenter qt/6.11.2 recipe: HTTP 404; optional internal recipe route retained",
+  "sen_adapter": "next increment; not implemented",
+  "qt_source_builder": "passed natively with existing official source/archive cache; pinned SHA-256 verified",
+  "default_qt_provider": "installed SDK; no Conan invocation"
 }

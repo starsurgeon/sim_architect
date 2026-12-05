@@ -1,5 +1,5 @@
 {
-  "name": "SIM Backend - Debian 12 / GCC 12 / LLVM 23",
+  "name": "SIM Backend - Debian 12 / GCC 12 / Qt 6.11.2 / LLVM 23",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
