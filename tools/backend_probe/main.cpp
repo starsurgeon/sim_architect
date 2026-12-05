@@ -6,7 +6,7 @@
 int main(int argc, char** argv)
 {
   QCoreApplication app(argc, argv);
-  const auto args = app.arguments();
+  const auto args = QCoreApplication::arguments();
   if (args.size() != 3 || args.at(1) != QStringLiteral("--plugin"))
   {
     std::cerr << "Aufruf: sim-backend-probe --plugin <Bibliothek>\n";
@@ -24,13 +24,17 @@ int main(int argc, char** argv)
         for (const auto& event : batch)
         {
           if (const auto* status = std::get_if<sim::source::SourceStatus>(&event))
+          {
             std::cout << "status " << status->sequence << " | " << status->detail << '\n';
+          }
           else
           {
             const auto& diagnostic = std::get<sim::source::Diagnostic>(event);
             std::cout << "diagnostic " << diagnostic.sequence << " | " << diagnostic.code << '\n';
             if (++heartbeats == 3)
+            {
               runtime.stop();
+            }
           }
         }
       });
@@ -38,15 +42,15 @@ int main(int argc, char** argv)
       &runtime, &sim::qt_runtime::BackendRuntime::finished, &app, [&](const sim::source::SourceStatus& terminal) {
         const bool ok = terminal.state == sim::source::SourceState::Stopped;
         std::cout << "final " << (ok ? "Stopped" : "Failed") << '\n';
-        app.exit(ok ? 0 : 1);
+        QCoreApplication::exit(ok ? 0 : 1);
       });
     QTimer::singleShot(5000, &app, [&] {
       std::cerr << "Timeout\n";
-      app.exit(1);
+      QCoreApplication::exit(1);
     });
     runtime.start(args.at(2), {{"probe-source"}, {}});
     // Die Eventloop schläft bis Arbeit vorliegt. Kein poll(), kein sleep-Loop.
-    return app.exec();
+    return QCoreApplication::exec();
   }
   catch (const std::exception& error)
   {

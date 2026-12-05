@@ -36,6 +36,7 @@ def main():
                        if p.suffix in {'.cpp', '.hpp', '.h', '.c'})
         cmd = [tool('CLANG_FORMAT', 'clang-format-23'), '--style=file']
         cmd += ['-i'] if args.write else ['--dry-run', '--Werror']
+        print('Analysiere ' + '\n'.join(str(f.relative_to(ROOT)) for f in files), flush=True)
         return subprocess.run(cmd + [str(p) for p in files], cwd=ROOT, check=False).returncode
     build = (ROOT / args.build_dir).resolve()
     if not (build / 'compile_commands.json').is_file():

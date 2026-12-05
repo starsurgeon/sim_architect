@@ -12,8 +12,13 @@ class TestSession final : public sim::source::IBackendSession
 public:
   explicit TestSession(sim::source::BackendConfig config)
     : config_(std::move(config))
-    , owner_(std::this_thread::get_id())
+    , owner(std::this_thread::get_id())
   {}
+
+  TestSession(const TestSession&) = delete;
+  TestSession& operator=(const TestSession&) = delete;
+  TestSession(TestSession&&) = delete;
+  TestSession& operator=(TestSession&&) = delete;
 
   ~TestSession() override
   {
@@ -24,25 +29,43 @@ public:
   {
     require_owner();
     if (started_)
+    {
       throw sim::source::BackendError("Test-Session bereits gestartet.");
+    }
     started_ = true;
-    if (config_.options.count("fail_start"))
+    if (config_.options.count("fail_start") != 0)
+    {
       throw sim::source::BackendError("Absichtlicher Startfehler.");
+    }
     sink_ = std::move(sink);
-    if (config_.options.count("burst"))
+    if (config_.options.count("burst") != 0)
     {
       for (unsigned n = 0; n < 1000; ++n)
+      {
         if (!diagnostic("test.burst", "Lasttest"))
+        {
           break;
+        }
+      }
       return;
     }
     sink_->publish(sim::source::SourceStatus{
-      config_.source, 1, ++sequence_, sim::source::SourceState::Starting, "Test-Backend startet."});
+      config_.source,
+      1,
+      ++sequence_,
+      sim::source::SourceState::Starting,
+      "Test-Backend startet.",
+    });
     // Dieser Thread steht stellvertretend für einen fremden Producer wie SEN.
     // Er kennt weder QObject noch GUI. Nur eigene Wertnachrichten verlassen ihn.
     producer_ = std::thread([this] {
       sink_->publish(sim::source::SourceStatus{
-        config_.source, 1, ++sequence_, sim::source::SourceState::Ready, "Test-Backend bereit."});
+        config_.source,
+        1,
+        ++sequence_,
+        sim::source::SourceState::Ready,
+        "Test-Backend bereit.",
+      });
       std::unique_lock<std::mutex> lock(mutex_);
       while (!condition_.wait_for(lock, std::chrono::milliseconds(10), [this] {
         return stopping_;
@@ -52,7 +75,9 @@ public:
         const bool accepted = diagnostic("test.heartbeat", "Nachricht aus echtem Producer-Thread.");
         lock.lock();
         if (!accepted)
+        {
           break;
+        }
       }
     });
   }
@@ -68,26 +93,30 @@ public:
     // Vor der Session-Zerstörung garantiert kein laufender Producer mehr.
     // Der Producer wartet niemals auf einen Rückruf aus dem Empfängerthread.
     if (producer_.joinable())
+    {
       producer_.join();
+    }
     sink_.reset();
   }
 
 private:
   void require_owner() const noexcept
   {
-    if (owner_ != std::this_thread::get_id())
+    if (owner != std::this_thread::get_id())
+    {
       qFatal("TestSession im falschen Thread verwendet");
+    }
   }
 
   bool diagnostic(const std::string& code, const std::string& detail)
   {
     const auto source =
-      config_.options.count("invalid_source") ? sim::types::SourceId{"fremde-quelle"} : config_.source;
+      config_.options.count("invalid_source") != 0 ? sim::types::SourceId{"fremde-quelle"} : config_.source;
     return sink_->publish(sim::source::Diagnostic{source, 1, ++sequence_, sim::source::Severity::Info, code, detail});
   }
 
   sim::source::BackendConfig config_;
-  const std::thread::id owner_;
+  const std::thread::id owner;
   std::shared_ptr<sim::source::IBackendEventSink> sink_;
   std::thread producer_;
   std::mutex mutex_;
@@ -112,8 +141,12 @@ public:
     // Absichtlich keine QObject-Zustände anfassen: Die Factory lebt beim
     // Loader, diese reentrante Methode läuft im jeweiligen Backend-Thread.
     for (const auto& option : config.options)
+    {
       if (option.first != "fail_start" && option.first != "burst" && option.first != "invalid_source")
+      {
         throw sim::source::BackendError("Unbekannte Testoption.");
+      }
+    }
     return std::make_unique<TestSession>(config);
   }
 };

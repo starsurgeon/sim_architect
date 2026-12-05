@@ -23,6 +23,10 @@ class PluginCatalog final : public QObject
 public:
   explicit PluginCatalog(QObject* parent = nullptr);
   ~PluginCatalog() override;
+  PluginCatalog(const PluginCatalog&) = delete;
+  PluginCatalog& operator=(const PluginCatalog&) = delete;
+  PluginCatalog(PluginCatalog&&) = delete;
+  PluginCatalog& operator=(PluginCatalog&&) = delete;
   // Liest eingebettete Metadaten, ohne die Plugin-Factory zu erzeugen.
   PluginInfo inspect(const QString& file_name) const;
 
@@ -41,6 +45,10 @@ class BackendRuntime final : public QObject
 public:
   explicit BackendRuntime(PluginCatalog& catalog, QObject* parent = nullptr, std::size_t queue_capacity = 4096);
   ~BackendRuntime() override;
+  BackendRuntime(const BackendRuntime&) = delete;
+  BackendRuntime& operator=(const BackendRuntime&) = delete;
+  BackendRuntime(BackendRuntime&&) = delete;
+  BackendRuntime& operator=(BackendRuntime&&) = delete;
   // Pro Runtime eine Session. Laden/Metadatenfehler werfen synchron;
   // Fehler beim Erzeugen/Starten der Session werden als Failed zugestellt.
   void start(const QString& plugin_file, const source::BackendConfig& config);

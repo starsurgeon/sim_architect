@@ -17,13 +17,13 @@ enum class SourceState : std::uint8_t
   Starting,
   Ready,
   Stopped,
-  Failed
+  Failed,
 };
 enum class Severity : std::uint8_t
 {
   Info,
   Warning,
-  Error
+  Error,
 };
 
 struct SourceStatus
@@ -68,7 +68,12 @@ public:
 class IBackendEventSink
 {
 public:
+  IBackendEventSink() = default;
   virtual ~IBackendEventSink() = default;
+  IBackendEventSink(const IBackendEventSink&) = delete;
+  IBackendEventSink& operator=(const IBackendEventSink&) = delete;
+  IBackendEventSink(IBackendEventSink&&) = delete;
+  IBackendEventSink& operator=(IBackendEventSink&&) = delete;
   // Darf aus Producer-Threads aufgerufen werden. Der Wert besitzt seine Daten;
   // SEN-Referenzen und geliehene Zeiger dürfen diese Grenze nicht überqueren.
   // Producer einer Quelle müssen Sequenzvergabe und publish gemeinsam ordnen.
@@ -79,7 +84,12 @@ public:
 class IBackendSession
 {
 public:
+  IBackendSession() = default;
   virtual ~IBackendSession() = default;
+  IBackendSession(const IBackendSession&) = delete;
+  IBackendSession& operator=(const IBackendSession&) = delete;
+  IBackendSession(IBackendSession&&) = delete;
+  IBackendSession& operator=(IBackendSession&&) = delete;
   // create/start/stop/Zerstörung gehören in denselben Backend-Thread.
   // publish() meldet Datenverfügbarkeit; der Anwender benötigt kein poll().
   virtual void start(std::shared_ptr<IBackendEventSink> sink) = 0;
@@ -91,7 +101,12 @@ public:
 class IBackendFactory
 {
 public:
+  IBackendFactory() = default;
   virtual ~IBackendFactory() = default;
+  IBackendFactory(const IBackendFactory&) = delete;
+  IBackendFactory& operator=(const IBackendFactory&) = delete;
+  IBackendFactory(IBackendFactory&&) = delete;
+  IBackendFactory& operator=(IBackendFactory&&) = delete;
   // Factories sind zustandslos/reentrant. create() läuft im Backend-Thread,
   // auch wenn ein technisches Qt-Plugin-Objekt im Loader-Thread lebt.
   virtual BackendDescriptor descriptor() const = 0;
