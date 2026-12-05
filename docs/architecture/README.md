@@ -1,9 +1,8 @@
-# Architekturmodell Entwurf 1.0
+# Architekturunterlagen
 
-Diese Dateien dokumentieren den vereinbarten UML-Entwurf vor Beginn der Implementierung. PDF, HTML und PlantUML-Quellen sind als gemeinsame Referenz erhalten.
+Aktueller Implementierungsstand: [Architektur 0.2](../ARCHITECTURE.md), [Thread-Regeln](../THREADING.md), [ADR 0002](../adr/0002-qt-plugins-events.md).
 
-Der aktuelle Code setzt den technischen Backend-Ausschnitt um. Die darin noch offene Plugin-ABI (OD-03) wird im ersten Implementierungsstand durch eine C-Funktionstabelle konkretisiert; dies ist ein Reviewstand. Die übrigen offenen Entscheidungen und nachfolgenden Schichten werden in kleinen Schritten bearbeitet.
+Die Dateien SIM_Architektur_UML.pdf/.html und Diagramme 01–12 sind der ursprüngliche Zielentwurf vor dieser Implementierungsentscheidung. Sie dokumentieren die fachliche Richtung, nicht den verbindlichen technischen Plugin-/Thread-Vertrag von 0.2. Diagramme 13/14 beschreiben die aktuelle Grundlage; die korrespondierenden Mermaid-Diagramme werden in ARCHITECTURE.md direkt auf GitHub dargestellt.
 
-- SIM_Architektur_UML.pdf: lesbare Gesamtbeschreibung.
-- SIM_Architektur_UML.html: offline lesbare Version.
-- diagrams/: editierbare PlantUML-Dateien und SVG-Exporte.
+- [13: Qt-Bibliotheken](diagrams/13_qt_packages.puml)
+- [14: Ereignisse und Shutdown](diagrams/14_qt_events.puml)

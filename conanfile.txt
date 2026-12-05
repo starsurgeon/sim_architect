@@ -1,0 +1,10 @@
+[requires]
+qt/6.11.2
+
+[options]
+qt/*:shared=True
+
+[generators]
+CMakeDeps
+CMakeToolchain
+VirtualRunEnv

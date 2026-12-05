@@ -8,9 +8,7 @@
       "program": "${workspaceFolder}/build/gcc12-debug/bin/sim-backend-probe",
       "args": [
         "--plugin",
-        "${workspaceFolder}/build/gcc12-debug/plugins/libsim_backend_test.so",
-        "--polls",
-        "5"
+        "${workspaceFolder}/build/gcc12-debug/plugins/libsim_backend_test.so"
       ],
       "cwd": "${workspaceFolder}",
       "MIMode": "gdb",

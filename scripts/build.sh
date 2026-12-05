@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Immer vom Projektstamm aus arbeiten, unabhängig vom Startverzeichnis.
-PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$PROJECT_ROOT"
-cmake --preset gcc12-debug
-cmake --build --preset gcc12-debug --parallel 2
-ctest --preset gcc12-debug
+cd "$(dirname "$0")/.."
+preset="${1:-gcc12-debug}"
+bash scripts/configure.sh "$preset"
+cmake --build --preset "$preset"
+bash scripts/test.sh "$preset"

@@ -1,16 +1,16 @@
 #ifndef SIM_SOURCE_BACKEND_HPP
 #define SIM_SOURCE_BACKEND_HPP
-#include <cstddef>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <sim/types/Source.hpp>
 #include <stdexcept>
 #include <string>
+#include <variant>
+#include <vector>
 
 namespace sim::source
 {
-// Fachliche Beobachtungen (Entitäten, Wetter, Funksprüche) bekommen später ihre
-// eigenen Modul-Ports. Dieses gemeinsame API enthält nur den Quellenlebenszyklus.
 enum class SourceState : std::uint8_t
 {
   Created,
@@ -52,10 +52,12 @@ struct BackendDescriptor
 struct BackendConfig
 {
   types::SourceId source;
-  // Optionen werden nur vom ausgewählten Backend interpretiert. Das ist
-  // Konfiguration, kein generischer Datenkanal für FOM-/Fachdaten.
+  // Nur Adapterkonfiguration. Fachliche Daten bekommen eigene typisierte Ports.
   std::map<std::string, std::string> options;
 };
+
+using BackendEvent = std::variant<SourceStatus, Diagnostic>;
+using EventBatch = std::vector<BackendEvent>;
 
 class BackendError : public std::runtime_error
 {
@@ -63,36 +65,37 @@ public:
   using std::runtime_error::runtime_error;
 };
 
-class IBackendObserver
+class IBackendEventSink
 {
 public:
-  virtual ~IBackendObserver() = default;
-  // Referenzen sind nur während des Aufrufs gültig. Wer einen Wert behalten
-  // möchte, kopiert ihn in seine eigene Queue oder seinen eigenen Zustand.
-  virtual void on_status(const SourceStatus&) = 0;
-  virtual void on_diagnostic(const Diagnostic&) = 0;
+  virtual ~IBackendEventSink() = default;
+  // Darf aus Producer-Threads aufgerufen werden. Der Wert besitzt seine Daten;
+  // SEN-Referenzen und geliehene Zeiger dürfen diese Grenze nicht überqueren.
+  // Producer einer Quelle müssen Sequenzvergabe und publish gemeinsam ordnen.
+  // false bedeutet: geschlossen oder überlastet. Es gibt kein stilles Verwerfen.
+  virtual bool publish(BackendEvent event) noexcept = 0;
 };
 
 class IBackendSession
 {
 public:
   virtual ~IBackendSession() = default;
-  virtual BackendDescriptor descriptor() const = 0;
-  virtual void start(IBackendObserver&) = 0;
-  // Der aufrufende Owner-Thread erhält hier höchstens max_events Rückrufe.
-  // poll() wartet nicht auf neue Daten. Ein späterer SEN-Adapter betreibt seine
-  // Runner intern und übergibt hier nur bereits kopierte Nachrichten.
-  virtual std::size_t poll(std::size_t max_events = 64) = 0;
-  // stop() ist idempotent. Danach werden keine Observer-Rückrufe mehr erzeugt.
-  // status() liefert anschließend den terminalen Stand auch ohne weiteren poll().
-  virtual void stop() = 0;
-  virtual SourceStatus status() const = 0;
+  // create/start/stop/Zerstörung gehören in denselben Backend-Thread.
+  // publish() meldet Datenverfügbarkeit; der Anwender benötigt kein poll().
+  virtual void start(std::shared_ptr<IBackendEventSink> sink) = 0;
+  // Stoppt und verbindet alle Producer, bevor der Aufruf zurückkehrt. Darf
+  // nicht auf den GUI-Thread warten. Wiederholtes stop() ist zulässig.
+  virtual void stop() noexcept = 0;
 };
 
-// Alle Operationen einschließlich Zerstörung erfolgen im Erzeuger-Thread.
-// Der Observer lebt mindestens bis zum Ende von stop(). start/poll/stop dürfen aus einem
-// Observer-Rückruf nicht erneut aufgerufen werden; reine Statusabfragen sind erlaubt.
-// Ein neuer Lauf braucht eine neue Session; dieselbe Session startet nur einmal.
+class IBackendFactory
+{
+public:
+  virtual ~IBackendFactory() = default;
+  // Factories sind zustandslos/reentrant. create() läuft im Backend-Thread,
+  // auch wenn ein technisches Qt-Plugin-Objekt im Loader-Thread lebt.
+  virtual BackendDescriptor descriptor() const = 0;
+  virtual std::unique_ptr<IBackendSession> create(const BackendConfig& config) const = 0;
+};
 } // namespace sim::source
-
-#endif // SIM_SOURCE_BACKEND_HPP
+#endif

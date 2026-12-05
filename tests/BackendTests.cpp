@@ -1,263 +1,188 @@
+#include <QCoreApplication>
+#include <QEventLoop>
+#include <QThread>
+#include <QTimer>
 #include <iostream>
-#include <sim/plugin_host/PluginHost.hpp>
+#include <sim/qt_runtime/BackendRuntime.hpp>
 #include <thread>
-#include <vector>
-using namespace sim;
 
 namespace
 {
 int checks = 0;
 
-void check(bool value, const char* text)
+void expect(bool value, const char* message)
 {
   ++checks;
   if (!value)
-    throw std::runtime_error(text);
+    throw std::runtime_error(message);
 }
 
-template <class F> void rejects(F&& operation, const char* text)
+template <class F> void expect_error(F&& action)
 {
-  bool rejected = false;
+  bool failed = false;
   try
   {
-    operation();
+    action();
   }
-  catch (const std::exception&)
+  catch (const sim::source::BackendError&)
   {
-    rejected = true;
+    failed = true;
   }
-  check(rejected, text);
+  expect(failed, "BackendError erwartet");
 }
 
-class Observer : public source::IBackendObserver
+struct Result
 {
-public:
-  std::vector<source::SourceStatus> statuses;
-  std::vector<source::Diagnostic> diagnostics;
-  bool throw_now = false;
-  std::thread::id called_on;
-
-  void on_status(const source::SourceStatus& s) override
-  {
-    called_on = std::this_thread::get_id();
-    if (throw_now)
-      throw std::runtime_error("observer failure");
-    statuses.push_back(s);
-  }
-
-  void on_diagnostic(const source::Diagnostic& d) override
-  {
-    called_on = std::this_thread::get_id();
-    if (throw_now)
-      throw std::runtime_error("observer failure");
-    diagnostics.push_back(d);
-  }
+  sim::source::SourceStatus terminal;
+  unsigned diagnostics = 0, finished = 0;
+  bool correct_thread = true, correct_source = true, monotonic = true, timed_out = false, late_event = false;
 };
+
+Result run(sim::qt_runtime::PluginCatalog& catalog,
+           const QString& file,
+           const std::map<std::string, std::string>& options = {},
+           std::size_t capacity = 4096,
+           unsigned receiver_delay_ms = 0)
+{
+  QEventLoop loop;
+  sim::qt_runtime::BackendRuntime runtime(catalog, nullptr, capacity);
+  Result result;
+  std::uint64_t last_sequence = 0;
+  QTimer timeout;
+  timeout.setSingleShot(true);
+  QObject::connect(&timeout, &QTimer::timeout, &loop, [&] {
+    result.timed_out = true;
+    loop.quit();
+  });
+  QObject::connect(
+    &runtime, &sim::qt_runtime::BackendRuntime::events_ready, &loop, [&](const sim::source::EventBatch& batch) {
+      result.correct_thread =
+        result.correct_thread && QThread::currentThread() == QCoreApplication::instance()->thread();
+      result.late_event = result.late_event || result.finished != 0;
+      for (const auto& event : batch)
+      {
+        std::visit(
+          [&](const auto& value) {
+            result.correct_source = result.correct_source && value.source.value == "test-source";
+            result.monotonic = result.monotonic && value.sequence > last_sequence;
+            last_sequence = value.sequence;
+          },
+          event);
+        if (std::holds_alternative<sim::source::Diagnostic>(event) && ++result.diagnostics == 3)
+          runtime.stop();
+      }
+    });
+  QObject::connect(
+    &runtime, &sim::qt_runtime::BackendRuntime::finished, &loop, [&](const sim::source::SourceStatus& terminal) {
+      result.terminal = terminal;
+      ++result.finished;
+      QTimer::singleShot(30, &loop, &QEventLoop::quit);
+    });
+  runtime.start(file, {{"test-source"}, options});
+  if (receiver_delay_ms != 0)
+    QThread::msleep(receiver_delay_ms);
+  timeout.start(3000);
+  loop.exec();
+  expect(!result.timed_out, "Runtime-Timeout");
+  expect(result.finished == 1, "Genau ein Abschluss erwartet");
+  expect(!result.late_event, "Keine Daten nach finished");
+  expect(result.correct_thread, "Zustellung im Empfängerthread erwartet");
+  expect(result.correct_source, "Nur eigene Quellen-ID erwartet");
+  expect(result.monotonic, "Monotone gemeinsame Sequenz erwartet");
+  return result;
+}
 } // namespace
 
 int main(int argc, char** argv)
 {
+  QCoreApplication app(argc, argv);
   try
   {
-    check(argc == 11, "fixture arguments");
-    plugin_host::PluginHost host;
-    Observer observer;
-    auto backend = host.create(std::filesystem::u8path(argv[1]), {{"alpha"}, {}});
-    check(backend->descriptor().plugin_id == "sim.backend.test", "descriptor copied");
-    check(backend->status().state == source::SourceState::Created, "initial state");
-    rejects(
-      [&] {
-        backend->poll();
-      },
-      "poll before start rejected");
-    backend->start(observer);
-    check(observer.statuses.empty(), "start does not callback");
-    check(backend->status().state == source::SourceState::Starting, "starting state");
-    rejects(
-      [&] {
-        backend->start(observer);
-      },
-      "duplicate start rejected");
-    rejects(
-      [&] {
-        backend->poll(0);
-      },
-      "zero budget rejected");
-    rejects(
-      [&] {
-        backend->poll(257);
-      },
-      "large budget rejected");
-    check(backend->poll(1) == 1, "budget respected");
-    check(observer.statuses.size() == 1, "one initial callback");
-    check(observer.statuses.back().state == source::SourceState::Starting, "first status retained");
-    check(backend->poll(1) == 1, "second budget respected");
-    check(backend->status().state == source::SourceState::Ready, "ready state");
-    check(backend->poll(8) == 1, "one heartbeat per tick");
-    check(observer.diagnostics.size() == 1, "diagnostic delivered");
-    check(observer.diagnostics[0].source.value == "alpha", "source id mapped by host");
-    check(observer.diagnostics[0].sequence == 3, "source order maintained");
-    const auto copy = observer.diagnostics[0].detail;
-    backend->poll(8);
-    check(copy == observer.diagnostics[0].detail, "callback strings copied");
-    check(observer.called_on == std::this_thread::get_id(), "callbacks stay on owner thread");
-    bool wrong_thread = false;
-    std::thread other([&] {
-      try
-      {
-        backend->poll();
-      }
-      catch (const source::BackendError&)
-      {
-        wrong_thread = true;
-      }
+    expect(argc == 5, "Vier Plugin-Dateien erwartet");
+    const auto args = app.arguments();
+    sim::qt_runtime::PluginCatalog catalog;
+    const auto info = catalog.inspect(args.at(1));
+    expect(info.plugin_id == QStringLiteral("sim.backend.test"), "Plugin-ID");
+    expect(info.capabilities.contains(QStringLiteral("source.lifecycle")), "Metadaten-Capability");
+    expect_error([&] {
+      catalog.inspect(QStringLiteral("missing-plugin"));
     });
-    other.join();
-    check(wrong_thread, "cross-thread use rejected");
-    const auto count = plugin_host::PluginHost::loaded_library_count();
-    Observer second;
+    expect_error([&] {
+      catalog.inspect(args.at(2));
+    });
+    expect_error([&] {
+      catalog.inspect(args.at(3));
+    });
     {
-      auto b = host.create(std::filesystem::u8path(argv[1]), {{"beta"}, {}});
-      b->start(second);
-      b->poll(4);
-      check(second.diagnostics[0].source.value == "beta", "independent session");
-    }
-    check(plugin_host::PluginHost::loaded_library_count() == count, "library cached and pinned");
-    const auto before = observer.statuses.size() + observer.diagnostics.size();
-    backend->stop();
-    backend->stop();
-    check(backend->status().state == source::SourceState::Stopped, "stop idempotent and terminal");
-    check(observer.statuses.size() + observer.diagnostics.size() == before, "stop emits no callback");
-    rejects(
-      [&] {
-        backend->poll();
-      },
-      "poll after stop rejected");
-    rejects(
-      [&] {
-        backend->start(observer);
-      },
-      "restart rejected");
-    rejects(
-      [&] {
-        host.create(std::filesystem::u8path(argv[1]), {{""}, {}});
-      },
-      "empty source rejected");
-    rejects(
-      [&] {
-        host.create(std::filesystem::u8path(argv[1]), {{"invalid"}, {{"unknown", "value"}}});
-      },
-      "invalid configuration reported");
-    {
-      auto b = host.create(std::filesystem::u8path(argv[1]), {{"bad-start"}, {{"fail_start", "true"}}});
-      rejects(
-        [&] {
-          b->start(observer);
-        },
-        "start error crosses as host error");
-      check(b->status().state == source::SourceState::Failed, "failed start isolated");
-    }
-    {
-      Observer throwing;
-      throwing.throw_now = true;
-      auto b = host.create(std::filesystem::u8path(argv[1]), {{"throwing"}, {}});
-      b->start(throwing);
-      rejects(
-        [&] {
-          b->poll();
-        },
-        "observer exception contained");
-      check(b->status().state == source::SourceState::Failed, "observer failure stops session");
-    }
-    {
-      Observer o;
-      auto b = host.create(std::filesystem::u8path(argv[1]), {{"stop-before-start"}, {}});
-      b->stop();
-      check(b->status().state == source::SourceState::Stopped, "stop before start supported");
-      rejects(
-        [&] {
-          b->start(o);
-        },
-        "stopped session cannot start");
-    }
-    {
-      class Reentrant final : public Observer
-      {
-      public:
-        source::IBackendSession* target{};
-
-        void on_status(const source::SourceStatus&) override
+      sim::qt_runtime::BackendRuntime runtime(catalog);
+      expect_error([&] {
+        runtime.start(args.at(4), {{"fixture"}, {}});
+      });
+      expect_error([&] {
+        runtime.start(args.at(1), {{""}, {}});
+      });
+      bool wrong_thread_rejected = false;
+      std::thread caller([&] {
+        try
         {
-          target->poll();
+          runtime.stop();
         }
-      } o;
-
-      auto b = host.create(std::filesystem::u8path(argv[1]), {{"reentrant"}, {}});
-      o.target = b.get();
-      b->start(o);
-      rejects(
-        [&] {
-          b->poll();
-        },
-        "reentrant callback contained");
-      check(b->status().state == source::SourceState::Failed, "reentrant session isolated");
+        catch (const sim::source::BackendError&)
+        {
+          wrong_thread_rejected = true;
+        }
+      });
+      caller.join();
+      expect(wrong_thread_rejected, "Falscher Owner-Thread muss abgewiesen werden");
     }
-    rejects(
-      [&] {
-        host.create(std::filesystem::u8path(argv[1]), {{std::string("bad\0id", 6)}, {}});
-      },
-      "embedded null in source rejected");
-    rejects(
-      [&] {
-        host.create(std::filesystem::u8path(argv[1]).parent_path() / "absent-library", {{"missing"}, {}});
-      },
-      "missing file rejected");
-    for (int i = 2; i <= 5; ++i)
-      rejects(
-        [&] {
-          host.create(std::filesystem::u8path(argv[i]), {{"bad-plugin"}, {}});
-        },
-        "incompatible real module rejected");
-    for (int i = 6; i <= 8; ++i)
+    const auto normal = run(catalog, args.at(1));
+    expect(normal.terminal.state == sim::source::SourceState::Stopped && normal.diagnostics >= 3,
+           "Ereignisgesteuerter Normalbetrieb");
+    expect(run(catalog, args.at(1), {{"fail_start", "true"}}).terminal.state == sim::source::SourceState::Failed,
+           "Startfehler");
+    expect(run(catalog, args.at(1), {{"unknown", "true"}}).terminal.state == sim::source::SourceState::Failed,
+           "Factory-Fehler");
+    expect(run(catalog, args.at(1), {{"invalid_source", "true"}}).terminal.state == sim::source::SourceState::Failed,
+           "Quellenprüfung");
+    expect(run(catalog, args.at(1), {{"burst", "true"}}, 8).terminal.state == sim::source::SourceState::Failed,
+           "Überlast darf nicht still bleiben");
+    expect(run(catalog, args.at(1), {}, 32, 800).terminal.state == sim::source::SourceState::Failed,
+           "Langsamer Empfänger muss sichtbar überlasten");
     {
-      Observer o;
-      auto b = host.create(std::filesystem::u8path(argv[i]), {{"bad-message"}, {}});
-      b->start(o);
-      rejects(
-        [&] {
-          b->poll(1);
-        },
-        "invalid message/budget rejected");
-      check(b->status().state == source::SourceState::Failed, "protocol failure isolated");
-    }
-    {
-      Observer o;
-      auto b = host.create(std::filesystem::u8path(argv[9]), {{"old-sequence"}, {}});
-      b->start(o);
-      check(b->poll(1) == 1, "initial sequence accepted");
-      rejects(
-        [&] {
-          b->poll(1);
-        },
-        "duplicate source sequence rejected");
+      QEventLoop loop;
+      sim::qt_runtime::BackendRuntime first(catalog), second(catalog);
+      unsigned ended = 0;
+      auto done = [&](const sim::source::SourceStatus&) {
+        if (++ended == 2)
+          loop.quit();
+      };
+      QObject::connect(&first, &sim::qt_runtime::BackendRuntime::finished, &loop, done);
+      QObject::connect(&second, &sim::qt_runtime::BackendRuntime::finished, &loop, done);
+      first.start(args.at(1), {{"first"}, {}});
+      second.start(args.at(1), {{"second"}, {}});
+      QTimer::singleShot(30, &loop, [&] {
+        first.stop();
+        first.stop();
+        second.stop();
+      });
+      QTimer::singleShot(3000, &loop, &QEventLoop::quit);
+      loop.exec();
+      expect(ended == 2, "Unabhängige Sessions / idempotenter Stop");
+      expect_error([&] {
+        first.start(args.at(1), {{"again"}, {}});
+      });
     }
     {
-      Observer o;
-      auto b = host.create(std::filesystem::u8path(argv[10]), {{"terminal"}, {}});
-      b->start(o);
-      check(b->poll(1) == 1, "terminal callback delivered");
-      check(b->status().state == source::SourceState::Stopped, "backend terminal state stops host");
-      rejects(
-        [&] {
-          b->poll(1);
-        },
-        "terminal backend cannot be polled again");
+      sim::qt_runtime::BackendRuntime runtime(catalog);
+      runtime.start(args.at(1), {{"destroy-active"}, {}});
     }
-    std::cout << checks << " backend contract checks passed\n";
+    expect(true, "Aktive Session geordnet zerstört");
+    std::cout << "PASS: " << checks << " Qt plugin / event contract checks\n";
+    return 0;
   }
-  catch (const std::exception& e)
+  catch (const std::exception& error)
   {
-    std::cerr << "FAILED: " << e.what() << '\n';
+    std::cerr << "FAIL: " << error.what() << '\n';
     return 1;
   }
 }

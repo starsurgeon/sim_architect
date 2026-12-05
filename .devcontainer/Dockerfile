@@ -18,6 +18,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && update-alternatives --install /usr/bin/clang-format clang-format /usr/bin/clang-format-${LLVM_VERSION} 100 \
     && update-alternatives --install /usr/bin/clang-tidy clang-tidy /usr/bin/clang-tidy-${LLVM_VERSION} 100 \
     && rm -rf /var/lib/apt/lists/*
+# Conan bleibt vom Debian-System-Python getrennt. Qt wird über das Projekt
+# aus eurem konfigurierten Conan-Remote bezogen, nicht aus Debians Qt 6.4.
+RUN python3 -m venv /opt/conan \
+    && /opt/conan/bin/pip install --no-cache-dir "conan>=2.20,<3"
+ENV PATH="/opt/conan/bin:${PATH}"
+# Der Cache liegt im beschreibbaren, Git-ignorierten Projekt-Buildordner und
+# bleibt damit auch bei einem Container-Neubau vorhanden.
+ENV CONAN_HOME=/workspace/build/conan-home
 # Kein Build als root: erzeugte Dateien sollen dem Entwickler gehören.
 ARG USER_UID=1000
 ARG USER_GID=1000

@@ -1,0 +1,6 @@
+{
+  "contractVersion": 1,
+  "pluginId": "sim.fixture",
+  "backendKind": "fixture",
+  "capabilities": []
+}

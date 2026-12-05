@@ -1,0 +1,9 @@
+{
+  "contractVersion": 1,
+  "pluginId": "sim.backend.test",
+  "backendKind": "test",
+  "capabilities": [
+    "source.lifecycle",
+    "source.diagnostics"
+  ]
+}

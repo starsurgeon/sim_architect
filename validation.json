@@ -1,19 +1,22 @@
 {
-  "date": "2026-12-04",
-  "stage": "backend foundation 1",
+  "date": "2026-12-05",
+  "stage": "backend foundation 0.2: Qt plugins and event delivery",
   "cpp_standard": 17,
-  "plugin_c_abi_version": 1,
-  "native_tests": "4/4 passed; 54 backend contract checks",
+  "qt_version": "6.11.2",
+  "qt_linkage": "shared",
+  "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "cmake_package_consumer": "passed",
-  "compose_config": "passed",
-  "linux_gcc12_container": "not verified from restricted agent session",
-  "sen_adapter": "next increment; not implemented",
+  "native_tests": "3/3 suites passed; 54 new Qt plugin/event checks",
+  "sanitizers": "ASan + UBSan: 3/3 suites passed; QtCore not instrumented",
+  "cmake_package_consumer": "passed: find_package(SimBackend 0.2)",
   "tooling": {
     "llvm_major": 23,
-    "local_version": "23.1.6",
-    "format": "passed",
+    "format": "passed; original configuration unchanged",
     "tidy": "passed with non-blocking suggestions",
-    "clangd": "3 production TUs, 0 errors"
-  }
+    "clangd": "3 production TUs; 0 errors"
+  },
+  "compose_config": "passed",
+  "linux_gcc12_container": "not executed: agent WSL/Docker access denied",
+  "conan_qt_resolution": "prepared; internal remote not verified",
+  "sen_adapter": "next increment; not implemented"
 }

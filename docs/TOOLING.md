@@ -43,7 +43,7 @@ python3 scripts/quality.py clangd-check       # Includes, Parser und Diagnosen p
 
 Die Formatprüfung erfasst auch Tests und öffentliche Header. clang-tidy analysiert im Standardlauf den Host, das Test-Backend und die Probe; die absichtlich fehlerhaften ABI-Fixtures werden über Vertragstests geprüft. Es gibt keine automatische clang-tidy-Codeänderung.
 
-Die Fehlerpolitik aus .clang-tidy bleibt verbindlich. Nicht als Fehler konfigurierte Stil- und Modernisierungshinweise bleiben als Hinweise sichtbar. Insbesondere das reine C-ABI darf nicht pauschal durch C++-only-Vorschläge wie enum class oder constexpr umgeschrieben werden. Der C11-Header-Test sichert diese Grenze ab.
+Die Fehlerpolitik aus .clang-tidy bleibt verbindlich. Nicht als Fehler konfigurierte Stil- und Modernisierungshinweise bleiben als Hinweise sichtbar. Qt-Makros und von moc erzeugte Dateien sind technische Infrastruktur. Fachliche Verträge bleiben davon getrennt; die Architekturprüfung sichert die Qt-/SEN-freien Header ab.
 
 Der clangd-Prüfaufruf deaktiviert ausschließlich Refactoring-Selbsttests, die etwa ExtractFunction auf break/continue anwenden. Parser- und Diagnoseprüfungen bleiben aktiv. Diese Einstellung verändert den Editorserver nicht.
 

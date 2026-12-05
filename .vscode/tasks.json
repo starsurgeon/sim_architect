@@ -4,9 +4,9 @@
     {
       "label": "backend: configure",
       "type": "process",
-      "command": "cmake",
+      "command": "bash",
       "args": [
-        "--preset",
+        "scripts/configure.sh",
         "gcc12-debug"
       ],
       "problemMatcher": []
@@ -32,9 +32,9 @@
     {
       "label": "backend: test",
       "type": "process",
-      "command": "ctest",
+      "command": "bash",
       "args": [
-        "--preset",
+        "scripts/test.sh",
         "gcc12-debug"
       ],
       "dependsOn": "backend: build",

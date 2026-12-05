@@ -1,0 +1,19 @@
+@startuml
+!include style.iuml
+title Backend 0.2 – Ereignisse und Stop
+participant "Fassaden-Thread" as owner
+participant "PluginCatalog" as catalog
+participant "Backend-QThread" as backend
+participant "Producer-Thread" as producer
+owner -> catalog : inspect / load
+owner ->> backend : create / start einplanen
+backend -> producer : starten
+producer ->> backend : Wertnachricht / Mailbox-Wecken
+backend -> backend : Quelle, Epoch, Sequenz prüfen
+backend ->> owner : Batch / zweite Mailbox
+owner -> owner : events_ready
+owner ->> backend : stop anfordern
+backend -> producer : stoppen und verbinden
+backend -> backend : Session zerstören
+backend ->> owner : terminaler Status / finished
+@enduml

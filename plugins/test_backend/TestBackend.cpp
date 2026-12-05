@@ -1,178 +1,122 @@
-#include <algorithm>
-#include <atomic>
-#include <cstdio>
-#include <cstring>
-#include <memory>
-#include <sim/plugin/abi.h>
-#include <stdexcept>
-#include <string>
+#include <QObject>
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <sim/qt_plugin/BackendPlugin.hpp>
+#include <thread>
 
 namespace
 {
-// Dieses Backend testet die technische Schicht. Es erzeugt KEINE SE-Objekte und
-// behauptet keine Entitäts-, Wetter- oder Kommunikationsschnittstelle.
-// Die deterministischen Diagnosen machen Laden, Poll-Budget und Lebensdauer
-// ohne SEN-Netzwerk überprüfbar.
-struct Backend
+class TestSession final : public sim::source::IBackendSession
 {
-  std::string source_id;
-  SimSinkV1 sink{};
-  bool started = false, stopped = false, fail_start = false;
-  unsigned phase = 0;
-  std::uint64_t sequence = 0, heartbeat = 0;
+public:
+  explicit TestSession(sim::source::BackendConfig config)
+    : config_(std::move(config))
+    , owner_(std::this_thread::get_id())
+  {}
+
+  ~TestSession() override
+  {
+    stop();
+  }
+
+  void start(std::shared_ptr<sim::source::IBackendEventSink> sink) override
+  {
+    require_owner();
+    if (started_)
+      throw sim::source::BackendError("Test-Session bereits gestartet.");
+    started_ = true;
+    if (config_.options.count("fail_start"))
+      throw sim::source::BackendError("Absichtlicher Startfehler.");
+    sink_ = std::move(sink);
+    if (config_.options.count("burst"))
+    {
+      for (unsigned n = 0; n < 1000; ++n)
+        if (!diagnostic("test.burst", "Lasttest"))
+          break;
+      return;
+    }
+    sink_->publish(sim::source::SourceStatus{
+      config_.source, 1, ++sequence_, sim::source::SourceState::Starting, "Test-Backend startet."});
+    // Dieser Thread steht stellvertretend für einen fremden Producer wie SEN.
+    // Er kennt weder QObject noch GUI. Nur eigene Wertnachrichten verlassen ihn.
+    producer_ = std::thread([this] {
+      sink_->publish(sim::source::SourceStatus{
+        config_.source, 1, ++sequence_, sim::source::SourceState::Ready, "Test-Backend bereit."});
+      std::unique_lock<std::mutex> lock(mutex_);
+      while (!condition_.wait_for(lock, std::chrono::milliseconds(10), [this] {
+        return stopping_;
+      }))
+      {
+        lock.unlock();
+        const bool accepted = diagnostic("test.heartbeat", "Nachricht aus echtem Producer-Thread.");
+        lock.lock();
+        if (!accepted)
+          break;
+      }
+    });
+  }
+
+  void stop() noexcept override
+  {
+    require_owner();
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      stopping_ = true;
+    }
+    condition_.notify_all();
+    // Vor der Session-Zerstörung garantiert kein laufender Producer mehr.
+    // Der Producer wartet niemals auf einen Rückruf aus dem Empfängerthread.
+    if (producer_.joinable())
+      producer_.join();
+    sink_.reset();
+  }
+
+private:
+  void require_owner() const noexcept
+  {
+    if (owner_ != std::this_thread::get_id())
+      qFatal("TestSession im falschen Thread verwendet");
+  }
+
+  bool diagnostic(const std::string& code, const std::string& detail)
+  {
+    const auto source =
+      config_.options.count("invalid_source") ? sim::types::SourceId{"fremde-quelle"} : config_.source;
+    return sink_->publish(sim::source::Diagnostic{source, 1, ++sequence_, sim::source::Severity::Info, code, detail});
+  }
+
+  sim::source::BackendConfig config_;
+  const std::thread::id owner_;
+  std::shared_ptr<sim::source::IBackendEventSink> sink_;
+  std::thread producer_;
+  std::mutex mutex_;
+  std::condition_variable condition_;
+  std::uint64_t sequence_ = 0;
+  bool started_ = false, stopping_ = false;
 };
 
-int error(SimErrorV1* target, int code, const char* text) noexcept
+class TestBackendPlugin final : public QObject, public sim::source::IBackendFactory
 {
-  if (target)
+  Q_OBJECT
+  Q_PLUGIN_METADATA(IID SIM_BACKEND_FACTORY_IID FILE "backend.json")
+  Q_INTERFACES(sim::source::IBackendFactory)
+public:
+  sim::source::BackendDescriptor descriptor() const override
   {
-    target->code = code;
-    std::snprintf(target->message, sizeof(target->message), "%s", text);
+    return {"sim.backend.test", "test"};
   }
-  return code;
-}
 
-void* SIM_PLUGIN_CALL create(const SimConfigV1* config, SimErrorV1* result) noexcept
-{
-  try
+  std::unique_ptr<sim::source::IBackendSession> create(const sim::source::BackendConfig& config) const override
   {
-    if (!config || config->struct_size < sizeof(SimConfigV1) || !config->source_id || !*config->source_id ||
-        (config->option_count && !config->options))
-      throw std::runtime_error("Ungültige Konfiguration.");
-    auto backend = std::make_unique<Backend>();
-    backend->source_id = config->source_id;
-    for (uint32_t n = 0; n < config->option_count; ++n)
-    {
-      const auto& option = config->options[n];
-      if (!option.key || !option.value)
-        throw std::runtime_error("Ungültige Option.");
-      if (std::strcmp(option.key, "fail_start") == 0)
-        backend->fail_start = std::strcmp(option.value, "true") == 0;
-      else
-        throw std::runtime_error("Unbekannte Test-Backend-Option.");
-    }
-    return backend.release();
+    // Absichtlich keine QObject-Zustände anfassen: Die Factory lebt beim
+    // Loader, diese reentrante Methode läuft im jeweiligen Backend-Thread.
+    for (const auto& option : config.options)
+      if (option.first != "fail_start" && option.first != "burst" && option.first != "invalid_source")
+        throw sim::source::BackendError("Unbekannte Testoption.");
+    return std::make_unique<TestSession>(config);
   }
-  catch (const std::exception& e)
-  {
-    error(result, SIM_INVALID_ARGUMENT, e.what());
-    return nullptr;
-  }
-  catch (...)
-  {
-    error(result, SIM_INTERNAL_ERROR, "create fehlgeschlagen.");
-    return nullptr;
-  }
-}
-
-void SIM_PLUGIN_CALL destroy(void* handle) noexcept
-{
-  delete static_cast<Backend*>(handle);
-}
-
-int32_t SIM_PLUGIN_CALL set_sink(void* handle, const SimSinkV1* sink, SimErrorV1* result) noexcept
-{
-  if (!handle)
-    return error(result, SIM_INVALID_ARGUMENT, "Handle fehlt.");
-  auto& b = *static_cast<Backend*>(handle);
-  if (sink && (sink->struct_size < sizeof(SimSinkV1) || !sink->status || !sink->diagnostic))
-    return error(result, SIM_INVALID_ARGUMENT, "Sink unvollständig.");
-  // Die Struktur wird kopiert; ihr Speicher gehört dem Host und kann nach der
-  // Rückkehr verschwinden. user bleibt gemäß Vertrag bis stop gültig.
-  b.sink = sink ? *sink : SimSinkV1{};
-  return SIM_OK;
-}
-
-int32_t SIM_PLUGIN_CALL start(void* handle, SimErrorV1* result) noexcept
-{
-  if (!handle)
-    return error(result, SIM_INVALID_ARGUMENT, "Handle fehlt.");
-  auto& b = *static_cast<Backend*>(handle);
-  if (b.started || b.stopped)
-    return error(result, SIM_INVALID_STATE, "Session ist einmalig.");
-  b.started = true;
-  if (b.fail_start)
-    return error(result, SIM_INTERNAL_ERROR, "Absichtlich fehlgeschlagener Teststart.");
-  return SIM_OK;
-}
-
-int32_t SIM_PLUGIN_CALL poll(void* handle, uint32_t maximum, uint32_t* emitted, SimErrorV1* result) noexcept
-{
-  try
-  {
-    if (!handle || !emitted || maximum == 0 || maximum > SIM_POLL_LIMIT)
-      return error(result, SIM_INVALID_ARGUMENT, "Ungültiges Poll-Budget.");
-    auto& b = *static_cast<Backend*>(handle);
-    *emitted = 0;
-    if (!b.started || b.stopped)
-      return error(result, SIM_INVALID_STATE, "Backend läuft nicht.");
-    // Ein Poll-Budget begrenzt Arbeit. Nicht ausgelieferte Statusphasen
-    // bleiben für den nächsten Aufruf erhalten; sie werden nicht überschrieben.
-    while (*emitted < maximum)
-    {
-      if (b.phase < 2)
-      {
-        if (!b.sink.status)
-          break;
-        const bool ready = b.phase == 1;
-        SimStatusV1 state{sizeof(SimStatusV1),
-                          ready ? SIM_READY : SIM_STARTING,
-                          1,
-                          ++b.sequence,
-                          ready ? "Test backend ready" : "Test backend starting"};
-        b.sink.status(b.sink.user, &state);
-        ++b.phase;
-        ++*emitted;
-      }
-      else
-      {
-        if (!b.sink.diagnostic)
-          break;
-        const auto detail = b.source_id + " heartbeat " + std::to_string(++b.heartbeat);
-        SimDiagnosticV1 diagnostic{
-          sizeof(SimDiagnosticV1), SIM_INFO, 1, ++b.sequence, "test.heartbeat", detail.c_str()};
-        b.sink.diagnostic(b.sink.user, &diagnostic);
-        ++*emitted;
-        // Pro poll maximal ein Heartbeat. So bleibt das Beispiel gut
-        // nachvollziehbar und simuliert keinen unbegrenzten Datenstrom.
-        break;
-      }
-    }
-    return SIM_OK;
-  }
-  catch (const std::exception& e)
-  {
-    return error(result, SIM_INTERNAL_ERROR, e.what());
-  }
-  catch (...)
-  {
-    return error(result, SIM_INTERNAL_ERROR, "poll fehlgeschlagen.");
-  }
-}
-
-int32_t SIM_PLUGIN_CALL stop(void* handle, SimErrorV1* result) noexcept
-{
-  if (!handle)
-    return error(result, SIM_INVALID_ARGUMENT, "Handle fehlt.");
-  auto& b = *static_cast<Backend*>(handle);
-  b.stopped = true;
-  b.sink = {};
-  return SIM_OK;
-}
-
-const SimBackendApiV1 api{sizeof(SimBackendApiV1),
-                          SIM_BACKEND_ABI_V1,
-                          "sim.backend.test",
-                          "test",
-                          &create,
-                          &destroy,
-                          &set_sink,
-                          &start,
-                          &poll,
-                          &stop};
+};
 } // namespace
 
-extern "C" SIM_PLUGIN_EXPORT const SimBackendApiV1* SIM_PLUGIN_CALL sim_backend_get_api(uint32_t requested)
-{
-  return requested == SIM_BACKEND_ABI_V1 ? &api : nullptr;
-}
+#include "TestBackend.moc"

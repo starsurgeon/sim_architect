@@ -40,7 +40,7 @@ def main():
     build = (ROOT / args.build_dir).resolve()
     if not (build / 'compile_commands.json').is_file():
         raise RuntimeError('Compile-Datenbank fehlt. Zuerst cmake --preset gcc12-debug ausführen.')
-    production = [ROOT / 'libs/sim_plugin_host/src/PluginHost.cpp',
+    production = [ROOT / 'libs/sim_qt_runtime/src/BackendRuntime.cpp',
                   ROOT / 'plugins/test_backend/TestBackend.cpp',
                   ROOT / 'tools/backend_probe/main.cpp']
     # Fehler-Fixtures verletzen absichtlich den Plugin-Vertrag. Sie werden durch

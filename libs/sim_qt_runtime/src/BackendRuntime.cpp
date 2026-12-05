@@ -1,0 +1,333 @@
+#include "Mailbox.hpp"
+
+#include <QCoreApplication>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QPluginLoader>
+#include <QPointer>
+#include <QThread>
+#include <map>
+#include <sim/qt_runtime/BackendRuntime.hpp>
+#include <type_traits>
+#if defined(QT_STATIC)
+#error "Dynamische Backend-Plugins benötigen ein dynamisch gelinktes Qt (Conan: shared=True)."
+#endif
+#include <sim/qt_plugin/BackendPlugin.hpp>
+
+namespace sim::qt_runtime
+{
+namespace
+{
+void require_owner(const QObject& object)
+{
+  if (object.thread() != QThread::currentThread())
+    throw source::BackendError("Runtime/Catalog muss aus seinem QObject-Thread aufgerufen werden.");
+}
+
+QString canonical_file(const QString& path)
+{
+  const auto file = QFileInfo(path).canonicalFilePath();
+  if (file.isEmpty())
+    throw source::BackendError("Plugin-Datei existiert nicht.");
+  return file;
+}
+} // namespace
+
+namespace detail
+{
+struct LoadedPlugin
+{
+  explicit LoadedPlugin(const QString& file)
+    : loader(file)
+  {}
+
+  // Der letzte Besitzer lebt im Loader-Thread. Runtime-Leases halten die
+  // Factory bis nach stop(), Session-Zerstörung und Thread-Join am Leben.
+  ~LoadedPlugin()
+  {
+    loader.unload();
+  }
+
+  QPluginLoader loader;
+  source::IBackendFactory* factory = nullptr;
+};
+} // namespace detail
+
+struct PluginCatalog::Impl
+{
+  std::map<QString, std::shared_ptr<detail::LoadedPlugin>> plugins;
+};
+
+PluginCatalog::PluginCatalog(QObject* parent)
+  : QObject(parent)
+  , impl_(std::make_unique<Impl>())
+{}
+
+PluginCatalog::~PluginCatalog()
+{
+  if (thread() != QThread::currentThread())
+    qFatal("PluginCatalog im falschen Thread zerstört");
+}
+
+PluginInfo PluginCatalog::inspect(const QString& file_name) const
+{
+  require_owner(*this);
+  const auto file = canonical_file(file_name);
+  const auto metadata = QPluginLoader(file).metaData();
+  const auto data = metadata.value(QStringLiteral("MetaData")).toObject();
+  if (metadata.value(QStringLiteral("IID")).toString() != QString::fromLatin1(SIM_BACKEND_FACTORY_IID) ||
+      data.value(QStringLiteral("contractVersion")).toInt() != 1)
+    throw source::BackendError("Kein kompatibles Qt-Backend-Plugin (IID/Vertragsversion).");
+  PluginInfo info{
+    file, data.value(QStringLiteral("pluginId")).toString(), data.value(QStringLiteral("backendKind")).toString(), {}};
+  if (info.plugin_id.isEmpty() || info.backend_kind.isEmpty())
+    throw source::BackendError("Plugin-Metadaten enthalten keine ID/Backend-Art.");
+  for (const auto& item : data.value(QStringLiteral("capabilities")).toArray())
+  {
+    if (!item.isString())
+      throw source::BackendError("Ungültige Plugin-Capability.");
+    info.capabilities.push_back(item.toString());
+  }
+  return info;
+}
+
+std::shared_ptr<detail::LoadedPlugin> PluginCatalog::load(const QString& file_name)
+{
+  const auto info = inspect(file_name);
+  const auto existing = impl_->plugins.find(info.file_name);
+  if (existing != impl_->plugins.end())
+    return existing->second;
+  auto plugin = std::make_shared<detail::LoadedPlugin>(info.file_name);
+  auto* root = plugin->loader.instance();
+  if (!root)
+    throw source::BackendError(plugin->loader.errorString().toStdString());
+  plugin->factory = qobject_cast<source::IBackendFactory*>(root);
+  if (!plugin->factory)
+    throw source::BackendError("Plugin implementiert IBackendFactory nicht.");
+  const auto descriptor = plugin->factory->descriptor();
+  if (descriptor.plugin_id != info.plugin_id.toStdString() ||
+      descriptor.backend_kind != info.backend_kind.toStdString())
+    throw source::BackendError("Factory und Plugin-Metadaten widersprechen sich.");
+  impl_->plugins.emplace(info.file_name, plugin);
+  return plugin;
+}
+
+struct BackendRuntime::Impl
+{
+  BackendRuntime* owner;
+  QPointer<PluginCatalog> catalog;
+  QThread thread;
+  QObject* worker = nullptr;
+  std::shared_ptr<detail::LoadedPlugin> plugin;
+  std::shared_ptr<detail::Mailbox> input, output;
+  std::unique_ptr<source::IBackendSession> session; // Nur Backend-Thread!
+  source::BackendConfig config;
+  types::SourceEpoch epoch = 0;
+  types::SourceSequence sequence = 0;
+  bool used = false;               // Nur Fassaden-Thread.
+  bool completed = false;          // Nur Backend-Thread.
+  bool terminal_delivered = false; // Nur Fassaden-Thread.
+
+  Impl(BackendRuntime& facade, PluginCatalog& plugins, std::size_t capacity)
+    : owner(&facade)
+    , catalog(&plugins)
+  {
+    require_owner(plugins);
+    if (plugins.thread() != facade.thread() || capacity == 0)
+      throw source::BackendError("Catalog/Runtime brauchen denselben Owner-Thread und eine positive Queue-Kapazität.");
+    worker = new QObject;
+    worker->moveToThread(&thread);
+    QObject::connect(&thread, &QThread::finished, worker, &QObject::deleteLater);
+    input = std::make_shared<detail::Mailbox>(*worker, capacity, [this](source::EventBatch batch, bool overflow) {
+      if (overflow)
+        finish(source::SourceState::Failed, "Eingangsqueue überlastet.");
+      else
+        forward(std::move(batch));
+    });
+    output = std::make_shared<detail::Mailbox>(facade, capacity, [this](source::EventBatch batch, bool overflow) {
+      if (terminal_delivered)
+        return;
+      if (overflow)
+        QMetaObject::invokeMethod(
+          worker,
+          [this] {
+            finish(source::SourceState::Failed, "Empfängerqueue überlastet.");
+          },
+          Qt::QueuedConnection);
+      else
+        emit owner->events_ready(std::move(batch));
+    });
+    thread.start();
+  }
+
+  ~Impl() noexcept
+  {
+    // Keine Allokation für verworfene Restdaten im Destruktor. Ein Systemfehler
+    // beim Shutdown ist nicht durch Weiterlaufen mit aktiven Threads heilbar.
+    try
+    {
+      input->close();
+      output->close();
+      QMetaObject::invokeMethod(
+        worker,
+        [this] {
+          if (session)
+          {
+            session->stop();
+            session.reset();
+          }
+          completed = true;
+        },
+        Qt::BlockingQueuedConnection);
+      thread.quit();
+      thread.wait();
+    }
+    catch (...)
+    {
+      qFatal("Runtime-Shutdown fehlgeschlagen");
+    }
+  }
+
+  void forward(source::EventBatch batch)
+  {
+    if (completed)
+      return;
+    for (auto& event : batch)
+    {
+      const bool valid = std::visit(
+        [this](const auto& value) {
+          if (epoch == 0)
+            epoch = value.epoch;
+          bool known_value = true;
+          if constexpr (std::is_same_v<std::decay_t<decltype(value)>, source::SourceStatus>)
+            known_value = value.state <= source::SourceState::Failed;
+          else
+            known_value = value.severity <= source::Severity::Error && !value.code.empty();
+          const bool ok = known_value && value.source.value == config.source.value && value.epoch != 0 &&
+                          value.epoch == epoch && value.sequence > sequence;
+          if (ok)
+            sequence = value.sequence;
+          return ok;
+        },
+        event);
+      if (!valid)
+      {
+        finish(source::SourceState::Failed, "Ungültige Quellennachricht (ID, Epoch, Sequenz oder Wert).");
+        return;
+      }
+      if (const auto* status = std::get_if<source::SourceStatus>(&event))
+      {
+        if (status->state == source::SourceState::Failed || status->state == source::SourceState::Stopped)
+        {
+          finish(status->state, status->detail);
+          return;
+        }
+      }
+      if (!output->publish(std::move(event)))
+      {
+        finish(source::SourceState::Failed, "Empfängerqueue geschlossen oder überlastet.");
+        return;
+      }
+    }
+  }
+
+  void begin()
+  {
+    if (completed)
+      return;
+    try
+    {
+      session = plugin->factory->create(config);
+      if (!session)
+        throw source::BackendError("Factory lieferte keine Session.");
+      session->start(input);
+    }
+    catch (const std::exception& error)
+    {
+      finish(source::SourceState::Failed, error.what());
+    }
+    catch (...)
+    {
+      finish(source::SourceState::Failed, "Unbekannter Fehler beim Backend-Start.");
+    }
+  }
+
+  void finish(source::SourceState state, std::string detail)
+  {
+    if (completed)
+      return;
+    completed = true;
+    if (session)
+    {
+      session->stop();
+      session.reset();
+    }
+    input->close_and_take();
+    auto pending = output->close_and_take();
+    source::SourceStatus terminal{config.source, epoch == 0 ? 1 : epoch, ++sequence, state, std::move(detail)};
+    // Ein eigener, einmaliger Abschlussauftrag bleibt auch bei voller Datenqueue
+    // zustellbar. Er läuft erst NACH dem Stoppen/Join der Producer.
+    QMetaObject::invokeMethod(
+      owner,
+      [this, pending = std::move(pending), terminal]() mutable {
+        if (terminal_delivered)
+          return;
+        terminal_delivered = true;
+        pending.emplace_back(terminal);
+        QPointer<BackendRuntime> target(owner);
+        emit target->events_ready(std::move(pending));
+        if (target)
+          emit target->finished(terminal);
+      },
+      Qt::QueuedConnection);
+  }
+};
+
+BackendRuntime::BackendRuntime(PluginCatalog& catalog, QObject* parent, std::size_t capacity)
+  : QObject(parent)
+{
+  if (!QCoreApplication::instance())
+    throw source::BackendError("Eine QCoreApplication wird benötigt.");
+  qRegisterMetaType<source::EventBatch>();
+  qRegisterMetaType<source::SourceStatus>();
+  impl_ = std::make_unique<Impl>(*this, catalog, capacity);
+}
+
+BackendRuntime::~BackendRuntime()
+{
+  if (thread() != QThread::currentThread())
+    qFatal("BackendRuntime im falschen Thread zerstört");
+}
+
+void BackendRuntime::start(const QString& file, const source::BackendConfig& config)
+{
+  require_owner(*this);
+  if (impl_->used || !impl_->catalog || config.source.value.empty())
+    throw source::BackendError("Runtime bereits verwendet, Catalog beendet oder Quellen-ID leer.");
+  impl_->plugin = impl_->catalog->load(file);
+  impl_->config = config;
+  impl_->used = true;
+  // Die Impl bleibt während ihres Destruktor-Joins gültig. Nicht über den
+  // bereits zurückgesetzten unique_ptr der Fassade zurückgreifen.
+  QMetaObject::invokeMethod(
+    impl_->worker,
+    [state = impl_.get()] {
+      state->begin();
+    },
+    Qt::QueuedConnection);
+}
+
+void BackendRuntime::stop()
+{
+  require_owner(*this);
+  if (!impl_->used)
+    return;
+  QMetaObject::invokeMethod(
+    impl_->worker,
+    [state = impl_.get()] {
+      state->finish(source::SourceState::Stopped, "Backend gestoppt.");
+    },
+    Qt::QueuedConnection);
+}
+} // namespace sim::qt_runtime

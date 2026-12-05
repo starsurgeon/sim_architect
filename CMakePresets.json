@@ -23,7 +23,8 @@
       "binaryDir": "${sourceDir}/build/gcc12-debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
-      }
+      },
+      "toolchainFile": "${sourceDir}/build/conan/Debug/conan_toolchain.cmake"
     },
     {
       "name": "gcc12-release",
@@ -32,7 +33,8 @@
       "binaryDir": "${sourceDir}/build/gcc12-release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
-      }
+      },
+      "toolchainFile": "${sourceDir}/build/conan/Release/conan_toolchain.cmake"
     },
     {
       "name": "gcc12-sanitize",
@@ -42,7 +44,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "SIM_ENABLE_SANITIZERS": "ON"
-      }
+      },
+      "toolchainFile": "${sourceDir}/build/conan/Debug/conan_toolchain.cmake"
     }
   ],
   "buildPresets": [
