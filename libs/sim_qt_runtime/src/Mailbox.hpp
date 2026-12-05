@@ -20,7 +20,7 @@ public:
 
   Mailbox(QObject& context, std::size_t capacity, Delivery delivery)
     : context_(&context)
-    , capacity_(capacity)
+    , capacity(capacity)
     , delivery_(std::move(delivery))
   {}
 
@@ -28,12 +28,16 @@ public:
   {
     try
     {
-      std::lock_guard<std::mutex> lock(mutex_);
+      const std::scoped_lock lock(mutex_);
       if (closed_)
+      {
         return false;
-      bool accepted = queue_.size() < capacity_;
+      }
+      bool accepted = queue_.size() < capacity;
       if (accepted)
+      {
         queue_.push_back(std::move(event));
+      }
       else
       {
         // Status/Diagnosen werden nicht unbemerkt überschrieben. Überlast
@@ -46,7 +50,9 @@ public:
       {
         scheduled_ = true;
         if (!post_locked())
+        {
           return false;
+        }
       }
       return accepted;
     }
@@ -60,7 +66,7 @@ public:
   {
     try
     {
-      std::lock_guard<std::mutex> lock(mutex_);
+      const std::scoped_lock lock(mutex_);
       closed_ = true;
       overflow_ = false;
       scheduled_ = false;
@@ -74,7 +80,7 @@ public:
 
   source::EventBatch close_and_take()
   {
-    std::lock_guard<std::mutex> lock(mutex_);
+    const std::scoped_lock lock(mutex_);
     closed_ = true;
     overflow_ = false;
     scheduled_ = false;
@@ -99,7 +105,9 @@ private:
             self->drain();
           },
           Qt::QueuedConnection))
+    {
       return true;
+    }
     closed_ = true;
     scheduled_ = false;
     queue_.clear();
@@ -111,13 +119,17 @@ private:
     source::EventBatch batch;
     bool overflow = false;
     {
-      std::lock_guard<std::mutex> lock(mutex_);
+      const std::scoped_lock lock(mutex_);
       if (!scheduled_)
+      {
         return;
+      }
       overflow = overflow_;
       overflow_ = false;
       if (overflow)
+      {
         scheduled_ = false;
+      }
       else
       {
         constexpr std::size_t budget = 64;
@@ -129,7 +141,7 @@ private:
       }
     }
     delivery_(std::move(batch), overflow);
-    std::lock_guard<std::mutex> lock(mutex_);
+    const std::scoped_lock lock(mutex_);
     if (overflow_)
     {
       post_locked();
@@ -141,13 +153,17 @@ private:
       return;
     }
     if (queue_.empty())
+    {
       scheduled_ = false;
+    }
     else
+    {
       post_locked();
+    }
   }
 
   QObject* context_;
-  const std::size_t capacity_;
+  const std::size_t capacity;
   Delivery delivery_;
   std::mutex mutex_;
   std::deque<source::BackendEvent> queue_;

@@ -10,7 +10,7 @@
 #include <map>
 #include <sim/qt_runtime/BackendRuntime.hpp>
 #include <type_traits>
-#if defined(QT_STATIC)
+#ifdef QT_STATIC
 #error "Dynamische Backend-Plugins benötigen ein dynamisch gelinktes Qt (Conan: shared=True)."
 #endif
 #include <sim/qt_plugin/BackendPlugin.hpp>
@@ -22,14 +22,18 @@ namespace
 void require_owner(const QObject& object)
 {
   if (object.thread() != QThread::currentThread())
+  {
     throw source::BackendError("Runtime/Catalog muss aus seinem QObject-Thread aufgerufen werden.");
+  }
 }
 
 QString canonical_file(const QString& path)
 {
   const auto file = QFileInfo(path).canonicalFilePath();
   if (file.isEmpty())
+  {
     throw source::BackendError("Plugin-Datei existiert nicht.");
+  }
   return file;
 }
 } // namespace
@@ -49,6 +53,11 @@ struct LoadedPlugin
     loader.unload();
   }
 
+  LoadedPlugin(const LoadedPlugin&) = delete;
+  LoadedPlugin& operator=(const LoadedPlugin&) = delete;
+  LoadedPlugin(LoadedPlugin&&) = delete;
+  LoadedPlugin& operator=(LoadedPlugin&&) = delete;
+
   QPluginLoader loader;
   source::IBackendFactory* factory = nullptr;
 };
@@ -67,7 +76,9 @@ PluginCatalog::PluginCatalog(QObject* parent)
 PluginCatalog::~PluginCatalog()
 {
   if (thread() != QThread::currentThread())
+  {
     qFatal("PluginCatalog im falschen Thread zerstört");
+  }
 }
 
 PluginInfo PluginCatalog::inspect(const QString& file_name) const
@@ -78,15 +89,25 @@ PluginInfo PluginCatalog::inspect(const QString& file_name) const
   const auto data = metadata.value(QStringLiteral("MetaData")).toObject();
   if (metadata.value(QStringLiteral("IID")).toString() != QString::fromLatin1(SIM_BACKEND_FACTORY_IID) ||
       data.value(QStringLiteral("contractVersion")).toInt() != 1)
+  {
     throw source::BackendError("Kein kompatibles Qt-Backend-Plugin (IID/Vertragsversion).");
+  }
   PluginInfo info{
-    file, data.value(QStringLiteral("pluginId")).toString(), data.value(QStringLiteral("backendKind")).toString(), {}};
+    file,
+    data.value(QStringLiteral("pluginId")).toString(),
+    data.value(QStringLiteral("backendKind")).toString(),
+    {},
+  };
   if (info.plugin_id.isEmpty() || info.backend_kind.isEmpty())
+  {
     throw source::BackendError("Plugin-Metadaten enthalten keine ID/Backend-Art.");
+  }
   for (const auto& item : data.value(QStringLiteral("capabilities")).toArray())
   {
     if (!item.isString())
+    {
       throw source::BackendError("Ungültige Plugin-Capability.");
+    }
     info.capabilities.push_back(item.toString());
   }
   return info;
@@ -97,18 +118,26 @@ std::shared_ptr<detail::LoadedPlugin> PluginCatalog::load(const QString& file_na
   const auto info = inspect(file_name);
   const auto existing = impl_->plugins.find(info.file_name);
   if (existing != impl_->plugins.end())
+  {
     return existing->second;
+  }
   auto plugin = std::make_shared<detail::LoadedPlugin>(info.file_name);
   auto* root = plugin->loader.instance();
-  if (!root)
+  if (root == nullptr)
+  {
     throw source::BackendError(plugin->loader.errorString().toStdString());
+  }
   plugin->factory = qobject_cast<source::IBackendFactory*>(root);
-  if (!plugin->factory)
+  if (plugin->factory == nullptr)
+  {
     throw source::BackendError("Plugin implementiert IBackendFactory nicht.");
+  }
   const auto descriptor = plugin->factory->descriptor();
   if (descriptor.plugin_id != info.plugin_id.toStdString() ||
       descriptor.backend_kind != info.backend_kind.toStdString())
+  {
     throw source::BackendError("Factory und Plugin-Metadaten widersprechen sich.");
+  }
   impl_->plugins.emplace(info.file_name, plugin);
   return plugin;
 }
@@ -135,28 +164,40 @@ struct BackendRuntime::Impl
   {
     require_owner(plugins);
     if (plugins.thread() != facade.thread() || capacity == 0)
+    {
       throw source::BackendError("Catalog/Runtime brauchen denselben Owner-Thread und eine positive Queue-Kapazität.");
+    }
     worker = new QObject;
     worker->moveToThread(&thread);
     QObject::connect(&thread, &QThread::finished, worker, &QObject::deleteLater);
     input = std::make_shared<detail::Mailbox>(*worker, capacity, [this](source::EventBatch batch, bool overflow) {
       if (overflow)
+      {
         finish(source::SourceState::Failed, "Eingangsqueue überlastet.");
+      }
       else
+      {
         forward(std::move(batch));
+      }
     });
     output = std::make_shared<detail::Mailbox>(facade, capacity, [this](source::EventBatch batch, bool overflow) {
       if (terminal_delivered)
+      {
         return;
+      }
       if (overflow)
+      {
         QMetaObject::invokeMethod(
           worker,
           [this] {
             finish(source::SourceState::Failed, "Empfängerqueue überlastet.");
           },
           Qt::QueuedConnection);
+      }
       else
+      {
         emit owner->events_ready(std::move(batch));
+      }
     });
     thread.start();
   }
@@ -189,40 +230,58 @@ struct BackendRuntime::Impl
     }
   }
 
+  Impl(const Impl&) = delete;
+  Impl& operator=(const Impl&) = delete;
+  Impl(Impl&&) = delete;
+  Impl& operator=(Impl&&) = delete;
+
+  bool accept(source::BackendEvent& event)
+  {
+    return std::visit(
+      [this](const auto& value) {
+        if (epoch == 0)
+        {
+          epoch = value.epoch;
+        }
+        bool known_value = true;
+        if constexpr (std::is_same_v<std::decay_t<decltype(value)>, source::SourceStatus>)
+        {
+          known_value = value.state <= source::SourceState::Failed;
+        }
+        else
+        {
+          known_value = value.severity <= source::Severity::Error && !value.code.empty();
+        }
+        const bool ok = known_value && value.source.value == config.source.value && value.epoch != 0 &&
+                        value.epoch == epoch && value.sequence > sequence;
+        if (ok)
+        {
+          sequence = value.sequence;
+        }
+        return ok;
+      },
+      event);
+  }
+
   void forward(source::EventBatch batch)
   {
     if (completed)
+    {
       return;
+    }
     for (auto& event : batch)
     {
-      const bool valid = std::visit(
-        [this](const auto& value) {
-          if (epoch == 0)
-            epoch = value.epoch;
-          bool known_value = true;
-          if constexpr (std::is_same_v<std::decay_t<decltype(value)>, source::SourceStatus>)
-            known_value = value.state <= source::SourceState::Failed;
-          else
-            known_value = value.severity <= source::Severity::Error && !value.code.empty();
-          const bool ok = known_value && value.source.value == config.source.value && value.epoch != 0 &&
-                          value.epoch == epoch && value.sequence > sequence;
-          if (ok)
-            sequence = value.sequence;
-          return ok;
-        },
-        event);
-      if (!valid)
+      if (!accept(event))
       {
         finish(source::SourceState::Failed, "Ungültige Quellennachricht (ID, Epoch, Sequenz oder Wert).");
         return;
       }
-      if (const auto* status = std::get_if<source::SourceStatus>(&event))
+      if (const auto* status = std::get_if<source::SourceStatus>(&event);
+          status != nullptr &&
+          (status->state == source::SourceState::Failed || status->state == source::SourceState::Stopped))
       {
-        if (status->state == source::SourceState::Failed || status->state == source::SourceState::Stopped)
-        {
-          finish(status->state, status->detail);
-          return;
-        }
+        finish(status->state, status->detail);
+        return;
       }
       if (!output->publish(std::move(event)))
       {
@@ -235,12 +294,16 @@ struct BackendRuntime::Impl
   void begin()
   {
     if (completed)
+    {
       return;
+    }
     try
     {
       session = plugin->factory->create(config);
-      if (!session)
+      if (session == nullptr)
+      {
         throw source::BackendError("Factory lieferte keine Session.");
+      }
       session->start(input);
     }
     catch (const std::exception& error)
@@ -256,7 +319,9 @@ struct BackendRuntime::Impl
   void finish(source::SourceState state, std::string detail)
   {
     if (completed)
+    {
       return;
+    }
     completed = true;
     if (session)
     {
@@ -272,13 +337,17 @@ struct BackendRuntime::Impl
       owner,
       [this, pending = std::move(pending), terminal]() mutable {
         if (terminal_delivered)
+        {
           return;
+        }
         terminal_delivered = true;
         pending.emplace_back(terminal);
         QPointer<BackendRuntime> target(owner);
         emit target->events_ready(std::move(pending));
-        if (target)
+        if (target != nullptr)
+        {
           emit target->finished(terminal);
+        }
       },
       Qt::QueuedConnection);
   }
@@ -287,8 +356,10 @@ struct BackendRuntime::Impl
 BackendRuntime::BackendRuntime(PluginCatalog& catalog, QObject* parent, std::size_t capacity)
   : QObject(parent)
 {
-  if (!QCoreApplication::instance())
+  if (QCoreApplication::instance() == nullptr)
+  {
     throw source::BackendError("Eine QCoreApplication wird benötigt.");
+  }
   qRegisterMetaType<source::EventBatch>();
   qRegisterMetaType<source::SourceStatus>();
   impl_ = std::make_unique<Impl>(*this, catalog, capacity);
@@ -297,14 +368,18 @@ BackendRuntime::BackendRuntime(PluginCatalog& catalog, QObject* parent, std::siz
 BackendRuntime::~BackendRuntime()
 {
   if (thread() != QThread::currentThread())
+  {
     qFatal("BackendRuntime im falschen Thread zerstört");
+  }
 }
 
 void BackendRuntime::start(const QString& file, const source::BackendConfig& config)
 {
   require_owner(*this);
   if (impl_->used || !impl_->catalog || config.source.value.empty())
+  {
     throw source::BackendError("Runtime bereits verwendet, Catalog beendet oder Quellen-ID leer.");
+  }
   impl_->plugin = impl_->catalog->load(file);
   impl_->config = config;
   impl_->used = true;
@@ -322,7 +397,9 @@ void BackendRuntime::stop()
 {
   require_owner(*this);
   if (!impl_->used)
+  {
     return;
+  }
   QMetaObject::invokeMethod(
     impl_->worker,
     [state = impl_.get()] {

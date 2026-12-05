@@ -109,8 +109,8 @@ public:
   IBackendFactory& operator=(IBackendFactory&&) = delete;
   // Factories sind zustandslos/reentrant. create() läuft im Backend-Thread,
   // auch wenn ein technisches Qt-Plugin-Objekt im Loader-Thread lebt.
-  virtual BackendDescriptor descriptor() const = 0;
-  virtual std::unique_ptr<IBackendSession> create(const BackendConfig& config) const = 0;
+  [[nodiscard]] virtual BackendDescriptor descriptor() const = 0;
+  [[nodiscard]] virtual std::unique_ptr<IBackendSession> create(const BackendConfig& config) const = 0;
 };
 } // namespace sim::source
 #endif

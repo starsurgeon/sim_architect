@@ -105,13 +105,13 @@ int main(int argc, char** argv)
     expect(info.plugin_id == QStringLiteral("sim.backend.test"), "Plugin-ID");
     expect(info.capabilities.contains(QStringLiteral("source.lifecycle")), "Metadaten-Capability");
     expect_error([&] {
-      catalog.inspect(QStringLiteral("missing-plugin"));
+      static_cast<void>(catalog.inspect(QStringLiteral("missing-plugin")));
     });
     expect_error([&] {
-      catalog.inspect(args.at(2));
+      static_cast<void>(catalog.inspect(args.at(2)));
     });
     expect_error([&] {
-      catalog.inspect(args.at(3));
+      static_cast<void>(catalog.inspect(args.at(3)));
     });
     {
       sim::qt_runtime::BackendRuntime runtime(catalog);

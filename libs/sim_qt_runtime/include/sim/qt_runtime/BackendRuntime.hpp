@@ -28,7 +28,7 @@ public:
   PluginCatalog(PluginCatalog&&) = delete;
   PluginCatalog& operator=(PluginCatalog&&) = delete;
   // Liest eingebettete Metadaten, ohne die Plugin-Factory zu erzeugen.
-  PluginInfo inspect(const QString& file_name) const;
+  [[nodiscard]] PluginInfo inspect(const QString& file_name) const;
 
 private:
   friend class BackendRuntime;

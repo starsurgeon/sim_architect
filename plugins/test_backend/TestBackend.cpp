@@ -86,7 +86,7 @@ public:
   {
     require_owner();
     {
-      std::lock_guard<std::mutex> lock(mutex_);
+      const std::scoped_lock lock(mutex_);
       stopping_ = true;
     }
     condition_.notify_all();
@@ -131,12 +131,13 @@ class TestBackendPlugin final : public QObject, public sim::source::IBackendFact
   Q_PLUGIN_METADATA(IID SIM_BACKEND_FACTORY_IID FILE "backend.json")
   Q_INTERFACES(sim::source::IBackendFactory)
 public:
-  sim::source::BackendDescriptor descriptor() const override
+  [[nodiscard]] sim::source::BackendDescriptor descriptor() const override
   {
     return {"sim.backend.test", "test"};
   }
 
-  std::unique_ptr<sim::source::IBackendSession> create(const sim::source::BackendConfig& config) const override
+  [[nodiscard]] std::unique_ptr<sim::source::IBackendSession>
+  create(const sim::source::BackendConfig& config) const override
   {
     // Absichtlich keine QObject-Zustände anfassen: Die Factory lebt beim
     // Loader, diese reentrante Methode läuft im jeweiligen Backend-Thread.
