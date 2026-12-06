@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(sim_backend VERSION 0.2.1 LANGUAGES CXX)
+project(sim_backend VERSION 0.2.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -78,10 +78,36 @@ if(BUILD_TESTING)
     set_tests_properties(backend-contract PROPERTIES TIMEOUT 20)
     add_test(NAME backend-probe COMMAND sim-backend-probe --plugin $<TARGET_FILE:sim_backend_test>)
     set_tests_properties(backend-probe PROPERTIES TIMEOUT 10 PASS_REGULAR_EXPRESSION "final Stopped")
+    # Kleine, immer mit Debugwerten gebaute Fixture für einen echten GDB-Test.
+    add_executable(sim-debug-values tests/fixtures/QtDebugValues.cpp)
+    target_link_libraries(sim-debug-values PRIVATE Qt6::Core)
+    set_target_properties(sim-debug-values PROPERTIES AUTOMOC OFF)
+    if(MSVC)
+        target_compile_options(sim-debug-values PRIVATE /Od /Zi)
+        target_link_options(sim-debug-values PRIVATE /DEBUG)
+    else()
+        target_compile_options(sim-debug-values PRIVATE -O0 -g)
+    endif()
+    sim_project_options(sim-debug-values)
     find_package(Python3 QUIET COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
         add_test(NAME architecture COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_layers.py")
         add_test(NAME qt-setup COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_qt_setup.py")
+        add_test(NAME debugger-setup COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_debugger_setup.py")
+        find_program(SIM_GDB_EXECUTABLE NAMES gdb)
+        find_path(SIM_QT_PRINTERS_DIR NAMES qt.py PATHS
+            "$ENV{SIM_QT_PRINTERS_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/build/debugger/qt-printers"
+            "/opt/sim-debug/qt-printers" NO_DEFAULT_PATH)
+        if(SIM_GDB_EXECUTABLE AND SIM_QT_PRINTERS_DIR)
+            add_test(NAME qt-pretty-printers COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_pretty_printers.py"
+                --gdb "${SIM_GDB_EXECUTABLE}" --program $<TARGET_FILE:sim-debug-values>
+                --printers-dir "${SIM_QT_PRINTERS_DIR}")
+            set_tests_properties(qt-pretty-printers PROPERTIES TIMEOUT 40)
+        else()
+            message(STATUS "GDB/Qt-Printer fehlen: der optionale echte Printer-Test wird nicht angelegt.")
+        endif()
+
     endif()
 endif()
 install(TARGETS sim_types sim_source_api sim_qt_plugin_api sim_qt_runtime EXPORT SimBackendTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})

@@ -42,6 +42,13 @@ ENV CONAN_HOME=/workspace/build/conan-home
 COPY --from=qt-builder /opt/qt/6.11.2 /opt/qt/6.11.2
 ENV SIM_QT_PREFIX=/opt/qt/6.11.2
 ENV CMAKE_PREFIX_PATH=/opt/qt/6.11.2
+# Die Qt-Printer werden aus einer festgelegten KDevelop-Version geladen.
+# Die systemweite Initialisierung gilt auch für normales GDB und Attach.
+COPY tools/gdb /opt/sim-debug/
+RUN python3 /opt/sim-debug/install_printers.py --destination /opt/sim-debug/qt-printers \
+    && mkdir -p /etc/gdb \
+    && printf '\n# SIM: Qt-Pretty-Printer\nsource /opt/sim-debug/load_qt_printers.py\n' >> /etc/gdb/gdbinit \
+    && gdb -q -batch -ex 'python import gdb; assert getattr(gdb, "_sim_architect_qt_printer", None) is not None'
 # Kein Build als root: erzeugte Dateien sollen dem Entwickler gehören.
 ARG USER_UID=1000
 ARG USER_GID=1000

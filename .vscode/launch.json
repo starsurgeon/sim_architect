@@ -18,9 +18,36 @@
       "preLaunchTask": "backend: build",
       "setupCommands": [
         {
-          "description": "STL-Werte lesbar anzeigen",
+          "description": "Qt-Pretty-Printer laden",
+          "text": "-interpreter-exec console \"source ${workspaceFolder}/tools/gdb/load_qt_printers.py\"",
+          "ignoreFailures": false
+        },
+        {
+          "description": "Qt-/STL-Pretty-Printing für GDB/MI aktivieren",
           "text": "-enable-pretty-printing",
-          "ignoreFailures": true
+          "ignoreFailures": false
+        }
+      ]
+    },
+    {
+      "name": "Backend Probe (Attach / Linux / Qt-Printer)",
+      "type": "cppdbg",
+      "request": "attach",
+      "program": "${workspaceFolder}/build/gcc12-debug/bin/sim-backend-probe",
+      "processId": "${command:pickProcess}",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "setupCommands": [
+        {
+          "description": "Qt-Pretty-Printer laden",
+          "text": "-interpreter-exec console \"source ${workspaceFolder}/tools/gdb/load_qt_printers.py\"",
+          "ignoreFailures": false
+        },
+        {
+          "description": "Qt-/STL-Pretty-Printing für GDB/MI aktivieren",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": false
         }
       ]
     }

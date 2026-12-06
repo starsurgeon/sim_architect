@@ -1,0 +1,46 @@
+{
+  "repository": "https://github.com/KDE/kdevelop",
+  "revision": "b3759e542cd7b53ac5d30d1b314231c06ee2a06a",
+  "files": {
+    "qt.py": {
+      "source": "plugins/gdb/printers/qt.py",
+      "sha256": "d9fc1806503583970b4cc05f1159d5448a9ee2c2c2cf9acbe70455273efc40b0"
+    },
+    "helper.py": {
+      "source": "plugins/gdb/printers/helper.py",
+      "sha256": "8267a1b1f88fe31c0f6a5ae378764b0cdadbd1f477b31ffd2576084c238e99b8"
+    },
+    "qtcreator_debugger/__init__.py": {
+      "source": "plugins/gdb/printers/qtcreator_debugger/__init__.py",
+      "sha256": "9cfc47fdcd7e5e3e9f1edf6337b598edd872ac7172f7c7645852829c3da293bb"
+    },
+    "qtcreator_debugger/dumper.py": {
+      "source": "plugins/gdb/printers/qtcreator_debugger/dumper.py",
+      "sha256": "cee459f711174b055f654e149c746aa930eed118bc73045a37bc774c80d73bff"
+    },
+    "qtcreator_debugger/gdbbridge.py": {
+      "source": "plugins/gdb/printers/qtcreator_debugger/gdbbridge.py",
+      "sha256": "78a77dcd08394e5bfed3c0fef20e994eeffd06285951db9238699ebb88542f7f"
+    },
+    "qtcreator_debugger/qttypes.py": {
+      "source": "plugins/gdb/printers/qtcreator_debugger/qttypes.py",
+      "sha256": "58a0093e5172defc7db2288f7cb8b6e94e967861efc2ebfb489531db0a9095b9"
+    },
+    "qtcreator_debugger/README": {
+      "source": "plugins/gdb/printers/qtcreator_debugger/README",
+      "sha256": "76b734796f265b25179f9980b9e99817645ce32ba15017e6249819b8e8ad1d62"
+    },
+    "LICENSES/GPL-2.0-or-later.txt": {
+      "source": "LICENSES/GPL-2.0-or-later.txt",
+      "sha256": "b58671fb4d9e9efeb9a6af1bdba02e61ac69af654855b45a372efe8f52413f83"
+    },
+    "LICENSES/GPL-3.0-only.txt": {
+      "source": "LICENSES/GPL-3.0-only.txt",
+      "sha256": "c7120bba88c79b87ca40eacc1cf4ac95bcb2e96b8a00dd91886ef81dbad87f33"
+    },
+    "LICENSES/Qt-GPL-exception-1.0.txt": {
+      "source": "LICENSES/Qt-GPL-exception-1.0.txt",
+      "sha256": "fad799fdc248a52b9c0fa17823b6d4bc9907a19d6e8c78b8a071c9b551ea9c60"
+    }
+  }
+}

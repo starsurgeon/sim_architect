@@ -1,24 +1,38 @@
 {
-  "date": "2026-12-05",
-  "stage": "backend foundation 0.2.1: installed QtCore SDK by default",
+  "date": "2026-12-06",
+  "stage": "backend foundation 0.2.2: Qt GDB pretty printers and attach setup",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
   "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "native_tests": "4/4 suites passed; 54 backend checks + 6 Qt setup tests",
+  "native_tests": "6/6 suites passed: 54 backend, 6 Qt setup, 5 debugger setup checks and real Qt-value/GDB-MI checks",
   "sanitizers": "Evidence from 0.2 unchanged C++ code: ASan + UBSan 3/3 suites passed",
   "cmake_package_consumer": "Evidence from 0.2 unchanged API: passed find_package(SimBackend 0.2)",
   "tooling": {
     "llvm_major": 23,
     "format": "passed; original configuration unchanged",
-    "tidy": "passed with non-blocking suggestions",
-    "clangd": "3 production TUs; 0 errors"
+    "tidy": "passed: 3 production TUs + new debug fixture; no visible project diagnostics",
+    "clangd": "previous evidence for 3 production TUs; not repeated for this debugger setup change"
   },
   "compose_config": "passed",
   "linux_gcc12_container": "not executed: agent WSL/Docker access denied",
   "conan_qt_resolution": "ConanCenter qt/6.11.2 recipe: HTTP 404; optional internal recipe route retained",
   "sen_adapter": "next increment; not implemented",
   "qt_source_builder": "passed natively with existing official source/archive cache; pinned SHA-256 verified",
-  "default_qt_provider": "installed SDK; no Conan invocation"
+  "default_qt_provider": "installed SDK; no Conan invocation",
+  "qt_pretty_printers": {
+    "provider": "KDE/kdevelop",
+    "revision": "b3759e542cd7b53ac5d30d1b314231c06ee2a06a",
+    "source_integrity": "10 files verified with SHA-256",
+    "native_test": "GDB 18.1 / MSYS2 / Python 3.14.10 / Windows / Qt 6.11.2",
+    "verified_types": [
+      "QString",
+      "QByteArray",
+      "QStringList",
+      "QList<int>"
+    ],
+    "gdb_mi": "passed: string display and list child values",
+    "linux_attach": "not executed from this session"
+  }
 }

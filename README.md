@@ -1,6 +1,6 @@
 # SIM Backend – Qt-Plugins und Ereignisse
 
-Stand 0.2.1: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Diese Stufe ersetzt den selbst entwickelten C-Plugin-Lader und das öffentliche poll() durch Qt-Plugins und ereignisgesteuerte Zustellung.
+Stand 0.2.2: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Diese Stufe ersetzt den selbst entwickelten C-Plugin-Lader und das öffentliche poll() durch Qt-Plugins und ereignisgesteuerte Zustellung.
 
 Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Producer-Thread, eine Konsolenprobe und Vertragstests. Er verarbeitet Quellenstatus und technische Diagnosen. SEN-0.7.1-Anbindung, Produkt-/FOM-Abbildung, fachliche Feeds, Datenaggregation und GUI werden anschließend schrittweise ergänzt.
 
@@ -23,7 +23,8 @@ Die Probe ist nicht gegen ein konkretes Plugin gelinkt. Die Anwendung lädt es �
 3. [Entscheidung für Qt-Plugins](docs/adr/0002-qt-plugins-events.md): Warum entfallen C-ABI und öffentliches poll()?
 4. [Werkzeuge](docs/TOOLING.md): clangd, clang-format, clang-tidy.
 5. [Qt-Buildwege](docs/BUILDING.md): Container-SDK, direkter Quellbuild oder explizit Conan.
-6. [Validierungsstand](VALIDATION.md): Tatsächlich geprüfte und noch offene Umgebungen.
+6. [Qt-Pretty-Printer und Attach](docs/DEBUGGING.md): Installation und lesbare Qt-Werte in GDB/VS Code.
+7. [Validierungsstand](VALIDATION.md): Tatsächlich geprüfte und noch offene Umgebungen.
 
 Zum Lesen des Codes: zuerst Backend.hpp in sim_source_api, danach backend_probe/main.cpp, TestBackend.cpp und schließlich BackendRuntime.cpp. Die Kommentare erklären insbesondere Speicherbesitz, Threads, begrenzte Zustellung und Shutdown.
 
@@ -95,7 +96,7 @@ Die normalen gcc12-Presets lesen **SIM_QT_PREFIX**. Im Container ist diese Varia
 
 - **Strg+Umschalt+B:** mit installierter QtCore-SDK konfigurieren und bauen.
 - **backend: test:** Build und CTest.
-- **F5:** Probe mit dem Test-Plugin unter GDB.
+- **F5:** Probe mit dem Test-Plugin unter GDB. Qt-Printer werden automatisch geladen; ein eigener Attach-Eintrag ist vorhanden.
 - **backend: format check / format apply:** Formatstil prüfen/anwenden.
 - **backend: clang-tidy / clangd check:** Produktionsdateien analysieren.
 
@@ -108,6 +109,10 @@ python3 scripts/quality.py clangd-check
 ~~~
 
 Die mitgelieferte .clang-format bleibt deine Originalkonfiguration. Compilerstandard und Compile-Datenbank bestimmen C++17; LLVM 23 ist die Werkzeugversion.
+
+## Qt-Pretty-Printer
+
+Der Container installiert fest gepinnte KDevelop-Qt-Printer und lädt sie für GDB sowie für die VS-Code-Start-/Attach-Konfigurationen. Für einen bestehenden Container genügt im aktualisierten Projektordner **python3 tools/gdb/install_printers.py**; anschließend den neuen Debugger-Eintrag verwenden. [Details und Prüfbefehle](docs/DEBUGGING.md).
 
 ## Umfang und nächste Schritte
 
