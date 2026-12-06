@@ -1,19 +1,19 @@
 {
   "date": "2026-12-06",
-  "stage": "backend foundation 0.2.2: Qt GDB pretty printers and attach setup",
+  "stage": "backend foundation 0.3.0: explicit session controller and queued event channels",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
   "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "native_tests": "6/6 suites passed: 54 backend, 6 Qt setup, 5 debugger setup checks and real Qt-value/GDB-MI checks",
-  "sanitizers": "Evidence from 0.2 unchanged C++ code: ASan + UBSan 3/3 suites passed",
-  "cmake_package_consumer": "Evidence from 0.2 unchanged API: passed find_package(SimBackend 0.2)",
+  "native_tests": "7/7 suites passed: 54 backend, 6 Qt setup, 5 debugger setup checks, documentation check and real Qt-value/GDB-MI checks",
+  "sanitizers": "Historical evidence from 0.2 for semantically unchanged runtime behavior; not repeated for 0.3.0",
+  "cmake_package_consumer": "0.3.0 installed into a fresh prefix; independent find_package(SimBackend 0.3) consumer built and executed a real plugin/session lifecycle with the new header",
   "tooling": {
     "llvm_major": 23,
     "format": "passed; original configuration unchanged",
-    "tidy": "passed: 3 production TUs + new debug fixture; no visible project diagnostics",
-    "clangd": "previous evidence for 3 production TUs; not repeated for this debugger setup change"
+    "tidy": "passed after rename: 3 production TUs; no visible project diagnostics",
+    "clangd": "passed after rename: 3 production TUs; 0 errors"
   },
   "compose_config": "passed",
   "linux_gcc12_container": "not executed: agent WSL/Docker access denied",
@@ -34,5 +34,18 @@
     ],
     "gdb_mi": "passed: string display and list child values",
     "linux_attach": "not executed from this session"
+  },
+  "documentation": {
+    "uml_sources": 15,
+    "pdf_pages": 36,
+    "plantuml_version": "1.2025.10",
+    "checks": [
+      "local links",
+      "old names confined to migration",
+      "source/output digests",
+      "HTML/PDF from common sources",
+      "all PDF pages rendered and visually inspected",
+      "exact explanation found in PDF"
+    ]
   }
 }

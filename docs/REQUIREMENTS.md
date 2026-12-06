@@ -1,0 +1,27 @@
+# Anforderungen, Entscheidungen und Nachweise
+
+Die Anforderungen leiten das Design. Die Tabelle unterscheidet implementierte technische Regeln von fachlichen Zielen, die erst in späteren Schritten nachgewiesen werden. Sie stellt keine Framework-Freigabe dar.
+
+| ID | Anforderung und Grund | Entscheidung / Konsequenz | Stand und Nachweis |
+|---|---|---|---|
+| A-01 | Änderungen an SEN-/NETN-/Produktmodellen sollen den Anwendungskern nicht destabilisieren. | Eigene Werte und Ports; fremde Typen bleiben im Adapter. | Qt-/SEN-freie technische Header implementiert und durch `architecture` geprüft. Echte FOM-Abbildung noch offen. |
+| A-02 | Weitere Backends und Quellen sollen ohne GUI-Umbau integrierbar sein. | Factory-/Session-Vertrag, dynamisches Laden, spätere Fachports. | Test-Plugin wird tatsächlich geladen. Andere Backends und Szenariokatalog geplant. |
+| A-03 | GUI-Reaktionsfähigkeit und Datenkonsistenz dürfen nicht von fremden Callback-Kontexten abhängen. | Eigene Werte, expliziter Zustellthread, Session-Lebenszyklus außerhalb der GUI. | Thread-Zustellung und falsche Aufrufer geprüft. Laden und Destruktor warten weiterhin synchron; keine Echtzeitgarantie. |
+| A-04 | Mehrere Quellen können eine Ansicht beliefern; Quellobjekt und Anzeigeobjekt sind nicht identisch. | Eigener Datenkern mit Korrelation, Aggregation und Präsentationsvertrag. | Zielbild; im technischen `BackendEvent` noch nicht implementiert. |
+| A-05 | Langsame Empfänger dürfen keinen unbegrenzten Rückstau erzeugen. | Begrenzter `QueuedEventChannel`, Zustellbudget, sichtbarer Abbruch bei Überlast. | Kapazitäts-/Langsamempfängertests bestanden. Byte-Limits und fachliche Coalescing-Regeln noch offen. |
+| A-06 | Plugin-, Session- und Callback-Lebensdauer müssen eindeutig sein. | Eine Session je Controller, Stop vor Zerstörung, Bibliotheksreferenz bis nach Join, Abschlussweg außerhalb der Datenqueues. | Mehrfacher Stop, aktive Zerstörung, parallele Sessions und keine Ereignisse nach `finished` geprüft. |
+| A-07 | Fehler und veraltete oder fremde Quellennachrichten müssen sichtbar sein. | Prüfung von ID/Epoch/Sequenz/Werten; synchrone Ladefehler und asynchrone Sessionfehler getrennt. | Fehler-Fixtures, Startfehler, falsche Quelle und monotone Ausgabe geprüft. Nicht jede ungültige Feldkombination besitzt bisher einen eigenen Testfall. |
+| A-08 | Integration soll typisiert und ohne öffentliche Poll-Steuerung funktionieren. | Eigene C++-Interfaces plus Qt-Plugin-Mechanismus; ereignisgesteuerte Zustellung. | `backend-contract`, `backend-probe` und `architecture`. Kompatible C++-/Qt-Toolchain bleibt Voraussetzung. |
+| A-09 | Ein Team ab 15 Personen und weitere Teams müssen Zuständigkeiten nachvollziehen können. | Gemeinsames Glossar, Ablaufbeschreibung, ADRs, getrennte Implementierungs-/Zielsichten und reproduzierbare Exporte. | Dokumentationspaket und Umbenennung 0.3.0. Verständlichkeit und Freigabe müssen mit den Teams überprüft werden. |
+
+## Bewusste Grenzen
+
+Der aktuelle Kanal garantiert weder verlustfreie Historie noch Exactly-once-Verarbeitung, Persistenz oder eine feste Latenz. Ein erfolgreiches `publish()` ist eine Übergabebestätigung. Ein normaler Stop verwirft noch nicht geprüfte Quellennachrichten. Eine volle Queue beendet den technischen Kanal mit sichtbarem Fehler.
+
+Zustandsdaten, diskrete Ereignisse und Streams dürfen deshalb später unterschiedliche Transport- und Wiederanlaufregeln besitzen. Ein Kursauftrag benötigt zudem Berechtigung, Korrelation und Ergebnissemantik. Diese Verträge werden nicht aus den heutigen Status-/Diagnosemeldungen abgeleitet.
+
+## Prüfnachweise lesen
+
+[VALIDATION.md](../VALIDATION.md) enthält die tatsächlich ausgeführten Prüfungen und die nicht getesteten Umgebungen. Ein bestandener Vertragstest ist ein Nachweis für seine Szenarien; er ist kein allgemeiner Beweis für Race-Freiheit, alle SEN-Kontexte oder unbegrenzte Skalierbarkeit.
+
+[REVIEW.md](REVIEW.md) dient als kompakter Prüfpfad für Änderungen. Entscheidungen mit Alternativen und Folgen stehen in den [ADRs](adr/0003-session-control-event-channels.md).

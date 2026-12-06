@@ -2,61 +2,91 @@
   {
     "id": "01_context",
     "title": "Systemkontext und Verantwortung",
-    "kind": "Komponentendiagramm"
+    "kind": "Komponentendiagramm",
+    "status": "planned"
   },
   {
     "id": "02_packages",
     "title": "Bibliotheken und erlaubte Abhängigkeiten",
-    "kind": "Paketdiagramm"
+    "kind": "Paketdiagramm",
+    "status": "planned"
   },
   {
     "id": "03_ports",
     "title": "Technologieunabhängige Ports und Anwendungsfälle",
-    "kind": "Klassendiagramm"
+    "kind": "Klassendiagramm",
+    "status": "planned"
   },
   {
     "id": "04_domains",
     "title": "Fachliche Modelle für Entitäten Umwelt und Kommunikation",
-    "kind": "Klassendiagramm"
+    "kind": "Klassendiagramm",
+    "status": "planned"
   },
   {
     "id": "05_plugins",
     "title": "Backend- und Mapping-Plugins hinter der Integrationsgrenze",
-    "kind": "Komponentendiagramm"
+    "kind": "Komponentendiagramm",
+    "status": "planned"
   },
   {
     "id": "06_discovery",
     "title": "Discovery und bedarfsgerechtes Laden",
-    "kind": "Sequenzdiagramm"
+    "kind": "Sequenzdiagramm",
+    "status": "planned"
   },
   {
     "id": "07_dataflow",
     "title": "Getrennte Pfade für Zustand Ereignisse und Streams",
-    "kind": "Komponentendiagramm"
+    "kind": "Komponentendiagramm",
+    "status": "planned"
   },
   {
     "id": "08_commands",
     "title": "Asynchroner Steuerauftrag und beobachtete Wirkung",
-    "kind": "Sequenzdiagramm"
+    "kind": "Sequenzdiagramm",
+    "status": "planned"
   },
   {
     "id": "09_lifecycle",
     "title": "Entfernung Wiederverbindung und erneute Plugin-Prüfung",
-    "kind": "Sequenzdiagramm"
+    "kind": "Sequenzdiagramm",
+    "status": "planned"
   },
   {
     "id": "10_library_states",
     "title": "Zustände einer Plugin-Bibliothek",
-    "kind": "Zustandsdiagramm"
+    "kind": "Zustandsdiagramm",
+    "status": "planned"
   },
   {
     "id": "11_binding_states",
     "title": "Zustände einer Objektbindung",
-    "kind": "Zustandsdiagramm"
+    "kind": "Zustandsdiagramm",
+    "status": "planned"
   },
   {
     "id": "12_runtime",
     "title": "Prozesse Threads und Verantwortlichkeit",
-    "kind": "Deploymentdiagramm"
+    "kind": "Deploymentdiagramm",
+    "status": "planned"
+  },
+  {
+    "id": "13_qt_packages",
+    "title": "Implementierte Qt-Bibliotheken",
+    "kind": "Paketdiagramm",
+    "status": "implemented"
+  },
+  {
+    "id": "14_qt_events",
+    "title": "Implementierte Ereignisse und Session-Abschluss",
+    "kind": "Sequenzdiagramm",
+    "status": "implemented"
+  },
+  {
+    "id": "15_thread_contexts",
+    "title": "Implementierte Threadrollen und Zustellziele",
+    "kind": "Deploymentdiagramm",
+    "status": "implemented"
   }
 ]

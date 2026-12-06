@@ -1,4 +1,4 @@
-#include "Mailbox.hpp"
+#include "QueuedEventChannel.hpp"
 
 #include <QCoreApplication>
 #include <QFileInfo>
@@ -8,7 +8,7 @@
 #include <QPointer>
 #include <QThread>
 #include <map>
-#include <sim/qt_runtime/BackendRuntime.hpp>
+#include <sim/qt_runtime/BackendSessionController.hpp>
 #include <type_traits>
 #ifdef QT_STATIC
 #error "Dynamische Backend-Plugins benötigen ein dynamisch gelinktes Qt (Conan: shared=True)."
@@ -23,7 +23,7 @@ void require_owner(const QObject& object)
 {
   if (object.thread() != QThread::currentThread())
   {
-    throw source::BackendError("Runtime/Catalog muss aus seinem QObject-Thread aufgerufen werden.");
+    throw source::BackendError("Session-Steuerung/Catalog muss aus seinem QObject-Thread aufgerufen werden.");
   }
 }
 
@@ -46,7 +46,7 @@ struct LoadedPlugin
     : loader(file)
   {}
 
-  // Der letzte Besitzer lebt im Loader-Thread. Runtime-Leases halten die
+  // Der letzte Besitzer lebt im Loader-Thread. Controller-Leases halten die
   // Factory bis nach stop(), Session-Zerstörung und Thread-Join am Leben.
   ~LoadedPlugin()
   {
@@ -142,64 +142,69 @@ std::shared_ptr<detail::LoadedPlugin> PluginCatalog::load(const QString& file_na
   return plugin;
 }
 
-struct BackendRuntime::Impl
+struct BackendSessionController::Impl
 {
-  BackendRuntime* owner;
+  BackendSessionController* controller;
   QPointer<PluginCatalog> catalog;
-  QThread thread;
-  QObject* worker = nullptr;
+  QThread session_thread;
+  QObject* session_context = nullptr;
   std::shared_ptr<detail::LoadedPlugin> plugin;
-  std::shared_ptr<detail::Mailbox> input, output;
-  std::unique_ptr<source::IBackendSession> session; // Nur Backend-Thread!
+  // Beide Kanäle besitzen keinen Thread; ihr Zielobjekt legt den Zustellthread fest.
+  std::shared_ptr<detail::QueuedEventChannel> source_events;      // Quelle -> Session-Prüfung.
+  std::shared_ptr<detail::QueuedEventChannel> application_events; // Prüfung -> Anwendung.
+  std::unique_ptr<source::IBackendSession> session;               // Nur Session-Ausführungsthread!
   source::BackendConfig config;
   types::SourceEpoch epoch = 0;
   types::SourceSequence sequence = 0;
-  bool used = false;               // Nur Fassaden-Thread.
-  bool completed = false;          // Nur Backend-Thread.
-  bool terminal_delivered = false; // Nur Fassaden-Thread.
+  bool used = false;               // Nur Thread der Backend-Steuerung.
+  bool completed = false;          // Nur Session-Ausführungsthread.
+  bool terminal_delivered = false; // Nur Thread der Backend-Steuerung.
 
-  Impl(BackendRuntime& facade, PluginCatalog& plugins, std::size_t capacity)
-    : owner(&facade)
+  Impl(BackendSessionController& session_controller, PluginCatalog& plugins, std::size_t capacity)
+    : controller(&session_controller)
     , catalog(&plugins)
   {
     require_owner(plugins);
-    if (plugins.thread() != facade.thread() || capacity == 0)
+    if (plugins.thread() != session_controller.thread() || capacity == 0)
     {
-      throw source::BackendError("Catalog/Runtime brauchen denselben Owner-Thread und eine positive Queue-Kapazität.");
+      throw source::BackendError(
+        "Catalog/Session-Steuerung brauchen denselben Owner-Thread und eine positive Queue-Kapazität.");
     }
-    worker = new QObject;
-    worker->moveToThread(&thread);
-    QObject::connect(&thread, &QThread::finished, worker, &QObject::deleteLater);
-    input = std::make_shared<detail::Mailbox>(*worker, capacity, [this](source::EventBatch batch, bool overflow) {
-      if (overflow)
-      {
-        finish(source::SourceState::Failed, "Eingangsqueue überlastet.");
-      }
-      else
-      {
-        forward(std::move(batch));
-      }
-    });
-    output = std::make_shared<detail::Mailbox>(facade, capacity, [this](source::EventBatch batch, bool overflow) {
-      if (terminal_delivered)
-      {
-        return;
-      }
-      if (overflow)
-      {
-        QMetaObject::invokeMethod(
-          worker,
-          [this] {
-            finish(source::SourceState::Failed, "Empfängerqueue überlastet.");
-          },
-          Qt::QueuedConnection);
-      }
-      else
-      {
-        emit owner->events_ready(std::move(batch));
-      }
-    });
-    thread.start();
+    session_context = new QObject;
+    session_context->moveToThread(&session_thread);
+    QObject::connect(&session_thread, &QThread::finished, session_context, &QObject::deleteLater);
+    source_events = std::make_shared<detail::QueuedEventChannel>(
+      *session_context, capacity, [this](source::EventBatch batch, bool overflow) {
+        if (overflow)
+        {
+          finish(source::SourceState::Failed, "Eingangsqueue überlastet.");
+        }
+        else
+        {
+          forward(std::move(batch));
+        }
+      });
+    application_events = std::make_shared<detail::QueuedEventChannel>(
+      session_controller, capacity, [this](source::EventBatch batch, bool overflow) {
+        if (terminal_delivered)
+        {
+          return;
+        }
+        if (overflow)
+        {
+          QMetaObject::invokeMethod(
+            session_context,
+            [this] {
+              finish(source::SourceState::Failed, "Empfängerqueue überlastet.");
+            },
+            Qt::QueuedConnection);
+        }
+        else
+        {
+          emit controller->events_ready(std::move(batch));
+        }
+      });
+    session_thread.start();
   }
 
   ~Impl() noexcept
@@ -208,10 +213,10 @@ struct BackendRuntime::Impl
     // beim Shutdown ist nicht durch Weiterlaufen mit aktiven Threads heilbar.
     try
     {
-      input->close();
-      output->close();
+      source_events->close();
+      application_events->close();
       QMetaObject::invokeMethod(
-        worker,
+        session_context,
         [this] {
           if (session)
           {
@@ -221,12 +226,12 @@ struct BackendRuntime::Impl
           completed = true;
         },
         Qt::BlockingQueuedConnection);
-      thread.quit();
-      thread.wait();
+      session_thread.quit();
+      session_thread.wait();
     }
     catch (...)
     {
-      qFatal("Runtime-Shutdown fehlgeschlagen");
+      qFatal("Session-Shutdown fehlgeschlagen");
     }
   }
 
@@ -283,7 +288,7 @@ struct BackendRuntime::Impl
         finish(status->state, status->detail);
         return;
       }
-      if (!output->publish(std::move(event)))
+      if (!application_events->publish(std::move(event)))
       {
         finish(source::SourceState::Failed, "Empfängerqueue geschlossen oder überlastet.");
         return;
@@ -304,7 +309,7 @@ struct BackendRuntime::Impl
       {
         throw source::BackendError("Factory lieferte keine Session.");
       }
-      session->start(input);
+      session->start(source_events);
     }
     catch (const std::exception& error)
     {
@@ -328,13 +333,13 @@ struct BackendRuntime::Impl
       session->stop();
       session.reset();
     }
-    input->close_and_take();
-    auto pending = output->close_and_take();
+    source_events->close_and_take();
+    auto pending = application_events->close_and_take();
     source::SourceStatus terminal{config.source, epoch == 0 ? 1 : epoch, ++sequence, state, std::move(detail)};
     // Ein eigener, einmaliger Abschlussauftrag bleibt auch bei voller Datenqueue
-    // zustellbar. Er läuft erst NACH dem Stoppen/Join der Producer.
+    // zustellbar. Er läuft erst NACH dem Stoppen/Join der Datenquellen-Threads.
     QMetaObject::invokeMethod(
-      owner,
+      controller,
       [this, pending = std::move(pending), terminal]() mutable {
         if (terminal_delivered)
         {
@@ -342,7 +347,7 @@ struct BackendRuntime::Impl
         }
         terminal_delivered = true;
         pending.emplace_back(terminal);
-        QPointer<BackendRuntime> target(owner);
+        QPointer<BackendSessionController> target(controller);
         emit target->events_ready(std::move(pending));
         if (target != nullptr)
         {
@@ -353,7 +358,7 @@ struct BackendRuntime::Impl
   }
 };
 
-BackendRuntime::BackendRuntime(PluginCatalog& catalog, QObject* parent, std::size_t capacity)
+BackendSessionController::BackendSessionController(PluginCatalog& catalog, QObject* parent, std::size_t capacity)
   : QObject(parent)
 {
   if (QCoreApplication::instance() == nullptr)
@@ -365,35 +370,35 @@ BackendRuntime::BackendRuntime(PluginCatalog& catalog, QObject* parent, std::siz
   impl_ = std::make_unique<Impl>(*this, catalog, capacity);
 }
 
-BackendRuntime::~BackendRuntime()
+BackendSessionController::~BackendSessionController()
 {
   if (thread() != QThread::currentThread())
   {
-    qFatal("BackendRuntime im falschen Thread zerstört");
+    qFatal("BackendSessionController im falschen Thread zerstört");
   }
 }
 
-void BackendRuntime::start(const QString& file, const source::BackendConfig& config)
+void BackendSessionController::start(const QString& file, const source::BackendConfig& config)
 {
   require_owner(*this);
   if (impl_->used || !impl_->catalog || config.source.value.empty())
   {
-    throw source::BackendError("Runtime bereits verwendet, Catalog beendet oder Quellen-ID leer.");
+    throw source::BackendError("Session-Steuerung bereits verwendet, Catalog beendet oder Quellen-ID leer.");
   }
   impl_->plugin = impl_->catalog->load(file);
   impl_->config = config;
   impl_->used = true;
   // Die Impl bleibt während ihres Destruktor-Joins gültig. Nicht über den
-  // bereits zurückgesetzten unique_ptr der Fassade zurückgreifen.
+  // bereits zurückgesetzten unique_ptr der Steuerung zurückgreifen.
   QMetaObject::invokeMethod(
-    impl_->worker,
+    impl_->session_context,
     [state = impl_.get()] {
       state->begin();
     },
     Qt::QueuedConnection);
 }
 
-void BackendRuntime::stop()
+void BackendSessionController::stop()
 {
   require_owner(*this);
   if (!impl_->used)
@@ -401,7 +406,7 @@ void BackendRuntime::stop()
     return;
   }
   QMetaObject::invokeMethod(
-    impl_->worker,
+    impl_->session_context,
     [state = impl_.get()] {
       state->finish(source::SourceState::Stopped, "Backend gestoppt.");
     },

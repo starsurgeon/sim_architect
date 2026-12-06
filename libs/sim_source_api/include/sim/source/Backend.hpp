@@ -74,9 +74,9 @@ public:
   IBackendEventSink& operator=(const IBackendEventSink&) = delete;
   IBackendEventSink(IBackendEventSink&&) = delete;
   IBackendEventSink& operator=(IBackendEventSink&&) = delete;
-  // Darf aus Producer-Threads aufgerufen werden. Der Wert besitzt seine Daten;
+  // Darf aus Datenquellen-Threads aufgerufen werden. Der Wert besitzt seine Daten;
   // SEN-Referenzen und geliehene Zeiger dürfen diese Grenze nicht überqueren.
-  // Producer einer Quelle müssen Sequenzvergabe und publish gemeinsam ordnen.
+  // Datenlieferanten einer Quelle müssen Sequenzvergabe und publish gemeinsam ordnen.
   // false bedeutet: geschlossen oder überlastet. Es gibt kein stilles Verwerfen.
   virtual bool publish(BackendEvent event) noexcept = 0;
 };
@@ -90,10 +90,10 @@ public:
   IBackendSession& operator=(const IBackendSession&) = delete;
   IBackendSession(IBackendSession&&) = delete;
   IBackendSession& operator=(IBackendSession&&) = delete;
-  // create/start/stop/Zerstörung gehören in denselben Backend-Thread.
+  // create/start/stop/Zerstörung gehören in denselben Session-Ausführungsthread.
   // publish() meldet Datenverfügbarkeit; der Anwender benötigt kein poll().
   virtual void start(std::shared_ptr<IBackendEventSink> sink) = 0;
-  // Stoppt und verbindet alle Producer, bevor der Aufruf zurückkehrt. Darf
+  // Stoppt alle Datenquellen-Threads und wartet auf deren Ende, bevor der Aufruf zurückkehrt. Darf
   // nicht auf den GUI-Thread warten. Wiederholtes stop() ist zulässig.
   virtual void stop() noexcept = 0;
 };
@@ -107,7 +107,7 @@ public:
   IBackendFactory& operator=(const IBackendFactory&) = delete;
   IBackendFactory(IBackendFactory&&) = delete;
   IBackendFactory& operator=(IBackendFactory&&) = delete;
-  // Factories sind zustandslos/reentrant. create() läuft im Backend-Thread,
+  // Factories sind zustandslos/reentrant. create() läuft im Session-Ausführungsthread,
   // auch wenn ein technisches Qt-Plugin-Objekt im Loader-Thread lebt.
   [[nodiscard]] virtual BackendDescriptor descriptor() const = 0;
   [[nodiscard]] virtual std::unique_ptr<IBackendSession> create(const BackendConfig& config) const = 0;

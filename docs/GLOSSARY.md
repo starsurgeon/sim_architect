@@ -1,0 +1,29 @@
+# Gemeinsame Begriffe
+
+Diese Begriffe werden in Code, Reviews, UML und Dokumentation einheitlich verwendet. Die Namen beschreiben Verantwortlichkeiten; aus einem Bausteinnamen folgt kein eigener Thread.
+
+| Begriff | Bedeutung und Abgrenzung |
+|---|---|
+| Synthetic Environment / SE | Fremdverantwortete Umgebung, aus der wir Daten beziehen und an die wir Aufträge richten. Ein lokaler Client macht uns nicht zum Eigentümer der Simulation. |
+| Datenquelle | Liefert Informationen, z.B. SE über SEN oder später ein lokaler Szenariokatalog. |
+| Backend-Adapter | Übersetzt eine konkrete Technologie in unsere eigenen Verträge. Hält SEN-/FOM-Strukturen hinter der Integrationsgrenze. |
+| Produkt-/Mapping-Adapter | Übersetzt ein konkretes, ggf. veränderliches Produkt-/FOM-Modell in eigene Fachbegriffe. Im Zielbild getrennt von generischem Datenempfang. |
+| `PluginCatalog` | Prüft Metadaten und verwaltet geladene Qt-Plugin-Bibliotheken. |
+| `IBackendFactory` | Eigener C++-Vertrag zum Beschreiben des Plugins und Erzeugen einer Session. Das technische Qt-Wurzelobjekt implementiert ihn. |
+| `IBackendSession` | Genau eine zustandsbehaftete Verbindung bzw. Nutzung einer Quelle. Ihr Lebenszyklus gehört in einen festgelegten Ausführungsthread. |
+| `BackendSessionController` | Öffentliche Backend-Session-Steuerung in `sim::qt_runtime`. Steuert genau eine Session und stellt technische Ereignisse bereit. |
+| Thread der Backend-Steuerung | QObject-Zuordnung des Controllers und Catalogs. In der Probe identisch mit dem Hauptthread. |
+| Session-Ausführungsthread | Führt Session-Erzeugung, Start, Prüfung, Stop und Zerstörung aus. Im Code `session_thread`. |
+| Datenquellen-Thread | Adaptereigener oder fremder Thread, aus dem Nachrichten eintreffen. Im Test-Plugin `source_thread_`. |
+| `QueuedEventChannel` | Gerichteter, begrenzt gepufferter Ereigniskanal mit automatischer Zustellung im Thread seines Zielobjekts. Hat keinen eigenen Thread und genau ein Zustellziel. |
+| `source_events` | Ereigniskanal von der Datenquelle zur Prüfungsfunktion im Session-Ausführungsthread. |
+| `application_events` | Ereigniskanal von der Prüfung zur Anwendung im Thread der Backend-Steuerung. |
+| Ereignissenke / `IBackendEventSink` | Qt-freie Veröffentlichungsschnittstelle. Die Quelle kennt diese Senke, nicht die interne Kanalimplementierung. |
+| `BackendEvent` | Aktuell ausschließlich `SourceStatus` oder `Diagnostic`. Kein Sammeltyp für sämtliche späteren Fachdaten. |
+| Batch | Mehrere gemeinsam zugestellte Nachrichten. Kein fachlicher Transaktionsabschluss. |
+| Epoch / Sequenz | Von null verschiedene Kennung eines Quellenlaufs und dessen strikt steigende gemeinsame Nachrichtensequenz. Sequenzlücken sind erlaubt. |
+| Datenkern | Geplante Qt-/SEN-freie Zusammenführung und Verarbeitung eigener fachlicher Beiträge. |
+| Präsentationsvertrag | Geplante Schnittstelle für aufbereitete Ansichten und Benutzerabsichten. Quellenobjekte und interner State werden darüber nicht veröffentlicht. |
+| `sim::qt_runtime` | Technische Bibliothek für Qt-Integration. Der Bibliotheksname bezeichnet weder ein eigenes Backend noch eine zusätzliche Threadrolle. |
+
+Frühere Bezeichnungen sind ausschließlich zur Umstellung in [MIGRATION-0.3.md](MIGRATION-0.3.md) aufgeführt.

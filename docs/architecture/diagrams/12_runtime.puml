@@ -1,5 +1,6 @@
 @startuml 12_runtime
 !include style.iuml
+title Zielbild (geplant): Prozesse Threads und Verantwortlichkeit
 top to bottom direction
 node "SE-Anbieter\nseparater Prozess / Rechner" as Remote {
  component "SE-Projekt\nSEN-Busse A ... N" as SE

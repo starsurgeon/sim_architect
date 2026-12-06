@@ -1,5 +1,6 @@
 @startuml 04_domains
 !include style.iuml
+title Zielbild (geplant): Fachliche Modelle für Entitäten Umwelt und Kommunikation
 left to right direction
 package "sim_entities" {
  class "Entity" as Entity {

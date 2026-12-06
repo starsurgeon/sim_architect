@@ -1,6 +1,6 @@
-@startuml
+@startuml 13_qt_packages
 !include style.iuml
-title Backend 0.2 – Bibliotheken und technische Qt-Grenze
+title Implementiert 0.3.0: Bibliotheken und technische Qt-Grenze
 package "Eigene C++17-Verträge" {
   [sim_types] as types
   [sim_source_api] as api
@@ -17,11 +17,13 @@ package "QtCore-Infrastruktur" {
 [Konsolenprobe] --> runtime
 note right of api
   Kein Qt/SEN.
-  Sink, Session, Factory,
-  eigene Wertnachrichten.
+  Eigene Werte, Ereignissenke,
+  Session und Factory.
 end note
 note bottom of runtime
-  QPluginLoader und zwei begrenzte Mailboxen.
-  Keine Link-Abhängigkeit auf konkrete Backends.
+  PluginCatalog: prüfen und laden.
+  BackendSessionController: eine Session steuern.
+  QueuedEventChannel: puffern und zustellen.
+  Kein Link auf konkrete Backends.
 end note
 @enduml

@@ -1,5 +1,6 @@
 @startuml 07_dataflow
 !include style.iuml
+title Zielbild (geplant): Getrennte Pfade für Zustand Ereignisse und Streams
 top to bottom direction
 component "Quellenadapter / Mapping\nnormalisiert fachliche Daten" as Adapter
 queue "Zustands-Updates\nbegrenzt; ersetzbare Vollstände\noder gesicherte Deltafolge" as SQ

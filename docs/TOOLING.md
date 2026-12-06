@@ -22,7 +22,7 @@ cmake --preset gcc12-debug
 | .clangd | Die GCC-Modulflags werden wie in der Vorlage entfernt. Die Datenbank liegt relativ zum Projekt unter build/gcc12-debug. Reflection-Flags und feste GCC-16-Pfade entfallen; GCC-12-Includes und Zielparameter ermittelt clangd über den freigegebenen Query-Driver. |
 | .clang-tidy | Checkfamilien, Fehlerpolitik und Naming-Regeln bleiben erhalten. Der Header-Filter berücksichtigt absolute Pfade und unsere Ordner libs, plugins, tests und tools. Der Eintrag clang-diagnostic-unused-variable unter CheckOptions wurde entfernt: Er ist kein Check-Parameter; Compilerwarnungen kommen bereits aus der Compile-Datenbank. |
 
-Die Konfigurationen ändern keine ursprünglichen Dateien in anderen Projekten. Projektbezogene Anpassungen werden hier gepflegt. Die strikten Regeln haben zu Include-Guards, expliziten Basistypen der eigenen C++-Enums und einem zusammengehörigen Parameterobjekt bei der Sequenzprüfung geführt. Die binäre C-Plugin-Tabelle bleibt unverändert.
+Die Konfigurationen ändern keine ursprünglichen Dateien in anderen Projekten. Projektbezogene Anpassungen werden hier gepflegt. Die Regeln gelten auch für neue öffentliche Header und Umbenennungen. Qt lädt unsere C++-Plugin-Factory; eine eigene binäre C-Plugin-Tabelle gibt es seit 0.2 nicht mehr.
 
 ## VS Code
 
@@ -41,7 +41,7 @@ python3 scripts/quality.py tidy               # Produktions-TUs analysieren
 python3 scripts/quality.py clangd-check       # Includes, Parser und Diagnosen prüfen
 ~~~
 
-Die Formatprüfung erfasst auch Tests und öffentliche Header. clang-tidy analysiert im Standardlauf den Host, das Test-Backend und die Probe; die absichtlich fehlerhaften ABI-Fixtures werden über Vertragstests geprüft. Es gibt keine automatische clang-tidy-Codeänderung.
+Die Formatprüfung erfasst auch Tests und öffentliche Header. clang-tidy analysiert im Standardlauf die Session-Steuerung, das Test-Backend und die Probe; die absichtlich fehlerhaften Plugin-Fehler-Fixtures werden über Vertragstests geprüft. Es gibt keine automatische clang-tidy-Codeänderung.
 
 Die Fehlerpolitik aus .clang-tidy bleibt verbindlich. Nicht als Fehler konfigurierte Stil- und Modernisierungshinweise bleiben als Hinweise sichtbar. Qt-Makros und von moc erzeugte Dateien sind technische Infrastruktur. Fachliche Verträge bleiben davon getrennt; die Architekturprüfung sichert die Qt-/SEN-freien Header ab.
 

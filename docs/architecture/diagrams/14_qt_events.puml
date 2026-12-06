@@ -1,19 +1,26 @@
-@startuml
+@startuml 14_qt_events
 !include style.iuml
-title Backend 0.2 – Ereignisse und Stop
-participant "Fassaden-Thread" as owner
-participant "PluginCatalog" as catalog
-participant "Backend-QThread" as backend
-participant "Producer-Thread" as producer
-owner -> catalog : inspect / load
-owner ->> backend : create / start einplanen
-backend -> producer : starten
-producer ->> backend : Wertnachricht / Mailbox-Wecken
-backend -> backend : Quelle, Epoch, Sequenz prüfen
-backend ->> owner : Batch / zweite Mailbox
-owner -> owner : events_ready
-owner ->> backend : stop anfordern
-backend -> producer : stoppen und verbinden
-backend -> backend : Session zerstören
-backend ->> owner : terminaler Status / finished
+title Implementiert 0.3.0: Ereignisse und Session-Abschluss
+participant "BackendSessionController\nThread der Steuerung (Probe: Hauptthread)" as controller
+participant "PluginCatalog\ngleicher Thread" as catalog
+participant "Session-Ausführungsthread" as session
+participant "Datenquellen-Thread" as source
+controller -> catalog : inspect / load (synchron)
+controller ->> session : begin einreihen
+session -> session : factory.create / session.start(source_events)
+session -> source : Test-Datenquellen-Thread starten
+source ->> session : source_events: publish / Zustellauftrag
+session -> session : Controller prüft ID, Epoch, Sequenz und Werte
+session ->> controller : application_events: geprüfte Nachrichten
+controller -> controller : events_ready(batch)
+controller ->> session : stop / finish einreihen
+session -> source : Ende anfordern und join
+session -> session : Session zerstören; Kanäle schließen
+session ->> controller : gesonderter Abschlussauftrag
+controller -> controller : letzter events_ready-Batch; danach finished
+note over controller, session
+  finished bestätigt das Session-Ende.
+  Der Session-Ausführungsthread endet erst bei Controller-Zerstörung.
+  Ein QueuedEventChannel besitzt selbst keinen Thread.
+end note
 @enduml

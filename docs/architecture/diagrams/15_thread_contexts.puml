@@ -1,0 +1,35 @@
+@startuml 15_thread_contexts
+!include style.iuml
+title Implementiert 0.3.0: Objekte, Zustellziele und drei Threadrollen
+left to right direction
+node "Hauptthread der Probe\n= Thread der Backend-Steuerung" as main {
+  [QCoreApplication / Eventloop] as loop
+  [PluginCatalog / Qt-Factory] as catalog
+  [BackendSessionController] as controller
+  [QThread-Objekt session_thread] as handle
+}
+node "Session-Ausführungsthread\nQt-Eventloop" as worker {
+  [QObject session_context] as context
+  [IBackendSession] as session
+  [Controller-Implementierung:\nPrüfung und Session-Lebenszyklus] as processing
+}
+node "Datenquellen-Thread\nTest-Backend: std::thread" as source {
+  [Eigene Status-/Diagnosewerte] as values
+}
+queue "source_events\nQueuedEventChannel" as source_events
+queue "application_events\nQueuedEventChannel" as application_events
+controller --> context : eingereihte Start-/Stop-Aufträge
+handle ..> worker : verwaltet
+context --> processing
+processing --> session : create / start / stop / zerstören
+values --> source_events : publish
+source_events --> context : Zustellung im Zielthread
+processing --> application_events : akzeptierte Nachrichten
+application_events --> controller : Zustellung im Zielthread
+note bottom of application_events
+  Kanäle haben keinen eigenen Thread.
+  Die zusätzliche Testquelle demonstriert fremde Callbacks.
+  Zwei Threads sind bei gemeinsamer Eventloop-Integration möglich,
+  werden aber in diesem Stand nicht verwendet.
+end note
+@enduml

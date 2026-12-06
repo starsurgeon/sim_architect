@@ -1,5 +1,6 @@
 @startuml 02_packages
 !include style.iuml
+title Zielbild (geplant): Bibliotheken und erlaubte Abhängigkeiten
 top to bottom direction
 package "sim_types" as Types #EAF6EF
 package "Fachmodule" as Domains {

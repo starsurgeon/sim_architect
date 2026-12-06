@@ -56,9 +56,9 @@ public:
       sim::source::SourceState::Starting,
       "Test-Backend startet.",
     });
-    // Dieser Thread steht stellvertretend für einen fremden Producer wie SEN.
+    // Dieser Datenquellen-Thread steht stellvertretend für fremde Callback-Threads, z.B. von SEN.
     // Er kennt weder QObject noch GUI. Nur eigene Wertnachrichten verlassen ihn.
-    producer_ = std::thread([this] {
+    source_thread_ = std::thread([this] {
       sink_->publish(sim::source::SourceStatus{
         config_.source,
         1,
@@ -72,7 +72,7 @@ public:
       }))
       {
         lock.unlock();
-        const bool accepted = diagnostic("test.heartbeat", "Nachricht aus echtem Producer-Thread.");
+        const bool accepted = diagnostic("test.heartbeat", "Nachricht aus echtem Datenquellen-Thread.");
         lock.lock();
         if (!accepted)
         {
@@ -90,11 +90,11 @@ public:
       stopping_ = true;
     }
     condition_.notify_all();
-    // Vor der Session-Zerstörung garantiert kein laufender Producer mehr.
-    // Der Producer wartet niemals auf einen Rückruf aus dem Empfängerthread.
-    if (producer_.joinable())
+    // Vor der Session-Zerstörung garantiert kein laufender Datenquellen-Thread mehr.
+    // Der Datenquellen-Thread wartet niemals auf einen Rückruf aus dem Empfängerthread.
+    if (source_thread_.joinable())
     {
-      producer_.join();
+      source_thread_.join();
     }
     sink_.reset();
   }
@@ -118,7 +118,7 @@ private:
   sim::source::BackendConfig config_;
   const std::thread::id owner;
   std::shared_ptr<sim::source::IBackendEventSink> sink_;
-  std::thread producer_;
+  std::thread source_thread_;
   std::mutex mutex_;
   std::condition_variable condition_;
   std::uint64_t sequence_ = 0;

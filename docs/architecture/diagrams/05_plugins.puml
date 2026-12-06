@@ -1,5 +1,6 @@
 @startuml 05_plugins
 !include style.iuml
+title Zielbild (geplant): Backend- und Mapping-Plugins hinter der Integrationsgrenze
 top to bottom direction
 component "Composition Root" as Root
 component "sim_plugin_host\nRegistry, Kompatibilität, Library Pins" as Host

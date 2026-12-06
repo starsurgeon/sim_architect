@@ -1,5 +1,5 @@
-#ifndef SIM_QT_BACKEND_RUNTIME_HPP
-#define SIM_QT_BACKEND_RUNTIME_HPP
+#ifndef SIM_QT_BACKEND_SESSION_CONTROLLER_HPP
+#define SIM_QT_BACKEND_SESSION_CONTROLLER_HPP
 #include <QObject>
 #include <QStringList>
 #include <memory>
@@ -31,28 +31,33 @@ public:
   [[nodiscard]] PluginInfo inspect(const QString& file_name) const;
 
 private:
-  friend class BackendRuntime;
+  friend class BackendSessionController;
   std::shared_ptr<detail::LoadedPlugin> load(const QString& file_name);
   struct Impl;
   std::unique_ptr<Impl> impl_;
 };
 
-// Diese Fassade lebt im Thread ihres Aufrufers, später typischerweise bei
-// einer Anwendungssteuerung. Session und Producer laufen getrennt davon.
-class BackendRuntime final : public QObject
+// Steuert genau eine Backend-Session und lebt im Thread der Anwendung, die
+// das Objekt erzeugt (in der Probe: Hauptthread). Der eigene Session-Thread
+// führt create/start/stop/Zerstörung aus; Datenquellen dürfen weitere Threads
+// besitzen. Bibliotheksgrenzen legen keine zusätzliche Threadzahl fest.
+class BackendSessionController final : public QObject
 {
   Q_OBJECT
 public:
-  explicit BackendRuntime(PluginCatalog& catalog, QObject* parent = nullptr, std::size_t queue_capacity = 4096);
-  ~BackendRuntime() override;
-  BackendRuntime(const BackendRuntime&) = delete;
-  BackendRuntime& operator=(const BackendRuntime&) = delete;
-  BackendRuntime(BackendRuntime&&) = delete;
-  BackendRuntime& operator=(BackendRuntime&&) = delete;
-  // Pro Runtime eine Session. Laden/Metadatenfehler werfen synchron;
+  explicit BackendSessionController(PluginCatalog& catalog,
+                                    QObject* parent = nullptr,
+                                    std::size_t queue_capacity = 4096);
+  ~BackendSessionController() override;
+  BackendSessionController(const BackendSessionController&) = delete;
+  BackendSessionController& operator=(const BackendSessionController&) = delete;
+  BackendSessionController(BackendSessionController&&) = delete;
+  BackendSessionController& operator=(BackendSessionController&&) = delete;
+  // Pro Steuerung eine Session. Laden/Metadatenfehler werfen synchron;
   // Fehler beim Erzeugen/Starten der Session werden als Failed zugestellt.
   void start(const QString& plugin_file, const source::BackendConfig& config);
   // Asynchroner Auftrag. Erst finished() bestätigt die beendete Session.
+  // Der Destruktor wartet hingegen synchron auf Session und Ausführungsthread.
   void stop();
 signals:
   // Nur eigene Werttypen. Diese Signale sind keine Schnittstelle zu QML:

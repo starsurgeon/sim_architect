@@ -1,10 +1,17 @@
-# Review von Backend 0.2
+# Review-Leitfaden für Backend und Erweiterungen
 
-- Eigene Quellenverträge bleiben Qt-/SEN-frei; Q_DECLARE_INTERFACE liegt in einer eigenen Qt-Registrierungsbibliothek.
-- Qt lädt die Plugin-Factory; Metadaten und Factory-Interface werden separat geprüft.
-- Factory-Methoden sind zustandslos/reentrant; Sessions werden im Backend-Thread erzeugt und zerstört.
-- Zwei begrenzte Mailboxen verwenden ereignisgesteuerte Weckaufträge. Überlast führt zu Failed.
-- publish() übernimmt eigene Werte, keine geliehenen Busobjekte.
-- finished() bestätigt die geordnete Session-Beendigung; die Destruktion verbindet den Worker ohne GUI-Rückruf.
-- Der Vertrag ist eine kompatibel gebaute C++-Plugin-Schnittstelle, keine compilerunabhängige C-ABI.
-- Automatische SEN-Objektdiscovery und fachliche Datenfeeds folgen später.
+Stand 0.3.0. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgeführte Nachweise stehen in [VALIDATION.md](../VALIDATION.md).
+
+| Prüffrage | Erwartung |
+|---|---|
+| Sind Quellen- und Präsentationsgrenze eingehalten? | Eigene technische Verträge sind Qt-/SEN-frei. Fremde Typen bleiben im Adapter. GUI-Modelle kennen keine Session- oder Busobjekte. |
+| Sind Zuständigkeiten klar benannt? | `PluginCatalog` lädt; `BackendSessionController` steuert eine Session; `QueuedEventChannel` puffert und stellt zu; der Empfänger prüft Inhalte. |
+| Ist jeder Ausführungskontext beschrieben? | Öffentliche Aufrufe im Thread der Steuerung; Session-Lebenszyklus im Session-Ausführungsthread; Datenempfang im erlaubten Quellenkontext. |
+| Ist der Wertbesitz eindeutig? | `publish()` übernimmt eigene Daten. Keine geliehenen Busobjekte oder GUI-Zeiger überqueren die Grenze. |
+| Was passiert bei Ablehnung und Überlast? | Der Adapter behandelt `false`; der technische Überlastfall endet sichtbar mit `Failed`. Keine unbeabsichtigte Behauptung verlustfreier Zustellung. |
+| Kann die Session kooperativ enden? | Stop beendet alle Datenquellen-Threads ohne Rückfrage an die Steuerung. Zerstörung wartet synchron; kein erzwungener Thread-Abbruch. |
+| Bleibt die Bibliothek lange genug geladen? | Referenz bis nach Session-Zerstörung und Thread-Join. Qt-Wurzelobjekt nicht manuell löschen. |
+| Welche Kompatibilität wird geändert? | Host-API, Plugin-Vertrag und fachliche Schemata getrennt bewerten; Version und Migration passend aktualisieren. |
+| Sind Erklärung und Nachweise aktuell? | Codekommentare, Abläufe, ADR, UML, HTML/PDF und lokale Links entsprechen dem neuen Stand. Ausgeführte Tests und offene Prüfungen sind benannt. |
+
+Automatische Objektdiscovery, SEN 0.7.1 und fachliche Feeds bleiben geplante Erweiterungen. Ein Review des technischen Unterbaus nimmt deren spätere Abnahme nicht vorweg.

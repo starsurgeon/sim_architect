@@ -1,5 +1,6 @@
 @startuml 06_discovery
 !include style.iuml
+title Zielbild (geplant): Discovery und bedarfsgerechtes Laden
 autonumber
 participant "SEN-Runner\nDiscovery" as D
 participant "Resolver" as R

@@ -1,5 +1,6 @@
 @startuml 11_binding_states
 !include style.iuml
+title Zielbild (geplant): Zustände einer Objektbindung
 hide empty description
 [*] --> Discovered
 state "Entdeckt" as Discovered

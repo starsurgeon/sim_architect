@@ -1,5 +1,7 @@
 # Qt-Werte in GDB und VS Code lesbar anzeigen
 
+Der [Ablaufleitfaden](WORKFLOWS.md) nennt geeignete Haltepunkte und ihre erwarteten Threads; die [Thread-Regeln](THREADING.md) erklären die Zuordnung.
+
 ## Was bisher fehlte
 
 **-enable-pretty-printing** aktiviert GDB/MI-Pretty-Printing für den Debugger-Client. Es installiert keine Qt-Printer. Ohne passende Python-Printer zeigt GDB z.B. die Felder von QArrayDataPointer statt des Inhalts von QString.

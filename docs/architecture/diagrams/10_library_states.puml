@@ -1,5 +1,6 @@
 @startuml 10_library_states
 !include style.iuml
+title Zielbild (geplant): Zustände einer Plugin-Bibliothek
 hide empty description
 [*] --> Catalogued : Metadaten erfasst
 state "Erfasst" as Catalogued

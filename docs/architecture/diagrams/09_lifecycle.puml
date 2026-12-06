@@ -1,5 +1,6 @@
 @startuml 09_lifecycle
 !include style.iuml
+title Zielbild (geplant): Entfernung Wiederverbindung und erneute Plugin-Prüfung
 autonumber
 participant "SEN / Discovery" as D
 participant "Bindungsverwaltung" as B

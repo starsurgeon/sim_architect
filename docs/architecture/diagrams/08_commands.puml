@@ -1,5 +1,6 @@
 @startuml 08_commands
 !include style.iuml
+title Zielbild (geplant): Asynchroner Steuerauftrag und beobachtete Wirkung
 autonumber
 actor "Bediener" as U
 participant "Qt / QML\nGUI-Thread" as Q

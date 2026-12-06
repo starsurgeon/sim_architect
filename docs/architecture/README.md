@@ -1,8 +1,43 @@
-# Architekturunterlagen
+# Architekturunterlagen: Implementierung und Zielbild
 
-Aktueller Implementierungsstand: [Architektur 0.2](../ARCHITECTURE.md), [Thread-Regeln](../THREADING.md), [ADR 0002](../adr/0002-qt-plugins-events.md).
+Stand 0.3.0, 06.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
 
-Die Dateien SIM_Architektur_UML.pdf/.html und Diagramme 01–12 sind der ursprüngliche Zielentwurf vor dieser Implementierungsentscheidung. Sie dokumentieren die fachliche Richtung, nicht den verbindlichen technischen Plugin-/Thread-Vertrag von 0.2. Diagramme 13/14 beschreiben die aktuelle Grundlage; die korrespondierenden Mermaid-Diagramme werden in ARCHITECTURE.md direkt auf GitHub dargestellt.
+## Gemeinsame Gesamtbeschreibung
 
-- [13: Qt-Bibliotheken](diagrams/13_qt_packages.puml)
-- [14: Ereignisse und Shutdown](diagrams/14_qt_events.puml)
+[Offline-HTML](SIM_Architektur_UML.html) und [PDF](SIM_Architektur_UML.pdf) enthalten dieselben fachlichen Quellen. Teil A beschreibt das implementierte Backend-Grundgerüst einschließlich Glossar, Ablauf, Anforderungen, Entscheidungen und Migration. Teil B beschreibt das geplante fachliche Zielbild.
+
+- Sichten 01-12: geplante Fachbibliotheken, Datenmodelle, Discovery, Aggregation und GUI.
+- [13: implementierte Qt-Bibliotheken](diagrams/13_qt_packages.svg).
+- [14: implementierte Ereignisse und Session-Abschluss](diagrams/14_qt_events.svg).
+- [15: implementierte Threadrollen und Zustellziele](diagrams/15_thread_contexts.svg).
+
+Die ursprüngliche Loader-Frage OD-03 ist inzwischen durch [ADR 0002](../adr/0002-qt-plugins-events.md) entschieden. Spätes typisiertes SEN-Binding, fachliche Identität, Zeitregeln, Persistenz, Medien und Befehlsbestätigung bleiben offen. Die technischen Test-Ergebnisse sind keine Abnahme dieser Fachpfade.
+
+## Verbindliche Quellen und Exporte
+
+Die aktiven Markdown-Seiten unter docs sind die Quelle für den technischen Teil. `target-model.json` enthält Texte und Tabellen des fachlichen Zielbilds. Die editierbaren PlantUML-Dateien und `style.iuml` liegen unter diagrams; `index.json` kennzeichnet jede Sicht als geplant oder implementiert.
+
+`scripts/build_architecture_docs.py` erzeugt HTML und PDF aus diesen Quellen. Der Export enthält die SVG-Diagramme und im HTML zusätzlich ihre PlantUML-Quellen. Inhalte der Exporte nicht von Hand ändern.
+
+`document-build.json` verzeichnet die Quell- und Exportprüfsummen. `scripts/check_documentation.py` prüft lokale Markdown-Links, veraltete Namen und nicht aktualisierte Exporte. Dieser Standardbibliotheks-Check läuft auch als CTest `documentation` und benötigt keine PDF-Pakete.
+
+## Unterlagen erneut erzeugen
+
+Die PDF-Erzeugung ist ein optionaler Dokumentationsschritt. Die Backend-Entwicklungsumgebung benötigt diese zusätzlichen Pakete nicht. Für die Pflege genügen ein Python-venv, ReportLab/svglib, Java, ein vorhandenes PlantUML-JAR und passende Schriften.
+
+Beispiel unter Linux im Projektordner:
+
+~~~bash
+python3 -m venv build/docs-venv
+build/docs-venv/bin/python -m pip install -r scripts/requirements-docs.txt
+build/docs-venv/bin/python scripts/build_architecture_docs.py \
+  --font-dir /usr/share/fonts/truetype/dejavu \
+  --plantuml-jar /pfad/zu/plantuml.jar
+python3 scripts/check_documentation.py
+~~~
+
+Verwendet und geprüft wurde PlantUML 1.2025.10. Für komplexe Layouts muss Graphviz erreichbar sein oder die PlantUML-Distribution ein geeignetes Layout mitbringen. Der Helfer lädt weder Java noch PlantUML noch Fonts automatisch herunter. Unter Windows kann `--font-dir` auf das installierte Calibri-Verzeichnis zeigen; die Schriften werden nicht mitgeliefert.
+
+Ohne `--plantuml-jar` werden vorhandene SVGs verwendet. Nach einer Änderung an einer UML-Quelle zuerst mit dem JAR neu prüfen und rendern. Nach jeder PDF-Änderung alle Seiten rendern und visuell prüfen; Prüfsummen allein erkennen keine abgeschnittenen Texte oder unlesbaren Diagramme.
+
+Die nachgewiesenen Prüfungen stehen in [PRUEFUNG.json](PRUEFUNG.json) und [VALIDATION.md](../../VALIDATION.md). Die Angabe, dass ein Export erzeugt wurde, ist keine automatische Behauptung einer Sichtprüfung.

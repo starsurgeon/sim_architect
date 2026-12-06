@@ -1,50 +1,70 @@
-# Thread-Vertrag und Shutdown
+# Thread-Vertrag, Reihenfolge und Shutdown
+
+Stand 0.3.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
 
 ## Zuständigkeiten
 
 | Kontext | Ausschließlich dort |
 |---|---|
-| Catalog-/Fassaden-Thread | PluginCatalog, Plugin-Wurzelobjekt, BackendRuntime-Aufrufe und deren Signale |
-| Backend-QThread je Runtime | Session erzeugen, starten, stoppen, zerstören; Eingangsereignisse prüfen |
-| Adaptereigene Producer | Fremde Daten empfangen, im erlaubten Kontext in eigene Werte kopieren, publish() |
+| Thread der Backend-Steuerung | `PluginCatalog`, Plugin-Wurzelobjekt, öffentliche `BackendSessionController`-Aufrufe und dessen Signale |
+| Session-Ausführungsthread je Controller | Session erzeugen, starten, stoppen und zerstören; Eingangsereignisse prüfen |
+| Adaptereigene Datenquellen-Threads | Fremde Daten im erlaubten Kontext empfangen, in eigene Werte kopieren und `publish()` aufrufen |
 | Späterer GUI-Thread | Qt-Präsentationsmodelle ändern und QML anbinden |
 
-Catalog und Runtime haben denselben QObject-Owner-Thread. Ein Aufruf aus einem anderen Thread meldet BackendError. Zerstörung im falschen Thread ist ein Programmierfehler und beendet den Prozess. Ein späterer Aufrufer aus einem anderen Qt-Thread muss den Auftrag zunächst per Queued Connection in den Owner-Thread überführen.
+In der Probe sind Hauptthread, Qt-Core-Eventloop und Thread der Backend-Steuerung identisch. `QueuedEventChannel` besitzt keinen Thread. Das `QThread`-Objekt selbst lebt bei der Steuerung; sein `session_context` wird dem verwalteten Ausführungsthread zugeordnet.
 
-Die reine Factory-create()-Methode ist eine ausdrücklich reentrante Ausnahme: Sie wird im Backend-Thread aufgerufen und verwendet keinen veränderlichen Zustand des QObject-Wurzelobjekts. Alle veränderlichen Backend-Zustände gehören einer Session.
+Catalog und Controller benötigen denselben QObject-Thread. Gewöhnliche direkte Methodenaufrufe wechseln den Thread nicht. Ein Aufruf aus einem anderen Thread meldet `BackendError`. Zerstörung im falschen Thread ist ein Programmierfehler und beendet den Prozess. Ein fremder Qt-Aufrufer muss den Auftrag zunächst per Queued Connection in den Thread der Steuerung überführen.
 
-## Zustellung
+`IBackendFactory::create()` ist die ausdrücklich reentrante Ausnahme: Sie läuft im Session-Ausführungsthread und darf keinen veränderlichen QObject-Zustand der Factory verwenden. Alle veränderlichen Backend-Zustände gehören einer Session.
 
-publish() ist die einzige Methode des Quellenvertrags, die aus Producer-Threads aufgerufen werden darf. Die Nachricht wird als Wert übernommen. Ein Mutex schützt die Queue, und ein Qt-Auftrag weckt den Empfänger. Die Datenverarbeitung selbst läuft außerhalb des Mutex.
+![Threadrollen und Zustellziele](architecture/diagrams/15_thread_contexts.svg)
 
-Der Lock schützt auch das Einplanen gegen das Schließen der Mailbox. Ein nach dem Schließen noch gehaltener shared_ptr auf den Sink liefert false und verwendet keinen bereits zerstörten QObject-Kontext. Eine Session muss ihre Producer trotzdem ordnungsgemäß beenden; ein shared_ptr ersetzt den Join nicht.
+## Warum aktuell drei Threads? Geht es mit zwei?
 
-Die Eingangs-Mailbox prüft gemeinsame monotone Sequenz, stabile nichtleere Epoch und Quellen-ID. Queues begrenzen die Anzahl wartender Nachrichten, nicht die Byte-Größe einzelner Strings. Größenlimits für fachliche Nachrichten gehören in deren spätere Verträge.
+Der Normalpfad der Testquelle verwendet Hauptthread, Session-Ausführungsthread und einen zusätzlichen Datenquellen-Thread. Dieser dritte Thread demonstriert absichtlich eine fremde Threadquelle; er ist keine Mindestanforderung an jedes Backend.
 
-## Was bedeutet stop()?
+Zwei Threads wären möglich, wenn Datenempfang oder Datenerzeugung in die Eventloop des Session-Ausführungsthreads integriert werden können. Beim Test-Backend wäre beispielsweise eine dort betriebene Timerquelle denkbar. Das ist eine mögliche spätere Alternative, keine Änderung dieses Standes.
 
-BackendRuntime::stop() ist ein asynchroner Auftrag. Er kann auch aus einem events_ready-Handler im Owner-Thread gestellt werden. Er wartet nicht auf die Session und kann mehrfach angefordert werden.
+Besitzt die Backend-Bibliothek zwingend eigene Threads, müssen deren Kontextregeln beachtet werden. Die Session-Steuerung bleibt davon unabhängig. Eine dauerhaft blockierende Empfangsschleife verhindert im selben Thread die Bearbeitung eingereihter Stop-Aufträge. `start()` und andere Session-Operationen müssen die Eventloop wieder freigeben.
 
-Im Backend-Thread passiert anschließend:
+Bibliotheken, Plugins, SEN-Busse und fachliche Schichten legen für sich keine Threadzahl fest. Aktuell erzeugt allerdings jeder Controller genau einen eigenen Session-Ausführungsthread. Zwei Controller mit je einem Test-Datenquellen-Thread bedeuten entsprechend mehr Threads. Eine geteilte Worker-Ausführung ist noch nicht implementiert.
+
+## Zustellung und Datenbesitz
+
+`publish()` ist die ausdrücklich aus Datenquellen-Threads aufrufbare Ereignisoperation. Mehrere Datenlieferanten einer Quelle müssen Sequenzvergabe und `publish()` gemeinsam ordnen. Der Kanal serialisiert Queue-Zugriffe, er repariert keine davor widersprüchlich vergebenen Sequenzen.
+
+Der Wert besitzt seine Daten. Der `QueuedEventChannel` schützt seine Queue und das Einplanen der Zustellung mit einem Mutex. Die Empfängerverarbeitung läuft außerhalb dieses Mutex im Thread des Zielobjekts. Es gibt keine synchrone Rückfrage an die Quelle.
+
+`source_events` liefert an die Prüfungsfunktion des Controllers. Diese prüft Quellen-ID, eine stabile von null verschiedene Epoch, strikt steigende gemeinsame Sequenzen und gültige Werte. `application_events` liefert akzeptierte nichtterminale Meldungen an die Anwendung. Ein terminaler Quellenstatus löst stattdessen den eigenen Abschlussweg aus.
+
+Queues begrenzen die Anzahl wartender Nachrichten, nicht deren gesamte Byte-Größe. Standardkapazität ist 4096 je Kanal, das Zustellbudget beträgt 64 je Aufruf. Ausgelieferte Batches, Anwendungszustand und weitere Queued Connections hinter `events_ready` werden dadurch nicht begrenzt.
+
+Ein nach dem Schließen noch gehaltener `shared_ptr<IBackendEventSink>` liefert bei weiteren Veröffentlichungen `false`. Ein geschlossener Kanal benutzt keinen bereits zerstörten QObject-Kontext. Eine Session muss ihre Datenquellen-Threads trotzdem beenden; Referenzzählung ersetzt keinen Join.
+
+## Stop, Abschluss und Zerstörung
+
+`BackendSessionController::stop()` ist ein asynchroner Auftrag. Er kann auch aus einem `events_ready`-Handler im Thread der Steuerung gestellt werden und darf mehrfach aufgerufen werden.
+
+Im Session-Ausführungsthread geschieht anschließend:
 
 1. Weitere Verarbeitung wird als abgeschlossen markiert.
-2. IBackendSession::stop() stoppt und verbindet alle Producer. Es darf nicht auf den GUI-/Fassaden-Thread warten.
-3. Die Session wird im Backend-Thread zerstört.
-4. Noch nicht verarbeitete Eingangsnachrichten werden verworfen. Bereits an die Ausgangsqueue übergebene Meldungen werden vor dem Abschluss zugestellt. Dies ist ein Abbruch-/Stopvertrag für technische Diagnosen, kein verlustfreier Flush für künftige fachliche Feeds.
-5. Ein abschließender eigener SourceStatus und anschließend finished() werden im Fassaden-Thread zugestellt.
+2. `IBackendSession::stop()` beendet alle Datenquellen-Threads und wartet auf ihr Ende. Es darf nicht auf den Thread der Steuerung beziehungsweise den GUI-Thread warten.
+3. Die Session wird zerstört.
+4. Noch nicht geprüfte Quellennachrichten werden verworfen. Noch wartende Anwendungsnachrichten werden in den Abschlussbatch übernommen; bei vorausgegangener Überlast können bereits Daten verworfen worden sein.
+5. Ein gesonderter Auftrag stellt terminalen Status und danach `finished()` im Thread der Steuerung zu.
 
-Nach finished() folgt für diese Runtime kein weiteres events_ready. Die Runtime ist einmalig; ein Neustart braucht eine neue Runtime. Ihr QThread bleibt bis zur Runtime-Zerstörung als inaktiver Eventloop-Thread bestehen.
+Solange das Empfängerobjekt existiert, wird genau ein terminaler Abschluss zugestellt. Nach `finished()` folgt kein weiteres `events_ready` dieses Controllers. Ein Neustart braucht einen neuen Controller. Dessen Session-Ausführungsthread bleibt bis zur Zerstörung bestehen.
 
-## Zerstörung und Fehler
+Der Destruktor schließt beide Kanäle und wartet synchron auf Session-Bereinigung und Thread-Ende. Dabei werden keine weiteren GUI-Events verarbeitet. `stop()` und Destruktoren eines Adapters müssen deshalb ohne GUI-Rückfragen und in begrenzter Zeit abschließen. Es gibt keinen sicheren erzwungenen Abbruch eines hängenden fremden Threads.
 
-Der Destruktor schließt beide Mailboxen, fordert die Session-Bereinigung im Backend-Thread an und verbindet danach den QThread. Dabei werden keine weiteren GUI-Events verarbeitet. Deshalb müssen Session-stop()/Destruktoren ohne GUI-Rückfragen und in begrenzter Zeit abschließen können. Ein hängendes fremdes Backend lässt sich nicht durch sicheres gewaltsames Thread-Beenden reparieren.
+## Fehlergrenzen
 
-Fehler beim Bibliotheksladen/Metadatenprüfen werden synchron geworfen. Fehler bei create()/start(), fehlerhafte Quellennachrichten und Überlast führen zu einem terminalen Failed mit anschließendem finished(). Producer dürfen keine Exceptions über publish() erhalten. Qt-Signalhandler der Anwendung dürfen selbst keine Exceptions entweichen lassen.
+Laden und Metadatenprüfung melden Fehler synchron. Fehler beim Erzeugen/Starten der Session, ungültige Quellennachrichten und Überlast führen zu `Failed` mit anschließendem `finished`. `publish()` lässt keine Exceptions in fremde Datenquellen-Threads entweichen. Ein `false` ist vom Adapter zu behandeln, unabhängig davon, ob es durch Schließen, Überlast oder einen Übergabefehler entsteht.
 
-Normales Stoppen, ein Fehler und Zerstörung sind unterschiedliche Situationen: finished() gehört zum normalen/asynchronen Abschluss. Ein bereits zerstörter Empfänger bekommt keine Abschlussbenachrichtigung.
+`stop()` der Session ist `noexcept`. Qt-Signalhandler der Anwendung dürfen selbst keine Exceptions entweichen lassen. Normaler Stop, terminaler Fehler und Objektzerstörung sind unterschiedliche Situationen; ein bereits zerstörter Empfänger bekommt keine Abschlussbenachrichtigung.
 
 ## Spätere SEN-/GUI-Integration
 
-Ein SEN-Callback muss Daten im von SEN erlaubten Kontext lesen und kopieren. Der Adapter darf keine Busobjekte zur späteren GUI-Verwendung herausreichen. Befehle aus der GUI werden als eigene Werte eingereiht; der SEN-Adapter führt den tatsächlichen SEN-Zugriff wiederum im erlaubten SEN-Kontext aus.
+Ein SEN-Callback muss Daten im von SEN erlaubten Kontext lesen und kopieren. Der Adapter darf keine Busobjekte zur späteren GUI-Verwendung herausreichen. Die konkrete SEN-Threadintegration ist noch nachzuweisen.
 
-Der spätere Datenkern erhält eigene fachliche Werte. Der Präsentationsadapter übernimmt daraus aufbereitete Werte in GUI-Modelle. Der technische BackendEvent-Kanal wird nicht zum universellen QVariant-/String-Kanal für alle FOM-Daten erweitert.
+Befehle aus der GUI werden künftig als eigene Werte eingereiht. Der Adapter führt den SEN-Zugriff im erlaubten SEN-Kontext aus. Der technische `BackendEvent`-Kanal wird dabei nicht zum universellen QVariant-/String-Kanal für alle FOM-Daten erweitert.

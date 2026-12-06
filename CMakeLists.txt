@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(sim_backend VERSION 0.2.2 LANGUAGES CXX)
+project(sim_backend VERSION 0.3.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -44,8 +44,8 @@ function(sim_project_options target)
     endif()
 endfunction()
 add_library(sim_qt_runtime STATIC
-    libs/sim_qt_runtime/src/BackendRuntime.cpp
-    libs/sim_qt_runtime/include/sim/qt_runtime/BackendRuntime.hpp)
+    libs/sim_qt_runtime/src/BackendSessionController.cpp
+    libs/sim_qt_runtime/include/sim/qt_runtime/BackendSessionController.hpp)
 add_library(sim::qt_runtime ALIAS sim_qt_runtime)
 set_target_properties(sim_qt_runtime PROPERTIES EXPORT_NAME qt_runtime)
 target_include_directories(sim_qt_runtime PUBLIC
@@ -92,6 +92,7 @@ if(BUILD_TESTING)
     find_package(Python3 QUIET COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
         add_test(NAME architecture COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_layers.py")
+        add_test(NAME documentation COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_documentation.py")
         add_test(NAME qt-setup COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_qt_setup.py")
         add_test(NAME debugger-setup COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_debugger_setup.py")
         find_program(SIM_GDB_EXECUTABLE NAMES gdb)

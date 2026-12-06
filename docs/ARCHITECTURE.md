@@ -1,95 +1,70 @@
-# Architektur 0.2: Qt lädt, eigene Verträge beschreiben die Daten
+# Architektur: quellenunabhängige Anwendung, explizite Session-Steuerung
 
-Drei unterschiedliche Aufgaben werden getrennt: die Bedeutung unserer Nachrichten, das Laden einer Bibliothek und die Zustellung zwischen Threads. Nur die beiden technischen Aufgaben verwenden QtCore. Die Anwendung besitzt ihre eigenen Verträge; SEN-/NETN-Typen bleiben später im jeweiligen Adapter.
+Stand 0.3.0, 06.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
 
-## Aktuell implementierte Bibliotheken
+## Ausgangslage und Anforderungen
 
-~~~mermaid
-flowchart BT
-  Types[sim_types: eigene IDs]
-  API[sim_source_api: Werte / Sink / Session / Factory]
-  QtAPI[sim_qt_plugin_api: Q_DECLARE_INTERFACE]
-  Runtime[sim_qt_runtime: Catalog / Runtime / Mailboxen]
-  Plugin[Test-Plugin: QObject-Factory und C++-Session]
-  Probe[Konsolenprobe mit QCoreApplication]
-  API --> Types
-  QtAPI --> API
-  Runtime --> API
-  Runtime --> QtAPI
-  Plugin --> QtAPI
-  Probe --> Runtime
-~~~
+Wir verwenden eine fremdverantwortete Synthetic Environment mit mehreren SEN-Bussen. Produktbezogene NETN-/FOM-Modelle können sich ändern. Die Anwendung benötigt deshalb eigene, langlebigere Verträge zwischen Integration, Datenkern und Präsentation. Ein Backend- oder FOM-Wechsel soll den zugehörigen Adapter betreffen und sich nicht durch alle GUI-Modelle fortsetzen.
 
-Pfeile bedeuten Build-Abhängigkeiten. Die Probe und die Runtime linken kein konkretes Backend. Das Backend wird über QPluginLoader zur Laufzeit geladen. Ein späterer Datenkern hängt nur von eigenen fachlichen Verträgen ab. Ein späterer Qt-Präsentationsadapter bildet dessen Daten auf GUI-Modelle ab; QML bekommt keine Backend-Sessions oder SEN-Objekte.
+Mehrere Quellen sollen künftig dieselbe fachliche Ansicht beliefern können. Datenobjekt und Anzeigeobjekt sind daher keine 1:1-Beziehung. Entitäten, Wetter und Kommunikation besitzen unterschiedliche Daten- und Lebenszyklen. Zustandsänderungen, einzelne Ereignisse und Medienströme benötigen jeweils passende Verträge.
 
-## Was passiert beim Start?
+Die Anforderungen mit Begründung, Umsetzungsstand und Prüfnachweis stehen in [REQUIREMENTS.md](REQUIREMENTS.md). Die Entscheidung für Qt-Plugins ist in [ADR 0002](adr/0002-qt-plugins-events.md), die heutige Benennung und Thread-Aufteilung in [ADR 0003](adr/0003-session-control-event-channels.md) festgehalten.
 
-1. Die Anwendung erstellt eine QCoreApplication, einen PluginCatalog und eine BackendRuntime im Fassaden-Thread.
-2. inspect() liest IID, Vertragsversion, ID, Backend-Art und Capabilities aus den eingebetteten Qt-Metadaten. Dabei wird die Factory noch nicht instanziiert.
-3. start() lässt den Catalog das Qt-Plugin laden und prüft das Factory-Interface mit qobject_cast. Fehler hierbei werden synchron als BackendError gemeldet.
-4. Die Runtime hält eine Bibliotheks-Lease und plant create()/start() im eigenen Backend-QThread ein.
-5. Die Session erhält einen shared_ptr<IBackendEventSink>. Das Test-Plugin startet einen echten std::thread als Producer.
-6. publish() übergibt eine eigene Wertnachricht. Die Runtime weckt die Backend-Eventloop, prüft Quellen-ID/Epoch/Sequenz und stellt die Nachricht über eine zweite Mailbox an den Fassaden-Thread zu.
-7. Dort wird events_ready(batch) ausgelöst. Die Probe schreibt die technischen Meldungen auf die Konsole.
+## Implementierte Bibliotheken und Verantwortung
 
-~~~mermaid
-sequenceDiagram
-  participant F as Fassade / Anwendung
-  participant C as PluginCatalog
-  participant B as Backend-QThread
-  participant P as Producer-Thread
-  F->>C: Metadaten prüfen und Plugin laden
-  F-->>B: create / start einplanen
-  B->>B: Session erzeugen
-  B->>P: Producer starten
-  P-->>B: Eigene Nachricht + Mailbox-Wecken
-  B->>B: Nachrichten prüfen
-  B-->>F: Batch über zweite Mailbox
-  F->>F: events_ready
-  F-->>B: stop anfordern
-  B->>P: Stoppen und Join
-  B->>B: Session zerstören
-  B-->>F: Abschlussdaten und finished
-~~~
+| Bibliothek / Ziel | Verantwortung | Erlaubte Abhängigkeiten |
+|---|---|---|
+| `sim::types` | Eigene Quellen-IDs, Epoch und Sequenztypen | C++17-Standardbibliothek |
+| `sim::source_api` | Eigene Werte und Interfaces für Ereignissenke, Session und Factory | `sim::types` |
+| `sim::qt_plugin_api` | Registrierung des eigenen Factory-Interfaces bei Qt | `sim::source_api`, QtCore |
+| `sim::qt_runtime` | `PluginCatalog`, `BackendSessionController` und interne `QueuedEventChannel`-Objekte | Eigene Verträge, QtCore; Qt-Plugin-Registrierung privat |
+| `sim_backend_test` | Ladbare Testquelle mit eigener Session und einem Datenquellen-Thread | Eigene Verträge, QtCore, C++-Threads |
+| `sim-backend-probe` | Headless-Anwendung zur Beobachtung des Ablaufs | `sim::qt_runtime`; kein Link gegen die konkrete Testquelle |
 
-Es gibt keinen öffentlichen poll()-Aufruf. Die Runtime besitzt weiterhin Warteschlangen, Arbeitsbudgets und Stop-Regeln; sie werden durch eingehende Daten und Qt-Events ausgelöst. QPluginLoader selbst erzeugt keine Threads und verschiebt keine gewöhnlichen C++-Methodenaufrufe.
+![Implementierte Bibliotheksgrenzen](architecture/diagrams/13_qt_packages.svg)
 
-## Warum besitzt die Factory ein QObject, die Session aber nicht?
+Die Anwendung lädt ein konkretes Backend zur Laufzeit. `sim::qt_runtime` bleibt der Name der technischen Bibliothek; der öffentliche Controller darin steuert genau eine Backend-Session. Architekturgrenzen und Threadgrenzen sind getrennte Entscheidungen.
 
-Qt erwartet ein Plugin-Wurzelobjekt. Dieses implementiert unser gewöhnliches IBackendFactory-Interface. Die Registrierung dafür liegt ausschließlich in sim_qt_plugin_api.
+## Drei Aufgaben, drei klar benannte Bausteine
 
-Das Wurzelobjekt lebt im Loader-Thread. Seine const-Factorymethoden sind ausdrücklich zustandslos/reentrant und dürfen keine QObject-Zustände verändern. create() erzeugt eine neue C++-Session im jeweiligen Backend-Thread. So können mehrere Runtime-Sessions dieselbe Factory nutzen, ohne ihren veränderlichen Zustand zu teilen.
+**`PluginCatalog`** liest Metadaten, prüft den Anwendungskontrakt und verwaltet geladene Plugin-Bibliotheken. Qt übernimmt mit `QPluginLoader` das technische Laden. Die Auswahl eines fachlich passenden Produktplugins ist noch nicht implementiert.
 
-Eine echte SEN-Session darf intern Qt-Objekte oder SEN-Runner verwenden. Sie muss deren jeweilige Ausführungskontexte selbst beachten. Qt-Warteschlangen machen fremde SEN-Zugriffe nicht automatisch threadsicher.
+**`BackendSessionController`** ist die Backend-Session-Steuerung. Sie nimmt `start()` und `stop()` entgegen, besitzt einen Session-Ausführungsthread und stellt `events_ready` sowie `finished` im Thread der Steuerung bereit. Sie enthält keine Fachaggregation und keine GUI-Modelle.
 
-## Datenbesitz und Überlast
+**`QueuedEventChannel`** ist ein gerichteter, gepufferter Ereigniskanal mit genau einem Zustellziel. Er übernimmt eigene Wertnachrichten, begrenzt die Queue und plant die Zustellung im Thread des Zielobjekts ein. Er erzeugt keinen Thread. Die fachliche beziehungsweise technische Nachrichtenprüfung gehört zum Empfänger, nicht zum Kanal.
 
-BackendEvent ist aktuell eine Variante aus SourceStatus und Diagnostic. Strings und IDs gehören dem Wert. publish() übernimmt ihn; es werden keine geliehenen SEN-Referenzen oder GUI-Zeiger transportiert.
+> Die Datenquelle veröffentlicht eigene Wertnachrichten über einen gepufferten Ereigniskanal. Der Session-Ausführungsthread prüft diese Nachrichten. Ein zweiter Ereigniskanal stellt die akzeptierten Nachrichten im Thread der Backend-Steuerung bereit.
 
-Zwei begrenzte Mailboxen trennen Producer → Backend und Backend → Fassade. Standardkapazität: je 4096 wartende Nachrichten; ein Drain verarbeitet höchstens 64. Pro Mailbox ist ein Weckauftrag eingeplant. Bei Überlast wird die Session mit Failed beendet. Der einmalige Abschlussauftrag besitzt einen gesonderten Zustellweg, damit auch eine volle Datenqueue den Fehler nicht verschluckt.
+Der erste Kanal heißt `source_events`, der zweite `application_events`. Beide transportieren aktuell ausschließlich `SourceStatus` und `Diagnostic`. Es handelt sich noch nicht um den fachlichen Datenpfad für Flugzeuge, Wetter oder Funksprüche.
 
-Diese Regeln gelten für den aktuellen technischen Kanal. Fachliche Feeds erhalten eigene Regeln: Positionszustände können ggf. zusammengefasst werden; Funksprüche und Befehlsresultate benötigen andere Erhaltungs-/Reihenfolgeverträge. Weitere Queued Connections hinter events_ready werden durch unsere Mailboxen nicht automatisch begrenzt.
+Die vollständigen Schritte mit Objektbesitz und Ausführungskontext stehen in [WORKFLOWS.md](WORKFLOWS.md); die verbindlichen Thread- und Stop-Regeln in [THREADING.md](THREADING.md).
 
-## Bibliothekslebensdauer und Versionierung
+## Eigene Schnittstellen trotz Qt-Plugins
 
-Der Catalog hält geladene Plugins nach kanonischem Dateipfad. Jede Runtime hält zusätzlich eine Lease. Erst nach Session-Zerstörung und Worker-Join fällt ihre Lease weg. Das Qt-Wurzelobjekt wird über den Loader verwaltet und nicht manuell gelöscht. Hot-Replacement von Bibliotheken ist kein Bestandteil dieses Schritts; Qt verwendet standardmäßig PreventUnloadHint.
+Qt kennt unser fachliches Modell nicht. `IBackendFactory` und `IBackendSession` bleiben eigene C++-Interfaces. `Q_DECLARE_INTERFACE` macht die Factory für `qobject_cast` zugänglich; es ersetzt den Vertrag nicht. Das Qt-Wurzelobjekt ist die Factory, die Session ist ein davon getrenntes C++-Objekt.
 
-IID und contractVersion identifizieren unseren Anwendungskontrakt. Qt prüft zusätzlich seine eigene Plugin-Kompatibilität. Eine C++-Schnittstelle mit STL-Werten setzt eine kompatible Toolchain, Standardbibliothek und Qt-Konfiguration voraus. Qt aus Conan muss shared=True sein. Änderungen der virtuellen Schnittstelle erfordern eine neue Vertragsversion und gemeinsam passende Binaries.
+Das Wurzelobjekt lebt beim Catalog. `descriptor()` läuft dort. Die ausdrücklich zustandslose/reentrante `create()`-Methode wird im Session-Ausführungsthread aufgerufen und darf keine QObject-Zustände der Factory verwenden. Alle veränderlichen Session-Zustände gehören der jeweiligen Session. Mehrere Controller dürfen dieselbe geladene Factory verwenden.
 
-FOM-Änderungen werden später in Produktadaptern auf eigene Typen abgebildet. Weder Qt-Metadaten noch eine C-ABI ersetzen diese fachliche Übersetzung. Inkompatible gleichzeitig benötigte Bibliothekswelten wären gegebenenfalls durch getrennte Prozesse zu isolieren.
+Qt-/SEN-freie Schnittstellen bedeuten keine compilerunabhängige ABI. Anwendung und Plugins benötigen kompatible Compiler-, Standardbibliotheks- und Qt-Konfigurationen. `IID` und `contractVersion` versionieren unser virtuelles Plugin-Interface. Seit 0.3.0 heißt die öffentliche Host-Klasse `BackendSessionController`; die Plugin-Interfaces selbst bleiben Version 1. Siehe [Migration](MIGRATION-0.3.md).
 
-## Vorbereitet, aber noch nicht implementiert
+## Bibliothekslebensdauer
 
-- SEN-0.7.1-Verbindung und Bus-/Objekt-Discovery.
-- Auswahl eines Produktplugins anhand von Objekttyp/FOM-Version.
-- Fachliche Ports für Entitäten, Wetter, Kommunikation und Befehle.
-- Zweite Datenquelle Szenariokatalog, Aggregation und Präsentationsmodelle.
-- Qt Quick/QML-Oberfläche.
+Der Catalog hält geladene Plugins nach kanonischem Dateipfad. Jeder Controller hält zusätzlich eine Bibliotheksreferenz, bis Session-Zerstörung und Thread-Join abgeschlossen sind. Das Qt-Wurzelobjekt wird durch den Loader verwaltet und nicht manuell gelöscht.
 
-Die vorhandenen Metadaten sind der technische Ausgangspunkt für die spätere Auswahl. Aktuell wählt die Probe ein Plugin ausdrücklich per Dateipfad.
+Das ist eine Lebensdauergarantie, keine Zusage für Hot-Replacement oder tatsächliches Entladen: Qt setzt standardmäßig `PreventUnloadHint`. Ein separates Verfahren für Updates laufender Bibliotheken gehört nicht zum aktuellen Umfang.
 
-## Referenzen
+## Grenze zum späteren Datenkern und zur GUI
 
-- [Qt 6.11: Anwendungsplugins](https://doc.qt.io/qt-6.11/plugins-howto.html)
-- [Qt 6.11: QPluginLoader und Metadaten](https://doc.qt.io/qt-6.11/qpluginloader.html)
+SEN-Proxies, FOM-Klassen und geliehene Busreferenzen bleiben im Integrationsadapter. Er liest sie im erlaubten Backend-Kontext und übersetzt sie in eigene fachliche Werte. Der Datenkern korreliert und aggregiert solche Beiträge unabhängig von ihrer Herkunft.
+
+Ein späterer Präsentationsvertrag bietet aufbereitete Ansichten und Benutzerabsichten an. Der Qt-Präsentationsadapter überträgt diese in GUI-Modelle im GUI-Thread. QML bekommt weder Backend-Sessions noch SEN-Objekte. Benutzerbefehle durchlaufen dieselben architektonischen Grenzen in Gegenrichtung, mit eigenen typisierten Auftrags- und Ergebnisverträgen.
+
+Diese Fachpfade, der lokale Szenariokatalog, SEN 0.7.1, automatische Objektdiscovery und QML sind **geplant**. Die heutige Konsolenprobe implementiert nur das technische Backend-Grundgerüst.
+
+## Technische Referenzen
+
+- [Qt 6.11: QThread und Worker-Objekte](https://doc.qt.io/qt-6.11/qthread.html)
 - [Qt 6.11: Threads und QObjects](https://doc.qt.io/qt-6.11/threads-qobject.html)
+- [Qt 6.11: QPluginLoader](https://doc.qt.io/qt-6.11/qpluginloader.html)
+
+Die Online-Dokumentation der Versionslinie kann einen neueren Patchstand anzeigen. Gebaut und geprüft wird weiterhin gegen Qt 6.11.2. Die projektspezifischen Verträge ergeben sich aus unserem Code und den folgenden Ablaufbeschreibungen.

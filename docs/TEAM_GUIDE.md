@@ -1,0 +1,41 @@
+# Einstieg und gemeinsame Weiterentwicklung
+
+Die Architektur soll von einem größeren Team und später auch von anderen Teams verwendet werden. Dazu müssen Implementierung, Vertragsregeln, Begründungen und offene Fragen getrennt erkennbar sein. Dieser Leitfaden beschreibt den Arbeitsstand; er ersetzt keine organisationsspezifische Freigabe.
+
+## Empfohlener Leseweg
+
+1. [ARCHITECTURE.md](ARCHITECTURE.md): Systemgrenze, Bibliotheken und implementierter Umfang.
+2. [GLOSSARY.md](GLOSSARY.md): gemeinsame Begriffe.
+3. [WORKFLOWS.md](WORKFLOWS.md): Start, Datentransport, Stop und Zerstörung.
+4. [THREADING.md](THREADING.md): verbindliche Ausführungskontexte und Lebensdauer.
+5. [REQUIREMENTS.md](REQUIREMENTS.md) und [ADR 0003](adr/0003-session-control-event-channels.md): Gründe und Alternativen.
+6. [Backend.hpp](../libs/sim_source_api/include/sim/source/Backend.hpp), [BackendSessionController.hpp](../libs/sim_qt_runtime/include/sim/qt_runtime/BackendSessionController.hpp), danach Probe und Implementierung.
+7. [Zielbild und UML](architecture/README.md): geplante fachliche Erweiterungen; nicht mit bereits vorhandener Funktionalität verwechseln.
+
+## Einen neuen Adapter ergänzen
+
+Ein Adapter implementiert die eigenen Factory-/Session-Interfaces und registriert seine Factory als Qt-Plugin. Metadaten, Descriptor und tatsächliche Fähigkeiten müssen zusammenpassen. Die Factory ist zustandslos/reentrant; veränderlicher Zustand gehört in Sessions.
+
+Vor der Anbindung werden Ausführungskontext, Startverhalten, Stop-/Join-Garantie, Sequenzvergabe und Fehlerbehandlung beschrieben. Der Adapter darf aus fremden Threads nur eigene Wertnachrichten veröffentlichen. Er muss eine abgelehnte Veröffentlichung behandeln und alle Datenlieferanten vor Session-Zerstörung beenden.
+
+Ein Adapter ist kein Anlass, fremde Typen in `sim::source_api` aufzunehmen. Für fachliche Daten wird der passende eigene Port entworfen. Eine weitere Datenquelle darf eigene Fähigkeiten und andere Laufzeitmechanismen besitzen, solange die vereinbarten Verträge eingehalten werden.
+
+## Fachliche Erweiterungen entwerfen
+
+Für Lichter, Fahrwerke, Wetter oder Kommunikation werden zunächst Bedeutung, Identität, Zeitbasis, Autorität und Lebensdauer geklärt. Ein Positionszustand ist kein Funkspruch und keine Befehlsbestätigung.
+
+Danach werden eigener Datenvertrag, Adapterabbildung, Zusammenführung und Präsentationsansicht bestimmt. Erst anschließend wird festgelegt, welche Ausführungskontexte tatsächlich nötig sind. Die technische Diagnosevariante ist kein Ersatz für diese Modellierung.
+
+## Änderungen gemeinsam prüfbar machen
+
+Ein Review beschreibt den konkreten Auslöser, das neue Verhalten, betroffene Verträge und ausgeführte Nachweise. Bei Vertragsänderungen werden Aufrufer, Kommentare, Tests, Beispiele, UML und Exporte gemeinsam aktualisiert. Eine Entscheidung mit wesentlichen Alternativen erhält ein ADR mit Status und Folgen.
+
+Öffentliche C++-Änderungen brauchen einen Migrationshinweis und eine passende Paketversion. Eine unveränderte Qt-IID ist kein Beweis für beliebige binäre Kompatibilität. Framework-Verbraucher benötigen ein gemeinsam vereinbartes SDK und eine Unterstützungs-/Versionspolitik.
+
+Die Review-Fragen stehen in [REVIEW.md](REVIEW.md). [VALIDATION.md](../VALIDATION.md) trennt ausgeführte Prüfungen von offenen Zielumgebungen.
+
+## Vor einer Freigabe als Framework
+
+Gemeinsam mit den nutzenden Teams müssen mindestens die öffentliche API, unterstützte Toolchain-/Qt-Kombinationen, Fehler-/Stop-Verträge und Änderungsregeln vereinbart werden. Ein echter SEN-Adapter, die fachlichen Mindestports und die Debian-/Containerprüfung stehen noch aus.
+
+Die vorliegenden Texte machen diese Grenzen sichtbar. Sie behaupten keine bereits abgeschlossene Freigabe und keinen Nachweis aller zukünftigen Fachpfade.

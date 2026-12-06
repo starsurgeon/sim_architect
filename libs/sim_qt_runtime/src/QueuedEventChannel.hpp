@@ -1,5 +1,5 @@
-#ifndef SIM_QT_RUNTIME_MAILBOX_HPP
-#define SIM_QT_RUNTIME_MAILBOX_HPP
+#ifndef SIM_QT_RUNTIME_QUEUED_EVENT_CHANNEL_HPP
+#define SIM_QT_RUNTIME_QUEUED_EVENT_CHANNEL_HPP
 #include <QMetaObject>
 #include <QObject>
 #include <deque>
@@ -11,14 +11,18 @@
 
 namespace sim::qt_runtime::detail
 {
-// Qt übernimmt das Wecken, diese Mailbox begrenzt den Speicher. Es wird nur
-// ein Drain-Aufruf eingeplant, nicht ein Qt-Event pro einzelner Nachricht.
-class Mailbox final : public source::IBackendEventSink, public std::enable_shared_from_this<Mailbox>
+// Gerichteter Ereigniskanal: publish() übernimmt eigene Werte, eine begrenzte
+// Queue puffert sie, und Qt plant ihre Zustellung im Thread des Zielobjekts ein.
+// Der Kanal besitzt keinen eigenen Thread. Ein drain() verarbeitet höchstens
+// 64 Ereignisse und plant bei Restdaten einen weiteren Zustellauftrag ein.
+// Fachliche Prüfung und Fehlerbehandlung bleiben Aufgabe des Empfängers.
+class QueuedEventChannel final : public source::IBackendEventSink,
+                                 public std::enable_shared_from_this<QueuedEventChannel>
 {
 public:
   using Delivery = std::function<void(source::EventBatch, bool)>;
 
-  Mailbox(QObject& context, std::size_t capacity, Delivery delivery)
+  QueuedEventChannel(QObject& context, std::size_t capacity, Delivery delivery)
     : context_(&context)
     , capacity(capacity)
     , delivery_(std::move(delivery))
@@ -59,7 +63,7 @@ public:
     catch (...)
     {
       return false;
-    } // Keine Exception in einen fremden Producer.
+    } // Keine Exception in einen fremden Datenquellen-Thread.
   }
 
   void close() noexcept

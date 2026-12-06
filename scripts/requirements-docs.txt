@@ -1,0 +1,3 @@
+# Nur für die Erzeugung der Architekturunterlagen, nicht für Build oder CTest.
+reportlab>=4.4,<5
+svglib==1.5.1

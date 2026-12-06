@@ -1,0 +1,443 @@
+{
+  "title": "UML Architektur einer quellenunabhängigen SE Anwendung",
+  "version": "Zielbild 1.1 / Implementierungsstand 0.3.0",
+  "date": "06.12.2026",
+  "scope": "Fachliches Zielbild mit Bibliotheksgrenzen, eigenen Verträgen und dynamischer Backend-Erweiterung. Die Sichten 01-12 sind geplant; die technische Grundlage ist separat als Implementierungsstand 0.3.0 beschrieben.",
+  "views": [
+    {
+      "id": "01_context",
+      "title": "Systemkontext und Verantwortung",
+      "intro": "Die Anwendung konsumiert und steuert eine fremde Synthetic Environment. Sie besitzt ihr eigenes fachliches Modell und ihre eigenen Schnittstellen. Entitäten, Umwelt und Kommunikation sind gleichberechtigte Fachbereiche.",
+      "notes": [
+        "Das SE-Projekt und seine SEN-Busse bleiben unter der Verantwortung des SE-Anbieters. Ein lokaler SEN-Client darf Bestandteil des eigenen Prozesses sein; die Simulation wird dadurch nicht Eigentum der Anwendung.",
+        "Die Pfeile dieser Sicht zeigen fachliche Kommunikation. Das Arbeitspräfix sim bezeichnet die Anwendung; es setzt keinen eigenen Simulationskern voraus. Die heutige Testquelle prüft ausschließlich den technischen Session-/Ereignisvertrag."
+      ]
+    },
+    {
+      "id": "02_packages",
+      "title": "Bibliotheken und Abhängigkeitsrichtung",
+      "intro": "Diese Sicht definiert zulässige Quellcode-Abhängigkeiten. Die inneren Bibliotheken verwenden weder Qt noch SEN noch generierte FOM-Bindings. Konkrete Adapter werden über die Composition Root und Factories ausgewählt.",
+      "notes": [
+        "Fachliche Beobachtungs- und Befehlsports liegen in sim_entities, sim_environment, sim_communications beziehungsweise sim_scenario. sim_source_api beschreibt gemeinsame Quellenmechanik und enthält keinen zentralen Variantentyp aller Fachdaten.",
+        "sim_presentation_api darf eigene fachliche Werttypen verwenden. Es veröffentlicht unveränderliche Ansichten und Benutzerabsichten; interne State-Objekte und Quellenports werden nicht an Qt weitergereicht. Öffentliche Include-Verzeichnisse und externe Abhängigkeiten sind je Bibliothek begrenzt."
+      ]
+    },
+    {
+      "id": "03_ports",
+      "title": "Ports für Quellen und Präsentation",
+      "intro": "Die Interfaces beschreiben fachliche Verträge, keine C++-ABI. Schnittstellen sind in Hoheit der Anwendung. Adapter implementieren angebotene Fähigkeiten; die Anwendung implementiert die jeweiligen Beobachtungssenken. Die Nachrichten sind im Vertragskatalog beschrieben.",
+      "notes": [
+        "Die Composition Root verbindet angebotene Fachports mit den passenden Senken und Anwendungsfällen. Ein Backend darf ausschließlich lesende Fähigkeiten anbieten. Verfügbarkeit, Berechtigung und Zuständigkeit werden zusätzlich pro Objekt und Fähigkeit bewertet.",
+        "Alle Aufträge und Rückmeldungen über Threadgrenzen sind asynchron. Subscriptions besitzen eine explizite Lebensdauer und Abmeldegarantie; der Besitzer hält Senke und Bibliothek bis zum Ende aller zugehörigen Callbacks gültig. Die technische Plugin-Grundlage ist seit ADR 0002 entschieden: Qt-Plugins mit eigenen C++-Interfaces und kompatiblem SDK. Die fachlichen Ports dieser Sicht sind noch nicht implementiert."
+      ]
+    },
+    {
+      "id": "04_domains",
+      "title": "Fachliches Modell ohne FOM-Abhängigkeit",
+      "intro": "Entitäten, Umweltbeobachtungen und Kommunikationsereignisse besitzen unterschiedliche Strukturen und Lebenszyklen. Die Klassen zeigen zentrale Begriffe und Beziehungen; eine vollständige Attribut- oder Vererbungsstruktur wird erst je Fachmodul ausgearbeitet.",
+      "notes": [
+        "Positionssystem, Höhenreferenz, Geschwindigkeitsart und Zeitdomäne sind Bestandteile der eigenen Werttypen. Beobachteter Istzustand und angeforderter Sollzustand bleiben getrennt. Optional fehlende Daten erhalten einen expliziten Status statt eines ersatzweisen Nullwerts.",
+        "EntityId ist eine anwendungseigene Identität. Der opake SourceObjectKey bezeichnet einen Quellenbezug und ist kein fachlicher Primärschlüssel. Ein Beitrag kann mehrere Felder einer Fähigkeit umfassen. Wetterfelder und Funksprüche werden nicht künstlich zu beweglichen Entitäten gemacht."
+      ]
+    },
+    {
+      "id": "05_plugins",
+      "title": "Zwei Plugin-Ebenen innerhalb der Integrationsgrenze",
+      "intro": "Das konfigurierte Backend-Plugin wird vor der Discovery aktiviert. Es verwaltet die SEN-Verbindung und wählt Produkt-Mappings anhand der verfügbaren Metadaten. Eine Mapping-Bibliothek kann mehrere Fähigkeiten und viele Objekt-Handler bereitstellen.",
+      "notes": [
+        "sim_sen_plugin_sdk ist eine interne SEN-Erweiterungsgrenze. Dort dürfen SEN-Typen und passende generierte Bindings bekannt sein. Die Grenze zur Anwendung bleibt sim_source_api samt den eigenen fachlichen Ports; SEN-Objekte passieren sie nicht.",
+        "Manifestkriterien: Plugin-ID, API-Version, Build-/ABI-Profil, SEN-SDK, FOM-Profil, strukturelle Kompatibilität, angebotene Fähigkeiten und Konfliktregel. Ein Struktur-Fingerprint ersetzt keine fachliche Bedeutungsvereinbarung. Mehrere Kandidaten benötigen eine eindeutige Auswahlregel."
+      ]
+    },
+    {
+      "id": "06_discovery",
+      "title": "Discovery und bedarfsgerechte Aktivierung",
+      "intro": "Die generische Discovery muss funktionieren, bevor ein produktspezifisches Mapping aktiv ist. Langsame Ladeoperationen werden vom zeitkritischen SEN-Kontext getrennt. Parallele Anforderungen an dieselbe Bibliothek werden zu einem Ladevorgang zusammengefasst.",
+      "notes": [
+        "Unversorgte Objekte bleiben im Integrationsbereich zur erneuten Prüfung registriert. Die Anwendung kann eine normalisierte Diagnose erhalten; Roh-FOM-Strukturen gelangen nicht in ihr Fachmodell. Ein expliziter Rescan kann später installierte Plugins berücksichtigen.",
+        "Beim Attach werden Epoch und Bindungsgeneration erneut geprüft. Für Zustand werden Initialstand und Änderungen konsistent hergestellt oder per Resynchronisierung korrigiert. Ereignisse aus der Zeit vor dem Feed-Beginn benötigen Puffern oder Replay; andernfalls wird der nicht abgedeckte Zeitraum ausgewiesen. OD-01 prüft die nachträgliche Verfügbarkeit typisierter SEN-Proxies."
+      ]
+    },
+    {
+      "id": "07_dataflow",
+      "title": "Zustand Ereignisse und optionale Streams",
+      "intro": "Der Anwendungsworker nimmt normalisierte Daten an, ordnet Identitäten zu und wendet die fachlichen Zusammenführungsregeln an. Daraus entstehen aktuelle Zustände, Ereignisverläufe und eigene Präsentationsansichten.",
+      "notes": [
+        "Zustandskanäle dürfen vollständige ältere Lesestände ersetzen. Für Deltas ist eine vollständige Reihenfolge oder eine nachweislich verlustfreie Zusammenführung erforderlich. Ereignisfeeds verwenden Cursor, Deduplikation und erkennbare Lücken; Funksprüche dürfen nicht durch den nächsten Snapshot verschwinden.",
+        "sim_event_store definiert Verlauf und Aufbewahrung, noch keine verpflichtende Datenbank oder Stromausfallsicherheit. Persistenz und Wiederanlauf sind OD-05. Audio bleibt zunächst eine optionale Stream-Referenz mit eigenem Puffer- und Transportvertrag (OD-06)."
+      ]
+    },
+    {
+      "id": "08_commands",
+      "title": "Befehle Annahme und beobachteter Zustand",
+      "intro": "Benutzerabsichten werden durch Anwendungsfälle geprüft und zur aktuell zuständigen Fähigkeit geroutet. Der Adapter übersetzt sie in die unterstützten Produktoperationen. SE-Zustände bleiben auch während offener Aufträge beobachtete Werte.",
+      "notes": [
+        "Lokal angenommen, übertragen, vom Backend angenommen, abgelehnt und Ausgang unbekannt sind verschiedene Aussagen. Ein passend beobachteter Sollzustand beweist ohne eindeutige Korrelation nicht, dass genau dieser Auftrag seine Ursache war. Die Oberfläche zeigt nur den tatsächlich erreichbaren Bestätigungsgrad.",
+        "Routing-Generation und lokale Fachrevision schützen gegen bekannte lokale Änderungen. Eine atomare Prüfung in der externen SE ist nur möglich, wenn deren Vertrag sie unterstützt. Timeout oder Verbindungsverlust lösen keine automatische Wiederholung unsicherer Schreibbefehle aus."
+      ]
+    },
+    {
+      "id": "09_lifecycle",
+      "title": "Entfernung Wiederverbindung und Rescan",
+      "intro": "Eine bestätigte Objektentfernung, ein Verbindungsverlust und eine neue Sitzung haben unterschiedliche Folgen. Zurückgenommen werden Quellenbeiträge; ein fachliches Objekt kann aus anderen Beiträgen oder Szenariometadaten weiterhin bestehen.",
+      "notes": [
+        "Bei Verbindungsverlust bleiben letzte gültige Zustände entsprechend der Frischeregel als veraltet erhalten. Aufträge mit unklarem Ausführungsstand werden als unbekannt abgeschlossen. Eine neue Epoch entwertet frühere Routen und Bindungen; alte Callbacks dürfen keinen aktuellen Zustand überschreiben.",
+        "Ein Rescan bewertet vorhandene unversorgte Bindungen neu. Er ersetzt keine aktiven Mappings automatisch. Handler, Subscriptions und Fabriken werden durch ihren jeweiligen Eigentümer beendet; die Bibliotheken bleiben bis Prozessende geladen. Ereignishistorie folgt unabhängig davon ihrer Aufbewahrungsregel."
+      ]
+    },
+    {
+      "id": "10_library_states",
+      "title": "Lebenszyklus einer Plugin-Bibliothek",
+      "intro": "Metadatenerfassung, Kompatibilitätsprüfung und tatsächliches Laden sind getrennte Schritte. Die erste passende Objektbindung kann einen Ladevorgang auslösen. Weitere Bindungen verwenden dieselbe bereitgestellte Factory.",
+      "notes": [
+        "Ein Fehler beim Laden isoliert die betroffene Plugin-Funktion. Wiederholungen benötigen eine ausdrückliche Regel und dürfen keine Lade-Endlosschleife erzeugen. Das Build-/ABI-Profil umfasst die tatsächlich für die Schnittstelle relevanten Compiler-, Laufzeit- und SDK-Eigenschaften.",
+        "Laufzeit-Unload und Hot-Replacement sind im ersten Architekturstand ausgeschlossen. Auch nach Ende des letzten Handlers können registrierte Typinformationen oder ausstehende Rückmeldungen auf Bibliothekscode verweisen. Die Module bleiben prozessweit gepinnt."
+      ]
+    },
+    {
+      "id": "11_binding_states",
+      "title": "Lebenszyklus einer Objektbindung",
+      "intro": "Eine Bindung gehört zu einer bestimmten Quelle, Epoch und Generation. Sie bezeichnet einen technischen Bezug und ist vom fachlichen Entity sowie vom Zustand der Plugin-Bibliothek getrennt.",
+      "notes": [
+        "Unversorgt ist ein regulärer Zustand: kein Plugin, inkompatibles Profil oder mehrdeutige Auswahl. Wird später ein passendes Mapping verfügbar, kann die noch gültige Bindung aktiviert werden. Fehlerhafte oder nicht unterstützte Fähigkeiten dürfen gezielt gesperrt bleiben, während andere Beiträge weiterlaufen.",
+        "Entfernt ist terminal für diese Bindung. Taucht das Objekt in einer neuen Sitzung wieder auf, entsteht eine neue Bindung. Eine fachliche Korrelation mit dem früheren Entity ist möglich, muss aber über die eigene Identitätsregel erfolgen."
+      ]
+    },
+    {
+      "id": "12_runtime",
+      "title": "Prozesse Threads und Laufzeitbesitz",
+      "intro": "Die SE läuft als externe Applikation. Die eigene Anwendung kann SEN-Client, Plugin-Host, Anwendungsworker und Qt-Präsentation in einem Prozess betreiben. Ein einzelner Writer besitzt den veränderlichen Anwendungszustand.",
+      "notes": [
+        "Qt-Modelle und ViewModels werden ausschließlich im GUI-Thread verändert. SEN-Proxies und native Callbacks bleiben im zuständigen Runner. Loader- und Dateiquellenworker übergeben Aufträge oder kopierte Werte; Threadgrenzen transportieren keine veränderlichen SEN-Objekte.",
+        "Begrenzte Queues besitzen definierte Überlastregeln. Shutdown: GUI-Annahme schließen, neue Bindungen stoppen, Datenquellen und Subscriptions beenden, Callbacks und Resultate auslaufen lassen, Anwendungsworker und Qt-Anbindung beenden. Native Objekte und Registries werden vor ihren ausführenden Bibliotheken freigegeben."
+      ]
+    }
+  ],
+  "libraries": [
+    [
+      "sim_types",
+      "IDs, Einheiten, Zeitkontexte, Qualität, opake Quellenbezüge",
+      "Nur Standardbibliothek; kein Sammelmodell aller Fachbereiche"
+    ],
+    [
+      "sim_entities",
+      "Entitäten, Fähigkeiten und zugehörige Beobachtungs-/Befehlsports",
+      "Eigene Werttypen; keine FOM-Feldnamen als Vertrag"
+    ],
+    [
+      "sim_environment",
+      "Wetterbeobachtungen, räumliche Felder, Gültigkeit und Fachports",
+      "Raum-/Zeitbezug ausdrücklich modellieren"
+    ],
+    [
+      "sim_communications",
+      "Teilnehmer, Kanäle, Übertragungen und Kommunikationsports",
+      "Ereignisidentität von aktuellem Kanalzustand trennen"
+    ],
+    [
+      "sim_scenario",
+      "Katalogmetadaten, Gruppen, Korrelation und Katalogport",
+      "Metadatenimport erzeugt keine SE-Steueraufträge"
+    ],
+    [
+      "sim_source_api",
+      "Backend-Factory, Sitzung, Status und gemeinsame Quellenmechanik",
+      "Quellenneutral; fachliche Nutzdaten bleiben in den Fachmodulen"
+    ],
+    [
+      "sim_state",
+      "Quellenbeiträge und materialisierter aktueller Zustand",
+      "Ein Writer; Auswahlregeln vom Anwendungskern vorgegeben"
+    ],
+    [
+      "sim_event_store",
+      "Geordneter Ereignisverlauf, Cursor, Deduplikation und Aufbewahrung",
+      "Persistenzverfahren und Wiederanlauf noch offen"
+    ],
+    [
+      "sim_presentation_api",
+      "Ansichten, Benutzerabsichten, Abonnements und Auftragsstatus",
+      "Keine internen State-Objekte oder Backend-Ports exportieren"
+    ],
+    [
+      "sim_application",
+      "Anwendungsfälle, Identitätsregeln, Auswahlpolitik und Projektionen",
+      "Abhängig von Verträgen; ohne SEN und Qt baubar"
+    ],
+    [
+      "sim_qt",
+      "Qt-Modelle, ViewModels, Editierentwürfe und Formatierung",
+      "Konsumiert ausschließlich eigene Präsentationsverträge"
+    ],
+    [
+      "sim_plugin_host",
+      "Metadaten, Kompatibilität, Laden und Library-Lebensdauer",
+      "Geplante erweiterte Auswahlpolitik; technisches Laden bereits in sim::qt_runtime mit Qt-Plugins umgesetzt"
+    ],
+    [
+      "sim_backend_sen",
+      "SEN-Verbindung, generische Discovery, Resolver und Handlerverwaltung",
+      "Als konfiguriertes Backend-Plugin vor Discovery aktiv"
+    ],
+    [
+      "sim_sen_plugin_sdk",
+      "SEN-interne Erweiterungsports für Produkt-Mappings",
+      "SEN erlaubt; niemals Abhängigkeit innerer Bibliotheken"
+    ],
+    [
+      "sim_mapping_sen_<profil>",
+      "FOM-/Produktabbildung und Fachbefehlsübersetzung",
+      "Bibliothek einmal laden; viele technische Bindungen möglich"
+    ],
+    [
+      "sim_adapter_catalog",
+      "Lokaler Dateikatalog und Katalog-Schreiboperationen",
+      "JSON- und Dateisystemdetails privat"
+    ],
+    [
+      "sim_studio",
+      "Konfiguration und Zusammensetzung der Implementierungen",
+      "Executable / Composition Root; keine fachliche Kernlogik"
+    ]
+  ],
+  "contracts": [
+    [
+      "SourceStatus",
+      "SourceId, Epoch, Verfügbarkeit, Fähigkeiten, normalisierter Grund",
+      "Verfügbarkeit und Steuerberechtigung sind unterschiedliche Aussagen."
+    ],
+    [
+      "Fachliche Beobachtung",
+      "ContributionId, SourceObjectKey, Quellensequenz, Zeitkontext, Qualität, typisierte Fachdaten",
+      "Adaptergrenze kopiert Werte; fremde Proxies und Strukturen bleiben intern."
+    ],
+    [
+      "Kommunikationsereignis",
+      "EventId, Herkunft, Ereigniszeit, Empfangszeit, Kanal-/Teilnehmerbezug, Inhaltsreferenz",
+      "Deduplikation und Cursor je Feed / Epoch; Inhaltsreferenz mit definierter Verfügbarkeit. Keine globale Reihenfolge über alle Quellen."
+    ],
+    [
+      "Fachlicher Auftrag",
+      "CommandId, EntityId oder fachlicher Zielbezug, Fähigkeit, typisierte Absicht, Bedingungen",
+      "Adapter wählt den konkreten Bus / Methodenaufruf; die Anwendung wählt die fachliche Zuständigkeit."
+    ],
+    [
+      "CommandStatus",
+      "CommandId, Bestätigungsgrad, Fehlercode, ggf. beobachteter Zielzustand",
+      "Fehlertexte sind darstellbar; native Fehlerobjekte bleiben im Adapter."
+    ],
+    [
+      "Präsentationsansicht",
+      "ViewRevision, Zeitbezug, Datenstatus und fachliche Read Models",
+      "Unveränderlich; Mehrquellenansicht ist nicht automatisch ein atomarer SE-Snapshot."
+    ],
+    [
+      "Ereignisabonnement",
+      "SubscriptionId, Cursor, nächster Cursor, Ereignisse und ggf. Lückeninformation",
+      "Abmelden beendet die vereinbarte Zustellung; Replay-Fähigkeit wird explizit ausgewiesen."
+    ],
+    [
+      "Stream-Referenz (optional)",
+      "StreamId, Medienbeschreibung, Zeitbasis, Verfügbarkeit",
+      "Eigener Puffer-/Transportvertrag; keine Audiopuffer im allgemeinen State-Snapshot."
+    ]
+  ],
+  "rules": [
+    [
+      "R-01",
+      "Die Anwendung besitzt alle über die Integrationsgrenze verwendeten Fachverträge."
+    ],
+    [
+      "R-02",
+      "SEN, Busadressen, generierte FOM-Typen und native Lebenszyklen bleiben im SEN-Integrationsbereich."
+    ],
+    [
+      "R-03",
+      "Fachliche EntityId und opaker Quellenbezug sind getrennt. Korrelation über Namen oder Listenposition ist unzulässig."
+    ],
+    [
+      "R-04",
+      "Zuständigkeit wird pro fachlicher Fähigkeit aufgelöst. Mehrdeutige Schreibzuständigkeit sperrt den Auftrag."
+    ],
+    [
+      "R-05",
+      "Beobachtung, angeforderter Sollwert und Auftragsstatus bleiben getrennte Informationen."
+    ],
+    [
+      "R-06",
+      "Zeitstempel sind nur innerhalb bekannter Uhrdomänen / Laufkennungen vergleichbar."
+    ],
+    [
+      "R-07",
+      "Quellenverlust markiert Aktualität; bestätigte Entfernung zieht Beiträge zurück. Andere Quellen bleiben wirksam."
+    ],
+    [
+      "R-08",
+      "Ereignisse werden nicht still durch neuere Snapshots ersetzt. Überlast und Lücken werden explizit behandelt."
+    ],
+    [
+      "R-09",
+      "Plugin-Metadaten dürfen vor Initialisierung ausgewertet werden. Unbekannte Objekte sind ein regulärer Betriebszustand."
+    ],
+    [
+      "R-10",
+      "Objektbindung und Bibliothekslebensdauer sind getrennt; Laufzeit-Unload wird zunächst nicht unterstützt."
+    ],
+    [
+      "R-11",
+      "Ein neues Mapping zu bestehenden Fachverträgen darf keinen SEN-Eintrag im Anwendungskern erfordern."
+    ],
+    [
+      "R-12",
+      "Eine neue fachliche Bedeutung benötigt gegebenenfalls eine neue Vertragsversion; Plugins ersetzen diese Entscheidung nicht."
+    ]
+  ],
+  "decisions": [
+    [
+      "OD-01",
+      "Spätes typisiertes SEN-Binding",
+      "Mit SEN 0.7.1 generisch entdecken, Plugin laden, Typen/Proxyfabriken registrieren, typisierten Zugriff und Aufruf herstellen. Falls nicht tragfähig: Bindings vorladen oder reflektive Abbildung hinter derselben Grenze."
+    ],
+    [
+      "OD-02",
+      "Identitäts- und Zuständigkeitsregeln",
+      "Verlässliche Korrelation über SE-Projekt, Busse und Sitzungen vereinbaren. Priorität und Steuerberechtigung pro Fähigkeit definieren."
+    ],
+    [
+      "OD-03",
+      "Plugin-ABI und Loader: entschieden",
+      "Seit 0.2: QPluginLoader, eigenes virtuelles C++-Interface und kompatible Toolchain; keine unabhängige C-ABI. Seit 0.3.0 BackendSessionController und QueuedEventChannel. Fachliche Mapping-Verträge und deren Kompatibilitätsprofile bleiben zu konkretisieren."
+    ],
+    [
+      "OD-04",
+      "Zeit und Zusammenführung",
+      "Uhrdomänen, Laufwechsel, zulässige Altersunterschiede und Regeln für widersprüchliche Quellen festlegen."
+    ],
+    [
+      "OD-05",
+      "Ereignisaufbewahrung und Persistenz",
+      "Aufbewahrung, Speichergrenzen, Wiederanlauf und Replay vereinbaren. Ereignisse während Plugin-Laden sowie Gültigkeit von Inhaltsreferenzen berücksichtigen; nicht abgedeckte Zeiträume und Lücken ausdrücklich melden."
+    ],
+    [
+      "OD-06",
+      "Audio und Medien",
+      "Bedarf, Formate, Zeitbasis, Transport, Puffer und Bezug zu RadioTransmission konkretisieren. Im ersten Stand optional."
+    ],
+    [
+      "OD-07",
+      "Befehlsbestätigung und Bedingungen",
+      "Je SE-Fähigkeit prüfen: Annahmebestätigung, Ergebnisbezug, Remote-Versionsprüfung, Idempotenz und zulässige Wiederholung."
+    ]
+  ],
+  "acceptance": [
+    [
+      "AT-01",
+      "Kern ohne Infrastruktur",
+      "sim_types, Fachmodule, State, EventStore, Application und Presentation API lassen sich ohne Qt und SEN prüfen."
+    ],
+    [
+      "AT-02",
+      "Zwei kompatible Mappings",
+      "Gleiche fachliche Testfälle liefern mit zwei FOM-Profilen dieselben eigenen Beobachtungen und fachlichen Resultate."
+    ],
+    [
+      "AT-03",
+      "Laden bei Bedarf",
+      "Viele passende Busobjekte lösen genau einen Bibliotheks-Ladevorgang und die benötigten Bindungen aus."
+    ],
+    [
+      "AT-04",
+      "Entfernung während Laden",
+      "Ein inzwischen entferntes Objekt erhält keinen aktiven Handler; verspätete Callbacks verändern keinen aktuellen State."
+    ],
+    [
+      "AT-05",
+      "Später verfügbares Plugin",
+      "Ein Rescan versorgt noch vorhandene, zuvor unversorgte Objekte ohne Neustart der fachlichen Anwendungsschicht."
+    ],
+    [
+      "AT-06",
+      "Mehrquellenobjekt",
+      "Entfernung eines Beitrags erhält das fachliche Objekt und gültige Beiträge anderer Quellen."
+    ],
+    [
+      "AT-07",
+      "Ereignislast",
+      "Funksprüche werden dedupliziert, geordnet im vereinbarten Feed verarbeitet und bei Überlast mit expliziter Lücke oder Wiederholung behandelt."
+    ],
+    [
+      "AT-08",
+      "Befehl mit unbekanntem Ausgang",
+      "Timeout / Verbindungsabbruch führt zu Unknown und verändert den beobachteten Istzustand nicht optimistisch."
+    ],
+    [
+      "AT-09",
+      "Sitzungswechsel",
+      "Neue Epoch entwertet alte Bindungen und Routen; Ereignishistorie bleibt entsprechend ihrer Aufbewahrung lesbar."
+    ],
+    [
+      "AT-10",
+      "Qt-Grenze",
+      "Qt arbeitet mit einer Testimplementierung der Präsentationsports; Modelländerungen erfolgen im GUI-Thread."
+    ]
+  ],
+  "steps": [
+    [
+      "1",
+      "Architekturreview",
+      "Fachliche Grenzen und offene Punkte weiter mit den Teams prüfen. Technisches Grundgerüst und einheitliche Namen liegen bereits vor; keine Framework-Freigabe vorwegnehmen."
+    ],
+    [
+      "2",
+      "Minimale eigene Verträge",
+      "Technische Quellenverträge sind implementiert. Als nächstes einen kleinen fachlichen Umfang festlegen, z.B. Bewegungsbeobachtung und Kursauftrag."
+    ],
+    [
+      "3",
+      "Headless-Anwendung mit Testquelle",
+      "QtCore-Probe mit ladbarer Testquelle vorhanden. Eigener State, Anwendungsfälle und Präsentationsansichten sind der nächste fachliche Schritt."
+    ],
+    [
+      "4",
+      "Plugin- und SEN-Machbarkeit",
+      "Später OD-01 mit einem kleinen typisierten Mapping und dem vereinbarten Plugin-SDK absichern."
+    ],
+    [
+      "5",
+      "Weitere Fachpfade",
+      "Später Wetterbeobachtungen, Kommunikationsereignisse und deren unterschiedliche Lebenszyklen ergänzen."
+    ],
+    [
+      "6",
+      "Qt-Anbindung und echte SE",
+      "Später dieselben eigenen Verträge an Qt und den Produktadapter anschließen; gemeinsame Vertragstests ausführen."
+    ]
+  ],
+  "references": [
+    [
+      "SEN 0.7.1 KernelApi",
+      "https://raw.githubusercontent.com/airbus/sen/0.7.1/libs/kernel/include/sen/kernel/component_api.h",
+      "Subscriptions und generische Kernel-Anbindung; kein Nachweis für OD-01."
+    ],
+    [
+      "SEN 0.7.1 ObjectList",
+      "https://raw.githubusercontent.com/airbus/sen/0.7.1/libs/core/include/sen/core/obj/object_list.h",
+      "Benachrichtigungen zu hinzugefügten / entfernten Objekten."
+    ],
+    [
+      "Qt 6.11 QPluginLoader",
+      "https://doc.qt.io/qt-6.11/qpluginloader.html",
+      "Gewählter technischer Loader seit ADR 0002; Metadaten allein garantieren keine fachliche FOM-Kompatibilität."
+    ],
+    [
+      "Ports and Adapters",
+      "https://alistair.cockburn.us/hexagonal-architecture",
+      "Architekturgrundlage für Schnittstellen in Hoheit der Anwendung."
+    ],
+    [
+      "Anti Corruption Layer",
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer",
+      "Fachliche Übersetzungsgrenze gegenüber fremden Modellen."
+    ]
+  ]
+}
