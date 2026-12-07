@@ -1,6 +1,6 @@
 # Architekturunterlagen: Implementierung und Zielbild
 
-Stand 0.4.0, 07.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
+Stand 0.5.0, 07.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
 
 ## Gemeinsame Gesamtbeschreibung
 
@@ -11,6 +11,9 @@ Stand 0.4.0, 07.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektu
 - [14: implementierte Ereignisse und Session-Abschluss](diagrams/14_qt_events.svg).
 - [15: implementierte technische Threadrollen und Zustellziele](diagrams/15_thread_contexts.svg).
 - [16: implementierter Bewegungsdatenkern ohne Qt](diagrams/16_motion_core.svg).
+- [17: eigene Schemas und gemeinsame Zustandsmechanik](diagrams/17_schema_scaling.svg).
+
+Der [Skalierungsleitfaden](../SCALING.md) erklärt den Feldautorenworkflow und die Umstellung des Kern-SDK auf 0.5.0.
 
 Die ursprüngliche Loader-Frage OD-03 ist inzwischen durch [ADR 0002](../adr/0002-qt-plugins-events.md) entschieden. Der Bewegungsdatenkern verwendet bereits eine begrenzte eigene Identitäts-/Auswahlpolitik; allgemeine Produktregeln, SEN-Binding, Zeitkohärenz, Persistenz, Medien und Befehlsbestätigung bleiben offen. Die technischen Test-Ergebnisse sind keine Abnahme dieser Fachpfade.
 

@@ -27,6 +27,10 @@ Für Lichter, Fahrwerke, Wetter oder Kommunikation werden zunächst Bedeutung, I
 
 Danach werden eigener Datenvertrag, Adapterabbildung, Zusammenführung und Präsentationsansicht bestimmt. Erst anschließend wird festgelegt, welche Ausführungskontexte tatsächlich nötig sind. Die technische Diagnosevariante ist kein Ersatz für diese Modellierung.
 
+## Standardfelder ergänzen
+
+[SCALING.md](SCALING.md) beschreibt den konkreten Autorenworkflow. Eigene Feldschemas definieren Quellen- und Ansichtsfelder getrennt. Generator ausführen, erzeugte Änderungen mitprüfen und die fachliche Adapterabbildung ergänzen. Standardmechanik wird nicht erneut von Hand durch alle Layer geschrieben. Neue Geschäftsbedeutung, Berechnungen und Ereignislebenszyklen bleiben bewusst zu entwerfen.
+
 ## Änderungen gemeinsam prüfbar machen
 
 Ein Review beschreibt den konkreten Auslöser, das neue Verhalten, betroffene Verträge und ausgeführte Nachweise. Bei Vertragsänderungen werden Aufrufer, Kommentare, Tests, Beispiele, UML und Exporte gemeinsam aktualisiert. Eine Entscheidung mit wesentlichen Alternativen erhält ein ADR mit Status und Folgen.

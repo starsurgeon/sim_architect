@@ -1,6 +1,6 @@
 # Thread-Vertrag, Reihenfolge und Shutdown
 
-Stand 0.4.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
+Stand 0.5.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
 
 ## Zuständigkeiten
 

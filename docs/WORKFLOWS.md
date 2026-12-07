@@ -2,7 +2,7 @@
 
 Diese Beschreibung folgt dem technischen Backend-Unterbau seit 0.3.0. Sie ist der Einstieg für Entwickler, die den Ablauf mit dem Debugger nachvollziehen möchten. Begriffe sind im [Glossar](GLOSSARY.md), Ausführungsregeln in [THREADING.md](THREADING.md) definiert.
 
-Der zusätzliche Qt-freie Fachpfad seit 0.4.0 ist in [MOTION_CORE.md](MOTION_CORE.md) beschrieben. Die folgenden Schritte betreffen weiterhin die technische Qt-Probe.
+Der zusätzliche Qt-freie Fachpfad seit 0.4.0 ist in [MOTION_CORE.md](MOTION_CORE.md) beschrieben. Der seit 0.5.0 gemeinsame fachliche Updatepfad wird Schritt für Schritt in [SCALING.md](SCALING.md) erklärt. Die folgenden Schritte betreffen weiterhin die technische Qt-Probe.
 
 ## Der Ablauf in drei Sätzen
 

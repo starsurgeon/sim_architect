@@ -1,6 +1,6 @@
 # Bewegungsdatenkern: Verträge, Beiträge und Präsentationsansichten
 
-Stand 0.4.0, 07.12.2026. Dieser Schritt ergänzt einen Qt-/SEN-freien Datenkern. Zwei deterministische Testquellen beliefern dieselbe Entität. Eine Konsolenprobe und Vertragstests prüfen die Zusammenführung.
+Stand 0.5.0, 07.12.2026. Der seit 0.4.0 vorhandene Fachpfad beschreibt einen Qt-/SEN-freien Datenkern. Seit 0.5.0 entstehen Standardmechanik und Verträge aus eigenen [Feldschemas](SCALING.md); die folgenden fachlichen Regeln gelten weiterhin. Zwei deterministische Testquellen beliefern dieselbe Entität. Eine Konsolenprobe und Vertragstests prüfen die Zusammenführung.
 
 ## Was bereits zusammenspielt
 
@@ -66,7 +66,7 @@ Die Anwendung verwendet für jedes vorhandene Feld dieselbe explizite Reihenfolg
 
 Die Empfangsreihenfolge und quellenübergreifende Zeitstempel entscheiden nicht. Diese Regel ist die gewählte Testpolitik, keine allgemeine fachliche Wahrheit für jedes Produkt. Altersschwellen, maximale Zeitabstände zusammengeführter Felder und Schreibzuständigkeiten sind noch nicht festgelegt.
 
-Eine Ansicht kann Kurs und Geschwindigkeit aus Quelle A, Höhe aus Quelle B enthalten. Jedes Feld besitzt deshalb einen eigenen Datenstatus und optional eigene Herkunft mit Beobachtungszeit. Die zusammengeführte Ansicht ist kein atomarer SE-Snapshot.
+Eine Ansicht kann Kurs und Geschwindigkeit aus Quelle A, Höhe aus Quelle B enthalten. Jedes Feld besitzt deshalb einen eigenen Datenstatus und optional eine unveränderlich geteilte Herkunft mit Beobachtungszeit. Die zusammengeführte Ansicht ist kein atomarer SE-Snapshot.
 
 ## Beispiel der Konsolenprobe
 
@@ -106,12 +106,12 @@ ctest --test-dir build/core-debug --output-on-failure
 ./build/core-debug/bin/sim-motion-probe
 ~~~
 
-Die normalen Qt-Presets bleiben verfügbar. Der Kernexport kann mit `find_package(SimBackend 0.4 CONFIG REQUIRED)` und `sim::application` konsumiert werden. Bei einer Kerninstallation ohne Qt bleiben die Qt-Targets ausgeschlossen.
+Die normalen Qt-Presets bleiben verfügbar. Der Kernexport kann mit `find_package(SimBackend 0.5 CONFIG REQUIRED)` und `sim::application` konsumiert werden. Bei einer Kerninstallation ohne Qt bleiben die Qt-Targets ausgeschlossen.
 
 ## Grenzen und nächste Integration
 
 Dieser Schritt liefert aktuelle Bewegungsansichten und synchrone Änderungsbenachrichtigungen. Persistenz, Ereignisreplay, Laufwechsel im bestehenden Application-Objekt, Entity-Löschung und eine GUI-Befehlsseite gehören zu späteren Schritten. Für einen neuen Simulationslauf wird ein neuer Anwendungskern erzeugt.
 
-Die Demonstration projiziert nach Änderungen alle registrierten Entitäten und durchsucht dafür die Beiträge. Das ist eine nachvollziehbare Referenzimplementierung, kein nachgewiesenes Lastmodell für große SE-Projekte. Dirty-Entity-Indizes, Kapazitäts-/Byte-Limits und Backpressure des Fachfeeds werden bei seiner Runtime-Anbindung konkretisiert. Tombstones wachsen innerhalb einer Sitzung mit den gesehenen Objektkennungen.
+Seit 0.5.0 projiziert ein Einzelupdate nur die betroffene Entität und liest über einen Index deren Quellenbindungen. Quellenverlust und Epochwechsel betreffen die Entitäten mit tatsächlichen Beiträgen der Quelle. [SCALING.md](SCALING.md) beschreibt den gemeinsamen Store, die Projektionsmechanik und die 10-/100-/1.000-Felder-Prüfungen. Vollständige Lesestände und Ansichten verursachen weiterhin feldzahlabhängige Kosten. Kapazitäts-/Byte-Limits und Backpressure des Fachfeeds werden bei seiner Runtime-Anbindung konkretisiert. Tombstones wachsen innerhalb einer Sitzung mit den gesehenen Objektkennungen.
 
 Der nächste Integrationsschritt verbindet den typisierten Bewegungsport mit der Backend-Ausführung und dem gepufferten Transport. Danach kann der Qt-Präsentationsadapter die vorhandenen Ansichten konsumieren. Fachliche Steueraufträge bekommen eigene Absichts-/Ergebnisverträge; sie werden nicht als beobachtete Bewegungswerte ausgegeben.

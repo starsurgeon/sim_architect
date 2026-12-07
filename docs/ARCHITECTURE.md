@@ -1,6 +1,6 @@
 # Architektur: quellenunabhängige Anwendung, explizite Session-Steuerung
 
-Stand 0.4.0, 07.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
+Stand 0.5.0, 07.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
 
 ## Ausgangslage und Anforderungen
 
@@ -30,6 +30,10 @@ Die Anwendung lädt ein konkretes Backend zur Laufzeit. `sim::qt_runtime` bleibt
 `sim::entities`, `sim::state`, `sim::application` und `sim::presentation_api` implementieren eigene Bewegungsbeobachtungen, Quellenbeiträge, feldweise Auswahl und eigene Ansichten. Zwei skriptgesteuerte Testquellen liefern an dieselbe Entität. Der Kern erzeugt keine Threads und ist ohne Qt-SDK baubar.
 
 Die technische Qt-Probe und der fachliche Kern sind noch getrennte ausführbare Prüfschnitte. Ihr typisierter Runtime-Transport folgt später. Der technische `BackendEvent`-Typ bleibt auf Status und Diagnosen begrenzt. [MOTION_CORE.md](MOTION_CORE.md) beschreibt den Fachvertrag und dessen Grenzen.
+
+## Gemeinsame Zustandsmechanik seit 0.5.0
+
+Eigene Feldschemas erzeugen normale C++17-Verträge und Standardprojektionen. Quellenlebensdauer und Änderungsverarbeitung sind gemeinsam implementiert; Einzelupdates betreffen nur die zugeordnete Entität. Eine zweite Familie mit Lichtern, Fahrwerk, Text und Zahlen prüft die Erweiterbarkeit. Die Quellen-/Präsentationsgrenze bleibt erhalten. [SCALING.md](SCALING.md) erklärt Autorenworkflow, Ablauf, Kosten und SDK-Umstellung; [ADR 0005](adr/0005-schema-scaling.md) begründet die Entscheidung.
 
 ## Drei Aufgaben, drei klar benannte Bausteine
 

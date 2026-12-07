@@ -94,5 +94,11 @@
     "title": "Implementierter Qt-freier Bewegungsdatenkern",
     "kind": "Komponentendiagramm",
     "status": "implemented"
+  },
+  {
+    "id": "17_schema_scaling",
+    "title": "Eigene Schemas und gemeinsame Zustandsmechanik",
+    "kind": "Komponentendiagramm",
+    "status": "implemented"
   }
 ]

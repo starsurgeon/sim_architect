@@ -1,16 +1,16 @@
 {
   "document": "SE-Anwendung: Architektur und Abläufe",
-  "implementation_version": "0.4.0",
+  "implementation_version": "0.5.0",
   "target_model_version": "1.2",
   "date": "2026-12-07",
-  "pdf_pages": 40,
-  "uml_diagrams": 16,
+  "pdf_pages": 46,
+  "uml_diagrams": 17,
   "plantuml_version": "1.2025.10",
   "checks": [
-    "16 PlantUML sources syntax-checked and rendered as SVG",
-    "12 Markdown documents and target-model.json rendered into common HTML/PDF",
-    "All 40 PDF pages text-checked, rendered by Poppler and visually inspected",
-    "Detailed review of motion-core contract, aggregation, source lifetime, thread rules and limitations",
+    "17 PlantUML sources syntax-checked and rendered as SVG",
+    "14 Markdown documents and target-model.json rendered into common HTML/PDF",
+    "All 46 PDF pages text-checked, rendered by Poppler and visually inspected",
+    "Detailed review of schema authoring, generated vs manual work, update flow, SDK migration and scaling limitations",
     "Exact requested technical event-flow explanation retained in extracted PDF text",
     "Local links, obsolete terminology, source/output digests and standalone HTML checked"
   ],

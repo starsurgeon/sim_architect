@@ -2,6 +2,8 @@
 
 Datum: 07.12.2026. Status: im Prototyp 0.4.0 umgesetzt. Geltungsbereich ist der erste lesende Fachpfad; eine Framework-Freigabe steht aus.
 
+Die Standardmechanik wurde mit [ADR 0005](0005-schema-scaling.md) in 0.5.0 vereinfacht; die hier beschriebenen Fachregeln gelten weiterhin.
+
 ## Kontext
 
 Der technische Backend-Unterbau transportiert Quellenstatus und Diagnosen. Für eine größere Anwendung brauchen wir eigene Fachverträge, eine Quellenaggregation und einen unabhängigen Präsentationsvertrag. Die technische Variante soll nicht alle späteren Fachbereiche aufnehmen.

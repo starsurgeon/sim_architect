@@ -1,0 +1,26 @@
+{
+  "name": "VehicleSystems",
+  "payload": "VehicleSystemsState",
+  "observation": "VehicleSystemsObservation",
+  "payload_member": "systems",
+  "view": "VehicleSystemsView",
+  "application": "VehicleSystemsApplication",
+  "input_sink": "IVehicleSystemsObservationSink",
+  "view_reader": "IVehicleSystemsViewReader",
+  "view_sink": "IVehicleSystemsViewSink",
+  "receive_method": "on_vehicle_systems",
+  "notify_method": "on_vehicle_systems_view",
+  "enums": {"GearPosition": ["Up", "Down", "Moving"]},
+  "fields": [
+    {"name": "navigation_lights_on", "type": "boolean"},
+    {"name": "gear_position", "type": "GearPosition"},
+    {"name": "fuel_mass_kg", "type": "real", "unit": "kg", "min": 0},
+    {"name": "radio_callsign", "type": "text", "max_length": 32},
+    {"name": "crew_count", "type": "integer", "min": 0, "max": 1000}
+  ],
+  "view_fields": [
+    {"name": "lights_enabled", "source": "navigation_lights_on"},
+    {"name": "landing_gear", "source": "gear_position"},
+    {"name": "fuel_kg", "source": "fuel_mass_kg"}
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "title": "UML Architektur einer quellenunabhängigen SE Anwendung",
-  "version": "Zielbild 1.2 / Implementierungsstand 0.4.0",
+  "version": "Zielbild 1.2 / Implementierungsstand 0.5.0",
   "date": "07.12.2026",
-  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Der technische Qt-Unterbau und der erste eigenständig geprüfte Bewegungsdatenkern sind separat als Implementierungsstand 0.4.0 beschrieben.",
+  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Der technische Qt-Unterbau und der erste eigenständig geprüfte Bewegungsdatenkern sind separat als Implementierungsstand 0.5.0 beschrieben.",
   "views": [
     {
       "id": "01_context",

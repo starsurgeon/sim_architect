@@ -27,6 +27,9 @@ Diese Begriffe werden in Code, Reviews, UML und Dokumentation einheitlich verwen
 | `MotionObservation` | Vollständiger Bewegungslesestand einer Quellenbindung, mit eigener Sequenz und Simulationszeit. |
 | `SourceObjectKey` | Quelle, Epoch, opake Objektkennung und Bindungsgeneration; ausdrücklich einer eigenen EntityId zugeordnet. |
 | `EntityMotionView` | Eigenständige Ansicht mit Feldwerten, Herkunft, Datenstatus und lokaler Revision. |
+| Feldschema | Anwendungseigene deklarative Definition von Zustandsfeldern, Standardregeln und getrennten Ansichtsfeldern; keine Übernahme eines Produkt-FOM als Anwendungsmodell. |
+| `ContributionStore` | Gemeinsame typisierte Quellen-/Bindungsverwaltung mit Index je eigener EntityId. |
+| `ProjectionEngine` | Gemeinsame interne Verarbeitung betroffener Entitäten; verwendet erzeugte Feldprojektion und Inhaltsvergleich. |
 | `sim::qt_runtime` | Technische Bibliothek für Qt-Integration. Der Bibliotheksname bezeichnet weder ein eigenes Backend noch eine zusätzliche Threadrolle. |
 
 Frühere Bezeichnungen sind ausschließlich zur Umstellung in [MIGRATION-0.3.md](MIGRATION-0.3.md) aufgeführt.

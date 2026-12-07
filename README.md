@@ -1,6 +1,6 @@
 # SIM Backend – Qt-Plugins und Ereignisse
 
-Stand 0.4.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern mit Quellenbeiträgen und eigenen Präsentationsansichten.
+Stand 0.5.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern. 0.5.0 reduziert den Pflegeaufwand durch eigene Feldschemas und gemeinsame Zustandsmechanik mit gezielter Projektion.
 
 Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die neue Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. SEN-Anbindung, fachlicher Runtime-Transport, Produkt-/FOM-Abbildung und GUI folgen schrittweise.
 
@@ -33,7 +33,7 @@ Die Probe zeigt eine Entität mit Werten aus zwei Quellen, einen Quellenverlust 
 ## Einstieg für Entwickler
 
 1. [Architektur](docs/ARCHITECTURE.md): Bibliotheken, Grenzen und implementierter Umfang.
-2. [Fachlicher Bewegungsdatenpfad](docs/MOTION_CORE.md) und [ADR 0004](docs/adr/0004-motion-core.md).
+2. [Fachlicher Bewegungsdatenpfad](docs/MOTION_CORE.md), [Felder und Skalierung](docs/SCALING.md) sowie [ADR 0005](docs/adr/0005-schema-scaling.md).
 3. [Ablauf Schritt für Schritt](docs/WORKFLOWS.md): Start, Ereignisse, Prüfung, Stop und Zerstörung.
 4. [Gemeinsame Begriffe](docs/GLOSSARY.md), [Anforderungen](docs/REQUIREMENTS.md) und [Teameinstieg](docs/TEAM_GUIDE.md).
 5. [Thread-Regeln und Stoppen](docs/THREADING.md): Welche Operation gehört in welchen Thread? Was garantiert finished()?
@@ -137,4 +137,4 @@ Der Container installiert fest gepinnte KDevelop-Qt-Printer und lädt sie für G
 
 Der eigene Bewegungsdatenkern ist ohne Qt und SEN baubar. Die technische Backend-Runtime verwendet weiterhin QtCore ohne Qt Quick. Ein späterer Qt-Präsentationsadapter überträgt die eigenen Ansichten in GUI-Modelle. Benutzerbefehle erhalten eigene Verträge. SourceStatus und Diagnostic sind keine Flugzeug-, Wetter- oder Kommunikationsdaten.
 
-Der PluginCatalog kann Metadaten ohne Instanziierung lesen. Automatische Auswahl anhand entdeckter SEN-Objekte, Suchpfade und produktbezogene FOM-Capabilities sind noch nicht implementiert. Die [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md) wurde vollständig aktualisiert: Teil A und Diagramme 13-16 beschreiben die implementierte Grundlage; Teil B und Diagramme 01-12 kennzeichnen das geplante fachliche Zielbild.
+Der PluginCatalog kann Metadaten ohne Instanziierung lesen. Automatische Auswahl anhand entdeckter SEN-Objekte, Suchpfade und produktbezogene FOM-Capabilities sind noch nicht implementiert. Die [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md) wurde vollständig aktualisiert: Teil A und Diagramme 13-17 beschreiben die implementierte Grundlage; Teil B und Diagramme 01-12 kennzeichnen das geplante fachliche Zielbild.

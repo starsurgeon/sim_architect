@@ -1,19 +1,21 @@
 {
   "date": "2026-12-07",
-  "stage": "0.4.0: Qt/SEN-free motion core, multi-source contributions and presentation views",
+  "stage": "0.5.0: own field schemas, generated typed contracts, shared source/projection engine and indexed updates",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
   "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "native_tests": "9/9 full suites passed; 79 motion core checks and 54 existing backend checks; setup, documentation and real GDB/MI checks included",
-  "sanitizers": "0.4.0 core-only ASan + UBSan build: 6/6 suites passed including 79 motion contract checks; technical Qt backend ASan evidence from 0.2 remains historical",
-  "cmake_package_consumer": "0.4.0 core-only package installed into a fresh prefix; independent find_package(SimBackend 0.4) consumer executed with Qt discovery disabled",
+  "native_tests": "14/14 full suites, 11/11 Release core suites; existing 79 motion and 54 backend checks retained; schema addition, mixed fields, scaling and real GDB/MI checks passed",
+  "sanitizers": "0.5.0 core-only ASan + UBSan build: 11/11 suites including 10/100/1000 mixed-field models passed; no reported findings. Technical Qt backend sanitizer evidence from 0.2 is historical",
+  "cmake_package_consumer": "0.5.0 fresh core-only install; independent find_package(SimBackend 0.5) consumer executed with Qt discovery disabled",
   "tooling": {
     "llvm_major": 23,
     "format": "passed; original configuration unchanged",
     "tidy": "passed: 6 production TUs; no visible project diagnostics",
-    "clangd": "passed: 6 production TUs; 0 errors"
+    "clangd": "passed: 6 production TUs; 0 errors",
+    "additional_contract_tests": "FieldTests.cpp and SchemaExtensionTests.cpp passed; deliberate invalid enum value has a local explained NOLINT",
+    "large_scaling_test_analysis": "additional clang-tidy run timed out at 120 seconds; not claimed as a complete lint pass; compiler/runtime/ASan/UBSan tests passed"
   },
   "compose_config": "passed",
   "linux_gcc12_container": "not executed: agent WSL/Docker access denied",
@@ -36,8 +38,8 @@
     "linux_attach": "not executed from this session"
   },
   "documentation": {
-    "uml_sources": 16,
-    "pdf_pages": 40,
+    "uml_sources": 17,
+    "pdf_pages": 46,
     "plantuml_version": "1.2025.10",
     "checks": [
       "local links",
@@ -56,5 +58,106 @@
     "transport": "synchronous typed domain port; Qt-runtime integration is a later step",
     "presentation": "owned snapshots and synchronous change notifications",
     "source_simulation": "two deterministic scripted sources; no actual catalog or SEN adapter"
+  },
+  "based_on_user_commit": "07860384bbaa3b19cbd41faebbb30ea3f9b547da",
+  "schema_scaling": {
+    "environment": "Windows native, LLVM-MinGW Clang 23.1.6, C++17, Release, single synchronous caller",
+    "samples": [
+      {
+        "fields": 10,
+        "entities": 1000,
+        "bindings": 2000,
+        "updates": 100,
+        "elapsed_us": 144,
+        "projected": 100,
+        "bindings_read": 200,
+        "run": 1
+      },
+      {
+        "fields": 100,
+        "entities": 1000,
+        "bindings": 2000,
+        "updates": 100,
+        "elapsed_us": 665,
+        "projected": 100,
+        "bindings_read": 200,
+        "run": 1
+      },
+      {
+        "fields": 1000,
+        "entities": 1000,
+        "bindings": 2000,
+        "updates": 100,
+        "elapsed_us": 16606,
+        "projected": 100,
+        "bindings_read": 200,
+        "run": 1
+      },
+      {
+        "fields": 10,
+        "entities": 1000,
+        "bindings": 2000,
+        "updates": 100,
+        "elapsed_us": 143,
+        "projected": 100,
+        "bindings_read": 200,
+        "run": 2
+      },
+      {
+        "fields": 100,
+        "entities": 1000,
+        "bindings": 2000,
+        "updates": 100,
+        "elapsed_us": 666,
+        "projected": 100,
+        "bindings_read": 200,
+        "run": 2
+      },
+      {
+        "fields": 1000,
+        "entities": 1000,
+        "bindings": 2000,
+        "updates": 100,
+        "elapsed_us": 15989,
+        "projected": 100,
+        "bindings_read": 200,
+        "run": 2
+      },
+      {
+        "fields": 10,
+        "entities": 1000,
+        "bindings": 2000,
+        "updates": 100,
+        "elapsed_us": 250,
+        "projected": 100,
+        "bindings_read": 200,
+        "run": 3
+      },
+      {
+        "fields": 100,
+        "entities": 1000,
+        "bindings": 2000,
+        "updates": 100,
+        "elapsed_us": 653,
+        "projected": 100,
+        "bindings_read": 200,
+        "run": 3
+      },
+      {
+        "fields": 1000,
+        "entities": 1000,
+        "bindings": 2000,
+        "updates": 100,
+        "elapsed_us": 16211,
+        "projected": 100,
+        "bindings_read": 200,
+        "run": 3
+      }
+    ],
+    "median_us_per_update": {
+      "10": 1.44,
+      "100": 6.65,
+      "1000": 162.11
+    }
   }
 }

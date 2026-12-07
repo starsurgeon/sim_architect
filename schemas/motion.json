@@ -1,0 +1,25 @@
+{
+  "name": "Motion",
+  "payload": "MotionState",
+  "observation": "MotionObservation",
+  "payload_member": "motion",
+  "view": "EntityMotionView",
+  "application": "MotionApplication",
+  "input_sink": "IMotionObservationSink",
+  "view_reader": "IMotionViewReader",
+  "view_sink": "IMotionViewSink",
+  "receive_method": "on_motion",
+  "notify_method": "on_motion_view",
+  "fields": [
+    {"name": "position_wgs84", "type": "geo_position", "unit": "WGS84 degrees"},
+    {"name": "altitude_msl_m", "type": "real", "unit": "m MSL"},
+    {"name": "course_over_ground_deg", "type": "real", "unit": "degree true", "min": 0, "max_exclusive": 360},
+    {"name": "ground_speed_mps", "type": "real", "unit": "m/s ground", "min": 0}
+  ],
+  "view_fields": [
+    {"name": "position_wgs84", "source": "position_wgs84"},
+    {"name": "altitude_msl_m", "source": "altitude_msl_m"},
+    {"name": "course_over_ground_deg", "source": "course_over_ground_deg"},
+    {"name": "ground_speed_mps", "source": "ground_speed_mps"}
+  ]
+}

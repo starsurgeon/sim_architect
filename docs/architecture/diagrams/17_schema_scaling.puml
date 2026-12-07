@@ -1,0 +1,40 @@
+@startuml 17_schema_scaling
+!include style.iuml
+title Implementiert 0.5.0: eigene Schemas und gemeinsame Zustandsmechanik
+left to right direction
+package "Von Entwicklern gepflegt" {
+  artifact "schemas/motion.json\nschemas/vehicle_systems.json" as schema
+  [Produktadapter\neigene Feldabbildung] as adapter
+}
+[generate_models.py\nbegrenzte Standardregeln] as generator
+package "Erzeugter normaler C++17-Code" {
+  [Quellen-DTO + Feldregeln] as input
+  [Benannte Application\n+ typisierte Projektion] as facade
+  [Eigene Ansicht + Ports] as view
+}
+package "Einmal implementierte Mechanik" {
+  [ContributionStore\nQuellen / Epoch / Generation\nEntity-Bindungsindex] as store
+  [ProjectionEngine\nbetroffene Entitäten\nRevision + Benachrichtigung] as engine
+}
+schema --> generator
+generator --> input
+generator --> facade
+generator --> view
+adapter --> input : eigene Werte
+input --> facade : synchroner Fachport
+facade --> engine : verwendet privat
+engine --> store : Beitrag speichern\n+ Kandidaten je EntityId
+engine --> facade : erzeugte Auswahl je Ansichtsfeld
+facade --> view : kopierte Änderungsansicht
+note bottom of schema
+  Anwendungseigen, unabhängig von SEN/FOM.
+  Quellen- und Ansichtsfelder getrennt deklarieren.
+  Neue Fachregeln bleiben eigene C++-Logik.
+end note
+note bottom of engine
+  Kein zusätzlicher Thread, keine zusätzliche Queue.
+  Einzelupdate projiziert eine betroffene Entität.
+  Felder teilen unveränderliche Herkunft.
+  Feldzahl und DTO-Kopien verursachen weiterhin Arbeit.
+end note
+@enduml

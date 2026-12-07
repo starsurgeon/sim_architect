@@ -1,0 +1,26 @@
+{
+  "schemas": [
+    "schemas/motion.json",
+    "schemas/vehicle_systems.json"
+  ],
+  "inputs": {
+    "scripts/generate_models.py": "0cb6a9e4bfaf2778ffa59a477fc8e5845263ef8ab963e2fdce6ad730bfbb3df5",
+    ".clang-format": "83593a33c0c0db0a9032047e22b5e1dc2fd0bc6191c87b239cc2cbf232803e17",
+    "schemas/motion.json": "f97eaa293a2037de1e77f35d95a5ab142947fea5b3955c5808d94d0f549af35a",
+    "schemas/vehicle_systems.json": "9eced9ca8eaf770f0e9aaa1f6d895293749b53d2b9645e6eacd35b181efcccdc"
+  },
+  "outputs": {
+    "libs/sim_entities/include/sim/entities/Motion.hpp": "d461441c7c4f0e76518b45ef9be1fba1edf09d3dba0784b028934d3fe6e3c4cd",
+    "libs/sim_entities/include/sim/entities/MotionRules.hpp": "1052e5d29e2758706f494a14b27d070883508210cddae63b39c51a56344d3460",
+    "libs/sim_presentation_api/include/sim/presentation/MotionView.hpp": "05e43c3374ef4c2eae48b4bb9b3cc31d641460c6c29fd43a33ef48427f7c239e",
+    "libs/sim_state/include/sim/state/MotionStore.hpp": "7fd8a818b53aa1ce8b423d3313e3942f6c1887ec89be0e6c6f7312d94eda53af",
+    "libs/sim_application/include/sim/application/MotionApplication.hpp": "8d9bbaf27bb940030ed13f5acf62a1e265dd1e964e16cf809fc3fc0906e5c34e",
+    "libs/sim_application/src/MotionApplication.cpp": "3990ba105c40759baffbf08352eac04a306e8a01fd0ea3f33670f9c98761b2f1",
+    "libs/sim_entities/include/sim/entities/VehicleSystems.hpp": "544d6e77f9168d2ef5c759cc5fda495e497139ee54a5b4258f0a32286a900051",
+    "libs/sim_entities/include/sim/entities/VehicleSystemsRules.hpp": "9b3364ee3c59285f7ef3a84d6a4f4945096e4cac4cdf97dd486c4412752611e3",
+    "libs/sim_presentation_api/include/sim/presentation/VehicleSystemsView.hpp": "9cb09f923dd17779d71c56627e4a6683a7e4f96c4d346688e827e18537c2adc3",
+    "libs/sim_state/include/sim/state/VehicleSystemsStore.hpp": "e979fc0f8ecd516c73de935a84aaed160ecc21d828586a41ae182d7293b48604",
+    "libs/sim_application/include/sim/application/VehicleSystemsApplication.hpp": "530a6f422cb65c338b2cfe4b764e7a4b22013af871c25bf4d8c692c315e82ce3",
+    "libs/sim_application/src/VehicleSystemsApplication.cpp": "5ef4e36b9bf2a84bcbe1aa74f317a3d5f5a3dd9c8b5aa7725e510a2458e40304"
+  }
+}
