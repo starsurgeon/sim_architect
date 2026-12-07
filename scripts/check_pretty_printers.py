@@ -53,7 +53,7 @@ def main():
     list_result = next((line for line in lines if line.startswith("8^done")), "")
     children = next((line for line in lines if line.startswith("9^done")), "")
     if (mi.returncode or 'displayhint="string"' not in text_result or "1200 m" not in text_result
-            or 'QList<int>' not in list_result or 'size = 3' not in list_result
+            or 'QList<int>' not in list_result or not children.startswith('9^done,numchild="3",')
             or not all('value="' + str(value) + '"' in children for value in [7, 11, 13])):
         print(mi.stdout + mi.stderr)
         return 1
