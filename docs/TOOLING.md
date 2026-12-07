@@ -41,11 +41,13 @@ python3 scripts/quality.py tidy               # Produktions-TUs analysieren
 python3 scripts/quality.py clangd-check       # Includes, Parser und Diagnosen prüfen
 ~~~
 
-Die Formatprüfung erfasst auch Tests und öffentliche Header. clang-tidy analysiert im Standardlauf die Session-Steuerung, das Test-Backend und die Probe; die absichtlich fehlerhaften Plugin-Fehler-Fixtures werden über Vertragstests geprüft. Es gibt keine automatische clang-tidy-Codeänderung.
+Die Formatprüfung erfasst auch Tests und öffentliche Header. clang-tidy analysiert im Standardlauf den Bewegungsstore, die fachliche Anwendung, die Motion-Probe sowie Session-Steuerung, Test-Backend und Qt-Probe; die absichtlich fehlerhaften Plugin-Fehler-Fixtures werden über Vertragstests geprüft. Es gibt keine automatische clang-tidy-Codeänderung.
 
 Die Fehlerpolitik aus .clang-tidy bleibt verbindlich. Nicht als Fehler konfigurierte Stil- und Modernisierungshinweise bleiben als Hinweise sichtbar. Qt-Makros und von moc erzeugte Dateien sind technische Infrastruktur. Fachliche Verträge bleiben davon getrennt; die Architekturprüfung sichert die Qt-/SEN-freien Header ab.
 
 Der clangd-Prüfaufruf deaktiviert ausschließlich Refactoring-Selbsttests, die etwa ExtractFunction auf break/continue anwenden. Parser- und Diagnoseprüfungen bleiben aktiv. Diese Einstellung verändert den Editorserver nicht.
+
+Für eine Analyse der gesamten Produktionsauswahl wird die Compile-Datenbank des normalen Qt-Builds verwendet. Die reine Kernkonfiguration enthält die Qt-Dateien nicht.
 
 ## Referenzen
 

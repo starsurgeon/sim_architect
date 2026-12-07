@@ -1,6 +1,6 @@
 @startuml 14_qt_events
 !include style.iuml
-title Implementiert 0.3.0: Ereignisse und Session-Abschluss
+title Implementiert seit 0.3.0: Ereignisse und Session-Abschluss
 participant "BackendSessionController\nThread der Steuerung (Probe: Hauptthread)" as controller
 participant "PluginCatalog\ngleicher Thread" as catalog
 participant "Session-Ausführungsthread" as session

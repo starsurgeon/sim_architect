@@ -1,6 +1,6 @@
 # Review-Leitfaden für Backend und Erweiterungen
 
-Stand 0.3.0. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgeführte Nachweise stehen in [VALIDATION.md](../VALIDATION.md).
+Stand 0.4.0. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgeführte Nachweise stehen in [VALIDATION.md](../VALIDATION.md).
 
 | Prüffrage | Erwartung |
 |---|---|
@@ -14,4 +14,4 @@ Stand 0.3.0. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgef
 | Welche Kompatibilität wird geändert? | Host-API, Plugin-Vertrag und fachliche Schemata getrennt bewerten; Version und Migration passend aktualisieren. |
 | Sind Erklärung und Nachweise aktuell? | Codekommentare, Abläufe, ADR, UML, HTML/PDF und lokale Links entsprechen dem neuen Stand. Ausgeführte Tests und offene Prüfungen sind benannt. |
 
-Automatische Objektdiscovery, SEN 0.7.1 und fachliche Feeds bleiben geplante Erweiterungen. Ein Review des technischen Unterbaus nimmt deren spätere Abnahme nicht vorweg.
+Der erste Bewegungsdatenkern ist implementiert und separat ohne Qt prüfbar. Automatische Objektdiscovery, SEN 0.7.1 und fachlicher Runtime-Transport bleiben geplante Erweiterungen. Ein Review des technischen Unterbaus nimmt deren spätere Abnahme nicht vorweg.

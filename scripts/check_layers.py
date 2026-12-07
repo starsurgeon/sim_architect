@@ -6,6 +6,10 @@ root = Path(__file__).resolve().parents[1]
 allowed = {
     'sim_types': set(),
     'sim_source_api': {'sim_types'},
+    'sim_entities': {'sim_types'},
+    'sim_presentation_api': {'sim_types', 'sim_entities'},
+    'sim_state': {'sim_types', 'sim_entities'},
+    'sim_application': {'sim_types', 'sim_entities', 'sim_presentation_api'},
     'sim_qt_plugin_api': {'sim_source_api', 'sim_types'},
     'sim_qt_runtime': {'sim_source_api', 'sim_types'},
 }
@@ -17,18 +21,23 @@ for library in allowed:
     for path in (root / 'libs' / library / 'include').rglob('*.hpp'):
         for name in re.findall(r'#include\s*[<"]([^>"]+)[>"]', path.read_text(encoding='utf-8')):
             assert not name.startswith(('sen/', 'stl/')), (path, name)
-            if library in {'sim_types', 'sim_source_api'}:
+            if library not in {'sim_qt_plugin_api', 'sim_qt_runtime'}:
                 assert not name.startswith(('Q', 'Qt')), (path, name)
             if name in headers:
                 dependency = headers[name][0]
                 assert dependency == library or dependency in allowed[library], (library, dependency)
 cmake = (root / 'CMakeLists.txt').read_text(encoding='utf-8')
-for target in ['sim_types', 'sim_source_api']:
+for target in ['sim_types', 'sim_source_api', 'sim_entities', 'sim_presentation_api', 'sim_state', 'sim_application']:
     for dependencies in re.findall(r'target_link_libraries\(' + target + r'\s+([^)]*)\)', cmake):
-        assert 'Qt' not in dependencies and 'sen' not in dependencies
-line = next(x for x in cmake.splitlines() if x.startswith('target_link_libraries(sim-backend-probe'))
+        assert not any(item.startswith(('Qt', 'sen::', 'sen_')) for item in dependencies.split()), (target, dependencies)
+line = next(x for x in cmake.splitlines() if x.lstrip().startswith('target_link_libraries(sim-backend-probe'))
 assert 'sim_backend_test' not in line
 api = (root / 'libs/sim_source_api/include/sim/source/Backend.hpp').read_text(encoding='utf-8')
 assert not re.search(r'virtual\s+[^;]*\bpoll\s*\(', api)
 assert not (root / 'libs/sim_plugin_api/include/sim/plugin/abi.h').exists()
-print('PASS: Qt-free contracts, isolated Qt runtime, dynamic backend loading, no public poll/C ABI.')
+for library in ['sim_types', 'sim_source_api', 'sim_entities', 'sim_state', 'sim_application', 'sim_presentation_api']:
+    for path in (root / 'libs' / library).rglob('*.cpp'):
+        for name in re.findall(r'#include\s*[<" ]([^>"]+)[>"]', path.read_text(encoding='utf-8')):
+            assert not name.startswith(('Q', 'Qt', 'sen/', 'stl/')), (path, name)
+assert 'MotionObservation' not in api
+print('PASS: Qt/SEN-free motion core and contracts; isolated Qt runtime; dynamic backend loading; separate domain feed.')

@@ -1,6 +1,6 @@
 # Thread-Vertrag, Reihenfolge und Shutdown
 
-Stand 0.3.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
+Stand 0.4.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
 
 ## Zuständigkeiten
 
@@ -63,8 +63,8 @@ Laden und Metadatenprüfung melden Fehler synchron. Fehler beim Erzeugen/Starten
 
 `stop()` der Session ist `noexcept`. Qt-Signalhandler der Anwendung dürfen selbst keine Exceptions entweichen lassen. Normaler Stop, terminaler Fehler und Objektzerstörung sind unterschiedliche Situationen; ein bereits zerstörter Empfänger bekommt keine Abschlussbenachrichtigung.
 
-## Spätere SEN-/GUI-Integration
+## Fachlicher Anwendungsthread und spätere Integration
 
-Ein SEN-Callback muss Daten im von SEN erlaubten Kontext lesen und kopieren. Der Adapter darf keine Busobjekte zur späteren GUI-Verwendung herausreichen. Die konkrete SEN-Threadintegration ist noch nachzuweisen.
+`MotionApplication` erzeugt keinen Thread. Operationen und synchrone Änderungsbenachrichtigungen laufen im erzeugenden Anwendungsthread. Threadprüfung, Reentranzregeln und spätere GUI-Zustellung sind im [Fachvertrag](MOTION_CORE.md) erklärt.
 
-Befehle aus der GUI werden künftig als eigene Werte eingereiht. Der Adapter führt den SEN-Zugriff im erlaubten SEN-Kontext aus. Der technische `BackendEvent`-Kanal wird dabei nicht zum universellen QVariant-/String-Kanal für alle FOM-Daten erweitert.
+SEN-Adapter lesen und kopieren Daten im erlaubten SEN-Kontext; Busobjekte bleiben dort. Spätere GUI-Befehle werden als eigene Werte eingereiht. Der technische Status-/Diagnosekanal wird kein universeller Fachdatenkanal.

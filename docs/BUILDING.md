@@ -8,6 +8,18 @@ Am 05.12.2026 liefert der offizielle ConanCenter-Endpunkt für qt/6.11.2 HTTP 40
 
 Der Standardbuild wurde deshalb von Conan entkoppelt. QtCore kommt aus dem offiziellen, fest gepinnten Qt-Quellarchiv. WSL-Host, Container und Windows besitzen getrennte Paket-/Installationsumgebungen; ein Paket auf einem anderen Entwicklungsrechner wird nicht automatisch verfügbar.
 
+## Reiner Datenkern ohne Qt
+
+Seit 0.4.0 kann der Bewegungsdatenkern eigenständig konfiguriert werden:
+
+~~~bash
+cmake -S . -B build/core-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSIM_BUILD_QT_BACKEND=OFF
+cmake --build build/core-debug
+ctest --test-dir build/core-debug --output-on-failure
+~~~
+
+Dieser Build sucht keine Qt-SDK und exportiert die reinen Kernbibliotheken. Der bisherige Qt-Backend-Build bleibt standardmäßig eingeschaltet. Details stehen in [MOTION_CORE.md](MOTION_CORE.md).
+
 ## Empfohlen: SDK im Dev Container
 
 Im Container-Neubau läuft eine eigene qt-builder-Stufe unter Debian 12/GCC 12:

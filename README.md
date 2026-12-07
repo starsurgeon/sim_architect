@@ -1,8 +1,8 @@
 # SIM Backend – Qt-Plugins und Ereignisse
 
-Stand 0.3.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.3.0 benennt die Session-Steuerung und Ereigniskanäle einheitlich und erklärt deren Verträge.
+Stand 0.4.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern mit Quellenbeiträgen und eigenen Präsentationsansichten.
 
-Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Er verarbeitet Quellenstatus und technische Diagnosen. SEN-0.7.1-Anbindung, Produkt-/FOM-Abbildung, fachliche Feeds, Datenaggregation und GUI werden anschließend schrittweise ergänzt.
+Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die neue Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. SEN-Anbindung, fachlicher Runtime-Transport, Produkt-/FOM-Abbildung und GUI folgen schrittweise.
 
 ## Bibliotheken
 
@@ -11,24 +11,39 @@ Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, eine
 | sim::types | Eigene IDs, Epoch und Sequenztypen | C++17 |
 | sim::source_api | Eigene Wertnachrichten, Sink, Session und Factory | types, C++17 |
 | sim::qt_plugin_api | Dünne Registrierung des C++-Factory-Interfaces bei Qt | source_api, QtCore |
+| sim::entities | Typisierte Bewegungsbeobachtungen und Fachport | types, C++17 |
+| sim::state | Geprüfte Quellenbeiträge und Bindungslebensdauer | entities, C++17 |
+| sim::presentation_api | Eigene Bewegungsansichten und Benachrichtigungsport | entities, C++17 |
+| sim::application | Zuordnung, Feldauswahl und Projektion | Eigene Verträge, State und C++-Threadprüfung |
 | sim::qt_runtime | PluginCatalog, BackendSessionController, Threads und QueuedEventChannel für begrenzte Zustellung | Eigene Verträge, QtCore |
 | sim_backend_test | Ladbares Test-Plugin mit eigenem Datenquellen-Thread | Eigene Verträge, QtCore, Threads |
 
 Die Probe ist nicht gegen ein konkretes Plugin gelinkt. Die Anwendung lädt es über seinen Dateipfad. Die eigenen Quellenverträge kennen weder Qt noch SEN.
 
+## Bewegungsdatenkern ausführen
+
+Im Dev Container nach **bash scripts/build.sh**:
+
+~~~bash
+./build/gcc12-debug/bin/sim-motion-probe
+~~~
+
+Die Probe zeigt eine Entität mit Werten aus zwei Quellen, einen Quellenverlust und eine Objektentfernung. Ein eigenständiger Build ohne Qt ist mit **-DSIM_BUILD_QT_BACKEND=OFF** möglich. [Regeln, Beispiel und Buildbefehle](docs/MOTION_CORE.md).
+
 ## Einstieg für Entwickler
 
 1. [Architektur](docs/ARCHITECTURE.md): Bibliotheken, Grenzen und implementierter Umfang.
-2. [Ablauf Schritt für Schritt](docs/WORKFLOWS.md): Start, Ereignisse, Prüfung, Stop und Zerstörung.
-3. [Gemeinsame Begriffe](docs/GLOSSARY.md), [Anforderungen](docs/REQUIREMENTS.md) und [Teameinstieg](docs/TEAM_GUIDE.md).
-4. [Thread-Regeln und Stoppen](docs/THREADING.md): Welche Operation gehört in welchen Thread? Was garantiert finished()?
-5. [Entscheidung für Qt-Plugins](docs/adr/0002-qt-plugins-events.md): Warum entfallen C-ABI und öffentliches poll()?
-6. [Session-Steuerung und Ereigniskanäle](docs/adr/0003-session-control-event-channels.md): Benennung, Alternativen und Threadzahl.
-7. [Werkzeuge](docs/TOOLING.md): clangd, clang-format, clang-tidy.
-8. [Qt-Buildwege](docs/BUILDING.md): Container-SDK, direkter Quellbuild oder explizit Conan.
-9. [Qt-Pretty-Printer und Attach](docs/DEBUGGING.md): Installation und lesbare Qt-Werte in GDB/VS Code.
-10. [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md): implementierter Stand und fachliches Zielbild.
-11. [Validierungsstand](VALIDATION.md): Tatsächlich geprüfte und noch offene Umgebungen.
+2. [Fachlicher Bewegungsdatenpfad](docs/MOTION_CORE.md) und [ADR 0004](docs/adr/0004-motion-core.md).
+3. [Ablauf Schritt für Schritt](docs/WORKFLOWS.md): Start, Ereignisse, Prüfung, Stop und Zerstörung.
+4. [Gemeinsame Begriffe](docs/GLOSSARY.md), [Anforderungen](docs/REQUIREMENTS.md) und [Teameinstieg](docs/TEAM_GUIDE.md).
+5. [Thread-Regeln und Stoppen](docs/THREADING.md): Welche Operation gehört in welchen Thread? Was garantiert finished()?
+6. [Entscheidung für Qt-Plugins](docs/adr/0002-qt-plugins-events.md): Warum entfallen C-ABI und öffentliches poll()?
+7. [Session-Steuerung und Ereigniskanäle](docs/adr/0003-session-control-event-channels.md): Benennung, Alternativen und Threadzahl.
+8. [Werkzeuge](docs/TOOLING.md): clangd, clang-format, clang-tidy.
+9. [Qt-Buildwege](docs/BUILDING.md): Container-SDK, direkter Quellbuild oder explizit Conan.
+10. [Qt-Pretty-Printer und Attach](docs/DEBUGGING.md): Installation und lesbare Qt-Werte in GDB/VS Code.
+11. [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md): implementierter Stand und fachliches Zielbild.
+12. [Validierungsstand](VALIDATION.md): Tatsächlich geprüfte und noch offene Umgebungen.
 
 Zum Lesen des Codes: zuerst Backend.hpp in sim_source_api, danach backend_probe/main.cpp, TestBackend.cpp und schließlich BackendSessionController.cpp. Die Kommentare erklären insbesondere Speicherbesitz, Threads, begrenzte Zustellung und Shutdown. Bei einem Update von 0.2.2 bitte die [Migration auf 0.3.0](docs/MIGRATION-0.3.md) beachten.
 
@@ -120,6 +135,6 @@ Der Container installiert fest gepinnte KDevelop-Qt-Printer und lädt sie für G
 
 ## Umfang und nächste Schritte
 
-Die technische Richtung funktioniert mit QtCore ohne Qt Quick. Ein späterer Datenkern bleibt eine eigene Qt-/SEN-freie Bibliothek. Der Präsentationsadapter überträgt dessen Präsentationsdaten in GUI-Modelle und reicht typisierte Befehle zurück. SourceStatus und Diagnostic sind keine Flugzeug-, Wetter- oder Kommunikationsdaten.
+Der eigene Bewegungsdatenkern ist ohne Qt und SEN baubar. Die technische Backend-Runtime verwendet weiterhin QtCore ohne Qt Quick. Ein späterer Qt-Präsentationsadapter überträgt die eigenen Ansichten in GUI-Modelle. Benutzerbefehle erhalten eigene Verträge. SourceStatus und Diagnostic sind keine Flugzeug-, Wetter- oder Kommunikationsdaten.
 
-Der PluginCatalog kann Metadaten ohne Instanziierung lesen. Automatische Auswahl anhand entdeckter SEN-Objekte, Suchpfade und produktbezogene FOM-Capabilities sind noch nicht implementiert. Die [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md) wurde vollständig aktualisiert: Teil A und Diagramme 13-15 beschreiben die implementierte Grundlage; Teil B und Diagramme 01-12 kennzeichnen das geplante fachliche Zielbild.
+Der PluginCatalog kann Metadaten ohne Instanziierung lesen. Automatische Auswahl anhand entdeckter SEN-Objekte, Suchpfade und produktbezogene FOM-Capabilities sind noch nicht implementiert. Die [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md) wurde vollständig aktualisiert: Teil A und Diagramme 13-16 beschreiben die implementierte Grundlage; Teil B und Diagramme 01-12 kennzeichnen das geplante fachliche Zielbild.

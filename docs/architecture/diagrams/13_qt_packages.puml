@@ -1,6 +1,6 @@
 @startuml 13_qt_packages
 !include style.iuml
-title Implementiert 0.3.0: Bibliotheken und technische Qt-Grenze
+title Implementiert seit 0.3.0: Bibliotheken und technische Qt-Grenze
 package "Eigene C++17-Verträge" {
   [sim_types] as types
   [sim_source_api] as api

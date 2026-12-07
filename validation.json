@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-06",
-  "stage": "backend foundation 0.3.0: explicit session controller and queued event channels",
+  "date": "2026-12-07",
+  "stage": "0.4.0: Qt/SEN-free motion core, multi-source contributions and presentation views",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
   "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "native_tests": "7/7 suites passed: 54 backend, 6 Qt setup, 5 debugger setup checks, documentation check and real Qt-value/GDB-MI checks",
-  "sanitizers": "Historical evidence from 0.2 for semantically unchanged runtime behavior; not repeated for 0.3.0",
-  "cmake_package_consumer": "0.3.0 installed into a fresh prefix; independent find_package(SimBackend 0.3) consumer built and executed a real plugin/session lifecycle with the new header",
+  "native_tests": "9/9 full suites passed; 79 motion core checks and 54 existing backend checks; setup, documentation and real GDB/MI checks included",
+  "sanitizers": "0.4.0 core-only ASan + UBSan build: 6/6 suites passed including 79 motion contract checks; technical Qt backend ASan evidence from 0.2 remains historical",
+  "cmake_package_consumer": "0.4.0 core-only package installed into a fresh prefix; independent find_package(SimBackend 0.4) consumer executed with Qt discovery disabled",
   "tooling": {
     "llvm_major": 23,
     "format": "passed; original configuration unchanged",
-    "tidy": "passed after rename: 3 production TUs; no visible project diagnostics",
-    "clangd": "passed after rename: 3 production TUs; 0 errors"
+    "tidy": "passed: 6 production TUs; no visible project diagnostics",
+    "clangd": "passed: 6 production TUs; 0 errors"
   },
   "compose_config": "passed",
   "linux_gcc12_container": "not executed: agent WSL/Docker access denied",
@@ -36,8 +36,8 @@
     "linux_attach": "not executed from this session"
   },
   "documentation": {
-    "uml_sources": 15,
-    "pdf_pages": 36,
+    "uml_sources": 16,
+    "pdf_pages": 40,
     "plantuml_version": "1.2025.10",
     "checks": [
       "local links",
@@ -47,5 +47,14 @@
       "all PDF pages rendered and visually inspected",
       "exact explanation found in PDF"
     ]
+  },
+  "motion_core": {
+    "cpp_only_build": true,
+    "qt_discovery_disabled": true,
+    "contract_checks": 79,
+    "aggregation": "field-wise: availability, configured priority, lexical source/object tie-break",
+    "transport": "synchronous typed domain port; Qt-runtime integration is a later step",
+    "presentation": "owned snapshots and synchronous change notifications",
+    "source_simulation": "two deterministic scripted sources; no actual catalog or SEN adapter"
   }
 }

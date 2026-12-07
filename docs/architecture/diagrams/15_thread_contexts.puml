@@ -1,6 +1,6 @@
 @startuml 15_thread_contexts
 !include style.iuml
-title Implementiert 0.3.0: Objekte, Zustellziele und drei Threadrollen
+title Implementiert seit 0.3.0: Objekte, Zustellziele und drei Threadrollen
 left to right direction
 node "Hauptthread der Probe\n= Thread der Backend-Steuerung" as main {
   [QCoreApplication / Eventloop] as loop

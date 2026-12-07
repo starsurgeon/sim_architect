@@ -4,13 +4,14 @@ Die Architektur soll von einem größeren Team und später auch von anderen Team
 
 ## Empfohlener Leseweg
 
-1. [ARCHITECTURE.md](ARCHITECTURE.md): Systemgrenze, Bibliotheken und implementierter Umfang.
-2. [GLOSSARY.md](GLOSSARY.md): gemeinsame Begriffe.
-3. [WORKFLOWS.md](WORKFLOWS.md): Start, Datentransport, Stop und Zerstörung.
-4. [THREADING.md](THREADING.md): verbindliche Ausführungskontexte und Lebensdauer.
-5. [REQUIREMENTS.md](REQUIREMENTS.md) und [ADR 0003](adr/0003-session-control-event-channels.md): Gründe und Alternativen.
-6. [Backend.hpp](../libs/sim_source_api/include/sim/source/Backend.hpp), [BackendSessionController.hpp](../libs/sim_qt_runtime/include/sim/qt_runtime/BackendSessionController.hpp), danach Probe und Implementierung.
-7. [Zielbild und UML](architecture/README.md): geplante fachliche Erweiterungen; nicht mit bereits vorhandener Funktionalität verwechseln.
+1. [Bewegungsdatenkern](MOTION_CORE.md): ausführbares fachliches Beispiel und dessen Regeln.
+2. [ARCHITECTURE.md](ARCHITECTURE.md): Systemgrenze, Bibliotheken und implementierter Umfang.
+3. [GLOSSARY.md](GLOSSARY.md): gemeinsame Begriffe.
+4. [WORKFLOWS.md](WORKFLOWS.md): Start, Datentransport, Stop und Zerstörung.
+5. [THREADING.md](THREADING.md): verbindliche Ausführungskontexte und Lebensdauer.
+6. [REQUIREMENTS.md](REQUIREMENTS.md) und [ADR 0003](adr/0003-session-control-event-channels.md): Gründe und Alternativen.
+7. [Backend.hpp](../libs/sim_source_api/include/sim/source/Backend.hpp), [BackendSessionController.hpp](../libs/sim_qt_runtime/include/sim/qt_runtime/BackendSessionController.hpp), danach Probe und Implementierung.
+8. [Zielbild und UML](architecture/README.md): geplante fachliche Erweiterungen; nicht mit bereits vorhandener Funktionalität verwechseln.
 
 ## Einen neuen Adapter ergänzen
 
@@ -36,6 +37,6 @@ Die Review-Fragen stehen in [REVIEW.md](REVIEW.md). [VALIDATION.md](../VALIDATIO
 
 ## Vor einer Freigabe als Framework
 
-Gemeinsam mit den nutzenden Teams müssen mindestens die öffentliche API, unterstützte Toolchain-/Qt-Kombinationen, Fehler-/Stop-Verträge und Änderungsregeln vereinbart werden. Ein echter SEN-Adapter, die fachlichen Mindestports und die Debian-/Containerprüfung stehen noch aus.
+Gemeinsam mit den nutzenden Teams müssen mindestens die öffentliche API, unterstützte Toolchain-/Qt-Kombinationen, Fehler-/Stop-Verträge und Änderungsregeln vereinbart werden. Ein erster lesender Bewegungsport ist implementiert. Dessen Runtime-/GUI-Anbindung, ein echter SEN-Adapter, Schreibverträge und die Debian-/Containerprüfung stehen noch aus.
 
 Die vorliegenden Texte machen diese Grenzen sichtbar. Sie behaupten keine bereits abgeschlossene Freigabe und keinen Nachweis aller zukünftigen Fachpfade.

@@ -19,13 +19,13 @@ from check_documentation import digest
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/architecture"
 SOURCES = [
-    "docs/ARCHITECTURE.md", "docs/GLOSSARY.md", "docs/WORKFLOWS.md",
+    "docs/ARCHITECTURE.md", "docs/GLOSSARY.md", "docs/MOTION_CORE.md", "docs/WORKFLOWS.md",
     "docs/THREADING.md", "docs/REQUIREMENTS.md", "docs/TEAM_GUIDE.md",
     "docs/REVIEW.md", "docs/adr/0002-qt-plugins-events.md",
-    "docs/adr/0003-session-control-event-channels.md", "docs/MIGRATION-0.3.md",
+    "docs/adr/0003-session-control-event-channels.md", "docs/adr/0004-motion-core.md", "docs/MIGRATION-0.3.md",
 ]
-VERSION = "0.3.0"
-DATE = "06.12.2026"
+VERSION = "0.4.0"
+DATE = "07.12.2026"
 
 
 def blocks(text):
@@ -241,19 +241,19 @@ def main():
                 + html.escape(source) + "</pre></details>")
 
     story.append(paragraph("Architektur und Abläufe einer quellenunabhängigen SE-Anwendung","title"))
-    story.append(paragraph("Implementierungsstand " + VERSION + " | Zielbild 1.1 | " + DATE))
-    story.append(paragraph("Teil A beschreibt den tatsächlich implementierten technischen Backend-Unterbau. "
+    story.append(paragraph("Implementierungsstand " + VERSION + " | Zielbild 1.2 | " + DATE))
+    story.append(paragraph("Teil A beschreibt den technischen Backend-Unterbau und den eigenständigen Bewegungsdatenkern. "
                            "Teil B beschreibt geplante Fachbibliotheken, Quellenaggregation und Präsentation. "
                            "Anforderungen und offene Nachweise werden ausdrücklich gekennzeichnet."))
     story.append(paragraph("Lesepfad: Architektur, Glossar, Ablauf, Thread-Vertrag, Anforderungen, "
                            "Teameinstieg, Review, Entscheidungen und Migration."))
     story.append(PageBreak())
     html_parts.append("<header><h1>Architektur und Abläufe einer quellenunabhängigen SE-Anwendung</h1>"
-                      "<p>Implementierungsstand " + VERSION + " | Zielbild 1.1 | " + DATE
+                      "<p>Implementierungsstand " + VERSION + " | Zielbild 1.2 | " + DATE
                       + '</p><p><a href="SIM_Architektur_UML.pdf">PDF öffnen</a></p></header>')
     html_parts.append("<nav>" + "".join('<a href="#' + section_id(name) + '">'
                       + html.escape(Path(name).stem) + "</a>" for name in SOURCES) + "</nav>")
-    html_parts.append("<h1>Teil A: Implementierter technischer Stand</h1>")
+    html_parts.append("<h1>Teil A: Implementierte technische und fachliche Grundlage</h1>")
     for name in SOURCES:
         source = ROOT / name
         consumed.add(source)
@@ -335,7 +335,7 @@ def main():
         canvas.setFont("Doc",9)
         canvas.setFillColor(navy)
         canvas.drawString(margin,height-22,"SE-Anwendung | Architektur und Abläufe | " + VERSION + " | " + DATE)
-        canvas.drawString(margin,21,"Teil A: implementierter technischer Stand / Teil B: geplantes fachliches Zielbild")
+        canvas.drawString(margin,21,"Teil A: implementierte Grundlage / Teil B: fachliches Gesamtziel")
         canvas.drawRightString(width-margin,21,"Seite " + str(document.page))
         canvas.restoreState()
 
@@ -348,7 +348,7 @@ def main():
 
     pdf_path = OUT / "SIM_Architektur_UML.pdf"
     Document(str(pdf_path),pagesize=(width,height),leftMargin=margin,rightMargin=margin,
-             topMargin=36,bottomMargin=33,title="SE-Anwendung: Architektur und Abläufe 0.3.0",
+             topMargin=36,bottomMargin=33,title="SE-Anwendung: Architektur und Abläufe 0.4.0",
              author="",subject="Implementierte Backend-Steuerung und geplantes fachliches Zielbild").build(
                  story,onFirstPage=footer,onLaterPages=footer)
     css = """body{margin:0;background:#edf2f6;color:#193b55;font:16px/1.6 system-ui,Arial,sans-serif}
@@ -362,7 +362,7 @@ blockquote{border-left:4px solid #1f628a;margin:16px 0;padding:12px 20px;backgro
     html_path = OUT / "SIM_Architektur_UML.html"
     html_path.write_text('<!doctype html><html lang="de"><head><meta charset="utf-8">'
                          '<meta name="viewport" content="width=device-width, initial-scale=1">'
-                         '<title>SE-Anwendung: Architektur und Abläufe 0.3.0</title><style>'
+                         '<title>SE-Anwendung: Architektur und Abläufe 0.4.0</title><style>'
                          + css + "</style></head><body><main>\n" + "\n".join(html_parts)
                          + "\n</main></body></html>\n",encoding="utf-8",newline="\n")
     consumed.update([ROOT / "scripts/build_architecture_docs.py", ROOT / "scripts/check_documentation.py",

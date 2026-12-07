@@ -22,8 +22,11 @@ Diese Begriffe werden in Code, Reviews, UML und Dokumentation einheitlich verwen
 | `BackendEvent` | Aktuell ausschließlich `SourceStatus` oder `Diagnostic`. Kein Sammeltyp für sämtliche späteren Fachdaten. |
 | Batch | Mehrere gemeinsam zugestellte Nachrichten. Kein fachlicher Transaktionsabschluss. |
 | Epoch / Sequenz | Von null verschiedene Kennung eines Quellenlaufs und dessen strikt steigende gemeinsame Nachrichtensequenz. Sequenzlücken sind erlaubt. |
-| Datenkern | Geplante Qt-/SEN-freie Zusammenführung und Verarbeitung eigener fachlicher Beiträge. |
-| Präsentationsvertrag | Geplante Schnittstelle für aufbereitete Ansichten und Benutzerabsichten. Quellenobjekte und interner State werden darüber nicht veröffentlicht. |
+| Datenkern | Qt-/SEN-freie Speicherung und Zusammenführung eigener Beiträge; für Bewegungsdaten seit 0.4.0 implementiert. |
+| Präsentationsvertrag | Schnittstelle für eigene Ansichten und Benachrichtigungen; für Bewegungsdaten implementiert. Benutzerabsichten folgen später. |
+| `MotionObservation` | Vollständiger Bewegungslesestand einer Quellenbindung, mit eigener Sequenz und Simulationszeit. |
+| `SourceObjectKey` | Quelle, Epoch, opake Objektkennung und Bindungsgeneration; ausdrücklich einer eigenen EntityId zugeordnet. |
+| `EntityMotionView` | Eigenständige Ansicht mit Feldwerten, Herkunft, Datenstatus und lokaler Revision. |
 | `sim::qt_runtime` | Technische Bibliothek für Qt-Integration. Der Bibliotheksname bezeichnet weder ein eigenes Backend noch eine zusätzliche Threadrolle. |
 
 Frühere Bezeichnungen sind ausschließlich zur Umstellung in [MIGRATION-0.3.md](MIGRATION-0.3.md) aufgeführt.

@@ -1,0 +1,38 @@
+@startuml 16_motion_core
+!include style.iuml
+title Implementiert 0.4.0: Bewegungsdatenkern ohne Qt und SEN
+left to right direction
+package "Testquellen (synchron, ein Anwendungsthread)" {
+  [ScriptedMotionSource A] as source_a
+  [ScriptedMotionSource B] as source_b
+}
+package "Eigene Fachverträge" {
+  [sim_entities\nMotionObservation / IMotionObservationSink] as entities
+  [sim_types\nEntityId / SourceObjectKey / SimulationTime] as types
+  entities --> types
+}
+package "Datenkern" {
+  [sim_application\nMotionApplication] as application
+  [sim_state\nMotionStore] as state
+  application --> state : Beiträge speichern / lesen
+}
+package "Eigene Präsentationsverträge" {
+  [sim_presentation_api\nEntityMotionView\nIMotionViewReader / IMotionViewSink] as presentation
+}
+[ConsoleView\nKonsolenprobe] as console
+source_a --> entities : eigene Werte
+source_b --> entities : eigene Werte
+entities --> application : on_motion
+application --> presentation : kopierte Ansichten / Änderungen
+presentation --> console
+note bottom of application
+  Zwei Quellenobjekte -> eine eigene EntityId.
+  Auswahl je Feld: verfügbar, Priorität, stabiler Schlüssel.
+  Quellenverlust markiert Werte, Entfernung zieht Beiträge zurück.
+  Alle Operationen und Callbacks in einem geprüften Anwendungsthread.
+end note
+note bottom of presentation
+  Kein Zugriff auf Store, Backend-Session oder SEN.
+  Runtime-Transport und Qt-GUI-Zustellung folgen später.
+end note
+@enduml

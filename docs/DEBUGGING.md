@@ -38,6 +38,10 @@ Für eine schon laufende GDB-Sitzung im Container kann der Loader direkt geladen
 
 Im normalen GDB-Terminal dieselben Befehle ohne **-exec** verwenden. Bei abweichendem Projektpfad den absoluten Loader-Pfad anpassen. Bereits angelegte Watch-/Variablenobjekte ggf. neu anlegen; falls der bisherige Attach ohne GDB/MI-Pretty-Printing lief, den Debugger mit der neuen Attach-Konfiguration neu verbinden.
 
+## Bewegungsdatenkern debuggen
+
+Die zusätzliche `sim-motion-probe` verwendet eigene C++-Werte ohne Qt. Geeignete Haltepunkte sind `MotionApplication::on_motion`, `MotionStore::apply` und `MotionApplication::Impl::publish_changes`. Alle laufen in der Probe im Hauptthread. Der [Fachpfad-Leitfaden](MOTION_CORE.md) erklärt die Werte und Statuswechsel.
+
 ## Prüfen
 
 Nach dem Neubau zeigt Folgendes im Container die Registrierung **sim-qt**:

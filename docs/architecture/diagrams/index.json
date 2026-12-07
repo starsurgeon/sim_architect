@@ -88,5 +88,11 @@
     "title": "Implementierte Threadrollen und Zustellziele",
     "kind": "Deploymentdiagramm",
     "status": "implemented"
+  },
+  {
+    "id": "16_motion_core",
+    "title": "Implementierter Qt-freier Bewegungsdatenkern",
+    "kind": "Komponentendiagramm",
+    "status": "implemented"
   }
 ]

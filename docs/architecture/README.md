@@ -1,17 +1,18 @@
 # Architekturunterlagen: Implementierung und Zielbild
 
-Stand 0.3.0, 06.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
+Stand 0.4.0, 07.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
 
 ## Gemeinsame Gesamtbeschreibung
 
-[Offline-HTML](SIM_Architektur_UML.html) und [PDF](SIM_Architektur_UML.pdf) enthalten dieselben fachlichen Quellen. Teil A beschreibt das implementierte Backend-Grundgerüst einschließlich Glossar, Ablauf, Anforderungen, Entscheidungen und Migration. Teil B beschreibt das geplante fachliche Zielbild.
+[Offline-HTML](SIM_Architektur_UML.html) und [PDF](SIM_Architektur_UML.pdf) enthalten dieselben fachlichen Quellen. Teil A beschreibt den technischen Backend-Unterbau und den eigenständigen Bewegungsdatenkern einschließlich Glossar, Ablauf, Anforderungen, Entscheidungen und Migration. Teil B beschreibt das geplante fachliche Zielbild.
 
 - Sichten 01-12: geplante Fachbibliotheken, Datenmodelle, Discovery, Aggregation und GUI.
 - [13: implementierte Qt-Bibliotheken](diagrams/13_qt_packages.svg).
 - [14: implementierte Ereignisse und Session-Abschluss](diagrams/14_qt_events.svg).
-- [15: implementierte Threadrollen und Zustellziele](diagrams/15_thread_contexts.svg).
+- [15: implementierte technische Threadrollen und Zustellziele](diagrams/15_thread_contexts.svg).
+- [16: implementierter Bewegungsdatenkern ohne Qt](diagrams/16_motion_core.svg).
 
-Die ursprüngliche Loader-Frage OD-03 ist inzwischen durch [ADR 0002](../adr/0002-qt-plugins-events.md) entschieden. Spätes typisiertes SEN-Binding, fachliche Identität, Zeitregeln, Persistenz, Medien und Befehlsbestätigung bleiben offen. Die technischen Test-Ergebnisse sind keine Abnahme dieser Fachpfade.
+Die ursprüngliche Loader-Frage OD-03 ist inzwischen durch [ADR 0002](../adr/0002-qt-plugins-events.md) entschieden. Der Bewegungsdatenkern verwendet bereits eine begrenzte eigene Identitäts-/Auswahlpolitik; allgemeine Produktregeln, SEN-Binding, Zeitkohärenz, Persistenz, Medien und Befehlsbestätigung bleiben offen. Die technischen Test-Ergebnisse sind keine Abnahme dieser Fachpfade.
 
 ## Verbindliche Quellen und Exporte
 

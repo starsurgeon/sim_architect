@@ -1,6 +1,6 @@
 # Architektur: quellenunabhängige Anwendung, explizite Session-Steuerung
 
-Stand 0.3.0, 06.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
+Stand 0.4.0, 07.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
 
 ## Ausgangslage und Anforderungen
 
@@ -24,6 +24,12 @@ Die Anforderungen mit Begründung, Umsetzungsstand und Prüfnachweis stehen in [
 ![Implementierte Bibliotheksgrenzen](architecture/diagrams/13_qt_packages.svg)
 
 Die Anwendung lädt ein konkretes Backend zur Laufzeit. `sim::qt_runtime` bleibt der Name der technischen Bibliothek; der öffentliche Controller darin steuert genau eine Backend-Session. Architekturgrenzen und Threadgrenzen sind getrennte Entscheidungen.
+
+## Ergänzter Fachpfad seit 0.4.0
+
+`sim::entities`, `sim::state`, `sim::application` und `sim::presentation_api` implementieren eigene Bewegungsbeobachtungen, Quellenbeiträge, feldweise Auswahl und eigene Ansichten. Zwei skriptgesteuerte Testquellen liefern an dieselbe Entität. Der Kern erzeugt keine Threads und ist ohne Qt-SDK baubar.
+
+Die technische Qt-Probe und der fachliche Kern sind noch getrennte ausführbare Prüfschnitte. Ihr typisierter Runtime-Transport folgt später. Der technische `BackendEvent`-Typ bleibt auf Status und Diagnosen begrenzt. [MOTION_CORE.md](MOTION_CORE.md) beschreibt den Fachvertrag und dessen Grenzen.
 
 ## Drei Aufgaben, drei klar benannte Bausteine
 
@@ -55,11 +61,11 @@ Das ist eine Lebensdauergarantie, keine Zusage für Hot-Replacement oder tatsäc
 
 ## Grenze zum späteren Datenkern und zur GUI
 
-SEN-Proxies, FOM-Klassen und geliehene Busreferenzen bleiben im Integrationsadapter. Er liest sie im erlaubten Backend-Kontext und übersetzt sie in eigene fachliche Werte. Der Datenkern korreliert und aggregiert solche Beiträge unabhängig von ihrer Herkunft.
+SEN-Proxies, FOM-Klassen und geliehene Busreferenzen bleiben im Integrationsadapter. Er liest sie im erlaubten Backend-Kontext und übersetzt sie in eigene fachliche Werte. Der Bewegungsdatenkern ordnet Beiträge bereits ausdrücklich eigenen EntityIds zu und aggregiert Felder. Allgemeine Korrelation und weitere Fachbereiche folgen später.
 
-Ein späterer Präsentationsvertrag bietet aufbereitete Ansichten und Benutzerabsichten an. Der Qt-Präsentationsadapter überträgt diese in GUI-Modelle im GUI-Thread. QML bekommt weder Backend-Sessions noch SEN-Objekte. Benutzerbefehle durchlaufen dieselben architektonischen Grenzen in Gegenrichtung, mit eigenen typisierten Auftrags- und Ergebnisverträgen.
+Der eigene Präsentationsvertrag bietet bereits aufbereitete Bewegungsansichten und Änderungsbenachrichtigungen an. Benutzerabsichten folgen später. Der Qt-Präsentationsadapter überträgt diese in GUI-Modelle im GUI-Thread. QML bekommt weder Backend-Sessions noch SEN-Objekte. Benutzerbefehle durchlaufen dieselben architektonischen Grenzen in Gegenrichtung, mit eigenen typisierten Auftrags- und Ergebnisverträgen.
 
-Diese Fachpfade, der lokale Szenariokatalog, SEN 0.7.1, automatische Objektdiscovery und QML sind **geplant**. Die heutige Konsolenprobe implementiert nur das technische Backend-Grundgerüst.
+Weitere Fachpfade, der lokale Szenariokatalog, SEN 0.7.1, automatische Objektdiscovery und QML sind **geplant**. Die fachliche Probe implementiert eine erste Mehrquellenprojektion; die Qt-Probe prüft weiterhin den technischen Backend-Vertrag.
 
 ## Technische Referenzen
 

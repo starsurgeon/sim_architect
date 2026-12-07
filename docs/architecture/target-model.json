@@ -1,8 +1,8 @@
 {
   "title": "UML Architektur einer quellenunabhängigen SE Anwendung",
-  "version": "Zielbild 1.1 / Implementierungsstand 0.3.0",
-  "date": "06.12.2026",
-  "scope": "Fachliches Zielbild mit Bibliotheksgrenzen, eigenen Verträgen und dynamischer Backend-Erweiterung. Die Sichten 01-12 sind geplant; die technische Grundlage ist separat als Implementierungsstand 0.3.0 beschrieben.",
+  "version": "Zielbild 1.2 / Implementierungsstand 0.4.0",
+  "date": "07.12.2026",
+  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Der technische Qt-Unterbau und der erste eigenständig geprüfte Bewegungsdatenkern sind separat als Implementierungsstand 0.4.0 beschrieben.",
   "views": [
     {
       "id": "01_context",
@@ -10,7 +10,7 @@
       "intro": "Die Anwendung konsumiert und steuert eine fremde Synthetic Environment. Sie besitzt ihr eigenes fachliches Modell und ihre eigenen Schnittstellen. Entitäten, Umwelt und Kommunikation sind gleichberechtigte Fachbereiche.",
       "notes": [
         "Das SE-Projekt und seine SEN-Busse bleiben unter der Verantwortung des SE-Anbieters. Ein lokaler SEN-Client darf Bestandteil des eigenen Prozesses sein; die Simulation wird dadurch nicht Eigentum der Anwendung.",
-        "Die Pfeile dieser Sicht zeigen fachliche Kommunikation. Das Arbeitspräfix sim bezeichnet die Anwendung; es setzt keinen eigenen Simulationskern voraus. Die heutige Testquelle prüft ausschließlich den technischen Session-/Ereignisvertrag."
+        "Die Pfeile zeigen das fachliche Gesamtziel. Der heutige Unterbau besitzt eine technische Qt-Plugin-Probe und einen davon getrennten Qt-freien Bewegungsdatenkern. Runtime-Verbindung, SEN-Adapter und GUI folgen später."
       ]
     },
     {
@@ -301,7 +301,7 @@
     [
       "OD-02",
       "Identitäts- und Zuständigkeitsregeln",
-      "Verlässliche Korrelation über SE-Projekt, Busse und Sitzungen vereinbaren. Priorität und Steuerberechtigung pro Fähigkeit definieren."
+      "Verlässliche Korrelation über SE-Projekt, Busse und Sitzungen vereinbaren. Priorität und Steuerberechtigung pro Fähigkeit definieren. Für den Bewegungsprototyp gilt seit ADR 0004 eine ausdrücklich konfigurierte Entity-Zuordnung und Feldpriorität; allgemeine Produktregeln bleiben offen."
     ],
     [
       "OD-03",
@@ -311,7 +311,7 @@
     [
       "OD-04",
       "Zeit und Zusammenführung",
-      "Uhrdomänen, Laufwechsel, zulässige Altersunterschiede und Regeln für widersprüchliche Quellen festlegen."
+      "Uhrdomänen, Laufwechsel, zulässige Altersunterschiede und Regeln für widersprüchliche Quellen festlegen. Im Bewegungsprototyp: eine explizite Laufkennung, Zeit-/Sequenzprüfung je Bindung und deterministische Feldauswahl ohne quellenübergreifenden Zeitvergleich. Altersschwellen und Feldkohärenz bleiben offen."
     ],
     [
       "OD-05",
@@ -390,12 +390,12 @@
     [
       "2",
       "Minimale eigene Verträge",
-      "Technische Quellenverträge sind implementiert. Als nächstes einen kleinen fachlichen Umfang festlegen, z.B. Bewegungsbeobachtung und Kursauftrag."
+      "Lesende Bewegungsbeobachtungen und Präsentationsansichten sind in 0.4.0 implementiert. Ein typisierter Kursauftrag folgt als eigener Absichts-/Ergebnisvertrag."
     ],
     [
       "3",
       "Headless-Anwendung mit Testquelle",
-      "QtCore-Probe mit ladbarer Testquelle vorhanden. Eigener State, Anwendungsfälle und Präsentationsansichten sind der nächste fachliche Schritt."
+      "Qt-freie Motion-Probe mit zwei Testquellen, Quellenbeiträgen und Projektion vorhanden. Die fachliche Runtime-Anbindung und Qt-Präsentation sind die nächsten Integrationsschritte."
     ],
     [
       "4",
