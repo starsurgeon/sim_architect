@@ -1,0 +1,41 @@
+@startuml 20_command_evidence
+!include style.iuml
+title Fachlicher Entwurf: Steuerauftrag und beobachtete Wirkung
+actor "Bediener / GUI" as GUI
+participant "Anwendungsfall" as App
+participant "Backend- / Produktadapter" as Adapter
+participant "Fremde SE" as SE
+participant "Beobachtungseingang" as Input
+GUI -> App : ausdrücklich gewählte Aktion und eigene EntityRef
+App -> App : Größenbedeutung / Fähigkeit / Zuständigkeit prüfen
+alt lokal ungültig oder nicht unterstützt
+  App -> GUI : fachliche Ablehnung; keine Übergabe
+else gültig und ausführbar
+  App -> Adapter : Auftrag mit Kennung, Lauf und Zielkontext
+  App -> GUI : Auftrag ausstehend; letzter Istwert bleibt Beobachtung
+  Adapter -> SE : passende Produktoperation
+  opt Backend bietet Annahmenachweis
+    SE --> Adapter : angenommen / abgelehnt
+    Adapter --> App : korrelierte Rückmeldung
+    App -> GUI : Auftragsstand aktualisiert
+  end
+  opt Backend bietet Ausführungsnachweis und Auftrag nicht abgelehnt
+    SE --> Adapter : Operation ausgeführt / fehlgeschlagen
+    Adapter --> App : korrelierter Ausführungsstand
+    App -> GUI : gemeldete Ausführung sichtbar
+  end
+  SE -> Input : tatsächlich beobachteter Zustand
+  Input -> App : eigene Beobachtung im richtigen Objekt- und Laufkontext
+  App -> GUI : Beobachtung aktualisieren; Wirkung gesondert beurteilen
+end
+note over App,Input
+  Annahme, Ausführung und Beobachtung können anders geordnet eintreffen.
+  Timeout nach möglicher Übergabe lässt den Ausgang ungeklärt.
+  Alte oder doppelte Rückmeldungen setzen den Stand nicht zurück.
+end note
+note over GUI,Adapter
+  Zielvorgabe: Ziel übernehmen; Erreichen wird gesondert beurteilt.
+  Direktes Setzen: aktuelle Größen setzen; eigene Fähigkeit nötig.
+  Gemeinsamer Ablaufrahmen; neue Auftragsfälle noch nicht implementiert.
+end note
+@enduml

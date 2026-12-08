@@ -2,6 +2,10 @@
 
 Stand: 07.12.2026. Basis ist der vom Benutzer gepushte Pretty-Printer-Fix 07860384bbaa3b19cbd41faebbb30ea3f9b547da. 0.5.0 vereinfacht den vorhandenen Datenkern durch eigene Feldschemas, erzeugte Standardmechanik, einen gemeinsamen Store/Projektionsmotor und gezielte Updates. Der technische Qt-Backend-Vertrag bleibt unverändert. Die C-ABI-/C11-Tests aus 0.1 wurden mit dem entfernten Mechanismus abgelöst; die 54 Qt-Vertragsprüfungen bleiben erhalten.
 
+## Fachlicher Dokumentationsschritt vom 08.12.2026
+
+Der Implementierungsstand bleibt 0.5.0. Fachmodell, drei Anwendungsfälle einschließlich getrennter Zielvorgabe/direkter Zustandssetzung und ADR 0006 wurden als Arbeitsentwurf ergänzt. Die dazugehörigen B-/E-/M-Szenarien sind künftige Abnahmen und keine bereits ausgeführten Tests. Neue Fachports und Anwendungsfälle wurden in diesem Schritt nicht implementiert. Die nachfolgenden nativen Laufzeitnachweise stammen aus dem Implementierungsschritt vom 07.12.2026. Aktuelle Dokumentationsnachweise stehen in [PRUEFUNG.json](docs/architecture/PRUEFUNG.json).
+
 ## Tatsächlich ausgeführt
 
 | Prüfung | Umgebung / Ergebnis |
@@ -30,8 +34,8 @@ Stand: 07.12.2026. Basis ist der vom Benutzer gepushte Pretty-Printer-Fix 078603
 | Formatstil | Bereitgestellte .clang-format unverändert; Formatprüfung mit LLVM 23.1.6 erfolgreich |
 | clang-tidy | Alle sechs Produktionsdateien mit Projektkonfiguration analysiert; keine sichtbaren Projektbefunde. Qt-/Systemheader-Diagnosen bleiben gefiltert |
 | clangd | Alle sechs Produktionsdateien mit echter Compile-Datenbank geprüft; 0 Fehler |
-| Dokumentation | Lokale Links, aktuelle Benennung und Export-Prüfsummen geprüft; 17 PlantUML-Quellen mit 1.2025.10 geprüft und als SVG gerendert; gemeinsame HTML-/PDF-Ausgabe erzeugt |
-| PDF-Sichtprüfung | Alle 46 Seiten mit Poppler gerendert und visuell geprüft; Ablauftext aus dem PDF extrahiert und wörtlich bestätigt |
+| Dokumentation | Nachweis des Implementierungsschritts 07.12.2026: 17 PlantUML-Sichten und gemeinsame Exporte. Der aktualisierte Fachentwurf vom 08.12.2026 wird separat in PRUEFUNG.json nachgewiesen. |
+| PDF-Sichtprüfung | Historischer Export 07.12.2026: 46 Seiten geprüft. Aktuelle Seitenzahl und Sichtprüfung des Exports vom 08.12.2026 stehen in PRUEFUNG.json. |
 | Compose-Konfiguration | docker compose config --quiet akzeptiert compose.yaml |
 
 Zusätzlich wurden die neuen Feld- und Feldadditions-Vertragstests mit derselben clang-tidy-Konfiguration geprüft. Der absichtlich ungültige Enumwert ist lokal und begründet als Negativtest ausgenommen. Ein zusätzlicher Analyseversuch der sehr großen Skalierungs-Testdatei wurde nach 120 Sekunden beendet; für diese Datei liegt kein vollständiger clang-tidy-Nachweis vor. Ihre Compiler-, Laufzeit- und Sanitizerprüfungen bestehen.

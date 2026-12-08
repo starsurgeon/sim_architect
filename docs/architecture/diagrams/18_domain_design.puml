@@ -1,0 +1,31 @@
+@startuml 18_domain_design
+!include style.iuml
+title Fachlicher Entwurf 08.12.2026: Ableitung der eigenen Verträge
+top to bottom direction
+rectangle "Anwendungsfälle\nBeobachten / Erzeugen / Zielvorgabe / direktes Setzen" as cases
+rectangle "Fachmodell\nIdentität, Bedeutung, Zuständigkeit, Regeln" as domain
+rectangle "Eigene Verträge\nBeobachtungen / Absichten / Ergebnisse / Ansichten" as ports
+rectangle "Anwendungslogik\nPrüfung, Zuordnung und Auftragsverfolgung" as app
+rectangle "Backend- und Produktadapter\nAbbildung auf konkrete SE-Fähigkeiten" as backend
+rectangle "Qt-Präsentationsadapter\nAnsichten darstellen / Absichten übergeben" as qt
+rectangle "Generator\nGeeignete Standardmechanik" as generator
+cases --> domain : fachlich klären
+domain --> ports : Bedeutung festlegen
+ports --> app : Anwendungsfälle umsetzen
+ports --> backend : Integrationsbedarf bestimmen
+ports --> qt : Präsentation bestimmen
+ports ..> generator : nach fachlicher Festlegung
+note bottom of domain
+  Die fremde SE bleibt Eigentümerin tatsächlicher Objekte.
+  Eigene Begriffe werden unabhängig von Produkt-FOMs festgelegt.
+end note
+note bottom of ports
+  Zielvorgabe und direktes Setzen sind getrennte Operationen.
+  Planung, Beobachtung und Auftragsstand bleiben unterscheidbar.
+end note
+legend bottom
+  Pfeile zeigen die Richtung der fachlichen Ableitung.
+  Dies ist kein Datenfluss- oder C++-Include-Diagramm.
+  Fachlicher Entwurf; neue Anwendungsfälle noch nicht implementiert.
+endlegend
+@enduml

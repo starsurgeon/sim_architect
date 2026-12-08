@@ -1,8 +1,8 @@
 {
   "title": "UML Architektur einer quellenunabhängigen SE Anwendung",
-  "version": "Zielbild 1.2 / Implementierungsstand 0.5.0",
+  "version": "Zielbild 1.3 / Implementierungsstand 0.5.0",
   "date": "07.12.2026",
-  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Der technische Qt-Unterbau und der erste eigenständig geprüfte Bewegungsdatenkern sind separat als Implementierungsstand 0.5.0 beschrieben.",
+  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Der fachliche Arbeitsentwurf vom 08.12.2026 konkretisiert Begriffe und Anwendungsfälle in Teil A und Sichten 18-20. Die technische Grundlage 0.5.0 steht in Teil B und Sichten 13-17.",
   "views": [
     {
       "id": "01_context",
@@ -73,7 +73,8 @@
       "intro": "Benutzerabsichten werden durch Anwendungsfälle geprüft und zur aktuell zuständigen Fähigkeit geroutet. Der Adapter übersetzt sie in die unterstützten Produktoperationen. SE-Zustände bleiben auch während offener Aufträge beobachtete Werte.",
       "notes": [
         "Lokal angenommen, übertragen, vom Backend angenommen, abgelehnt und Ausgang unbekannt sind verschiedene Aussagen. Ein passend beobachteter Sollzustand beweist ohne eindeutige Korrelation nicht, dass genau dieser Auftrag seine Ursache war. Die Oberfläche zeigt nur den tatsächlich erreichbaren Bestätigungsgrad.",
-        "Routing-Generation und lokale Fachrevision schützen gegen bekannte lokale Änderungen. Eine atomare Prüfung in der externen SE ist nur möglich, wenn deren Vertrag sie unterstützt. Timeout oder Verbindungsverlust lösen keine automatische Wiederholung unsicherer Schreibbefehle aus."
+        "Routing-Generation und lokale Fachrevision schützen gegen bekannte lokale Änderungen. Eine atomare Prüfung in der externen SE ist nur möglich, wenn deren Vertrag sie unterstützt. Timeout oder Verbindungsverlust lösen keine automatische Wiederholung unsicherer Schreibbefehle aus.",
+        "Zielbewegung anfordern und aktuellen Bewegungszustand direkt setzen sind getrennte Operationen und Fähigkeiten. UC-03a/UC-03b konkretisieren diese allgemeine Sicht; Größenbezug und Produktnachweise bleiben offen."
       ]
     },
     {
@@ -223,7 +224,7 @@
     ],
     [
       "CommandStatus",
-      "CommandId, Bestätigungsgrad, Fehlercode, ggf. beobachteter Zielzustand",
+      "CommandId, Auftragsstand, Bestätigungsgrad und Fehlercode; Wirkungsnachweis getrennt",
       "Fehlertexte sind darstellbar; native Fehlerobjekte bleiben im Adapter."
     ],
     [
@@ -261,7 +262,7 @@
     ],
     [
       "R-05",
-      "Beobachtung, angeforderter Sollwert und Auftragsstatus bleiben getrennte Informationen."
+      "Beobachtung, Planung, Zielvorgabe, direkte Zustandssetzung und Auftragsstand besitzen getrennte Rollen. Auftragsausführung und beobachtete Wirkung werden gesondert beurteilt."
     ],
     [
       "R-06",
@@ -269,7 +270,7 @@
     ],
     [
       "R-07",
-      "Quellenverlust markiert Aktualität; bestätigte Entfernung zieht Beiträge zurück. Andere Quellen bleiben wirksam."
+      "Quellenverlust markiert Aktualität; Entfernung einer Bindung zieht deren Beiträge zurück. Andere Quellen bleiben wirksam. Fachliche Objektentfernung benötigt einen dafür maßgeblichen Nachweis."
     ],
     [
       "R-08",
@@ -390,12 +391,12 @@
     [
       "2",
       "Minimale eigene Verträge",
-      "Lesende Bewegungsbeobachtungen und Präsentationsansichten sind in 0.4.0 implementiert. Ein typisierter Kursauftrag folgt als eigener Absichts-/Ergebnisvertrag."
+      "Vor weiteren Schreibverträgen: Fachmodell und UC-01 bis UC-03 ausarbeiten. Bestehende generische Motion-Verträge sind implementiert; neue Fachfälle bleiben geplant."
     ],
     [
       "3",
       "Headless-Anwendung mit Testquelle",
-      "Qt-freie Motion-Probe mit zwei Testquellen, Quellenbeiträgen und Projektion vorhanden. Die fachliche Runtime-Anbindung und Qt-Präsentation sind die nächsten Integrationsschritte."
+      "Nächster kleiner Schnitt: beobachtete Live-Bewegung und Katalogplanung getrennt projizieren; B-01/B-02 prüfen. Die bestehende Qt-freie Motion-Probe bleibt ein mechanisches Referenzbeispiel."
     ],
     [
       "4",

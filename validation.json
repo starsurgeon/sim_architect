@@ -38,8 +38,8 @@
     "linux_attach": "not executed from this session"
   },
   "documentation": {
-    "uml_sources": 17,
-    "pdf_pages": 46,
+    "uml_sources": 20,
+    "pdf_pages": 58,
     "plantuml_version": "1.2025.10",
     "checks": [
       "local links",
@@ -48,7 +48,9 @@
       "HTML/PDF from common sources",
       "all PDF pages rendered and visually inspected",
       "exact explanation found in PDF"
-    ]
+    ],
+    "reviewed_on": "2026-12-08",
+    "markdown_sources": 17
   },
   "motion_core": {
     "cpp_only_build": true,
@@ -159,5 +161,37 @@
       "100": 6.65,
       "1000": 162.11
     }
+  },
+  "domain_design": {
+    "date": "2026-12-08",
+    "status": "working draft; no new runtime functionality",
+    "implementation_base": "075c649",
+    "user_confirmed": "Target requests and direct state setting are separate operations",
+    "use_cases": [
+      "Observe existing object",
+      "Request object creation",
+      "Change motion: target request or direct state setting"
+    ],
+    "future_acceptance_scenarios": {
+      "observe": 6,
+      "create": 6,
+      "motion": 10
+    },
+    "next_slice": "B-01/B-02: separate observed live motion and catalog planning; retain stale observation after source loss",
+    "open_decisions": [
+      "F-01",
+      "F-02",
+      "F-03",
+      "F-04",
+      "F-05",
+      "F-06"
+    ],
+    "checks": [
+      "20 PlantUML views syntax-checked and rendered",
+      "58 PDF pages rendered, text-checked and visually inspected",
+      "129 local documentation links and standalone HTML checked",
+      "3 focused CTest checks passed: architecture, documentation, schema-consistency",
+      "Runtime code, schemas and Clang configuration unchanged"
+    ]
   }
 }

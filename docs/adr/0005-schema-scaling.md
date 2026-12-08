@@ -2,6 +2,8 @@
 
 Datum: 07.12.2026. Status: im Prototyp 0.5.0 umgesetzt. Ergänzt [ADR 0004](0004-motion-core.md); technische Qt-Plugin- und Threadverträge bleiben unverändert.
 
+[ADR 0006](0006-domain-driven-contracts.md) präzisiert die weitere Richtung: Fachmodell und Anwendungsfälle bestimmen die Verträge, anschließend unterstützt der Generator deren Standardmechanik.
+
 ## Kontext
 
 Die erste Motion-Implementierung wiederholt Standardmechanik an mehreren Stellen pro Feld. Bei hunderten Feldern bedeutet das hohen Pflegeaufwand und leicht auseinanderlaufende Validatoren, DTOs und Projektionen. Ihre weltweite Neuprojektion nach jeder Änderung wächst zudem mit unbeteiligten Entitäten.

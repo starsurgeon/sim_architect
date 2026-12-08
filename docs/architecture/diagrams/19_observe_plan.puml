@@ -1,0 +1,25 @@
+@startuml 19_observe_plan
+!include style.iuml
+title Fachlicher Entwurf: Beobachtung und Planung an derselben eigenen Identität
+participant "Szenariokatalog" as Catalog
+participant "Live-Adapter" as Live
+participant "Anwendungsfall\nObjekt beobachten" as App
+participant "Präsentationsansicht" as View
+note over Catalog,App
+  Eigene EntityRef und Rollen sind ausdrücklich zugeordnet.
+  Katalog-Anfangswert ist Planung.
+end note
+Catalog -> App : geplanter Anfangswert: 1.200 m MSL
+App -> App : Planungsrolle aktualisieren
+Live -> App : beobachtete Höhe: 1.500 m MSL\nmit Quellen- und Zeitkontext
+App -> App : Bindung, Kontext und Fachregeln prüfen
+App -> View : beobachtet 1.500 m / geplant 1.200 m
+Live -> App : Quelle nicht mehr verfügbar
+App -> App : letzte Beobachtung erhalten\nVersorgungszustand aktualisieren
+App -> View : beobachtet 1.500 m (veraltet)\ngeplant weiterhin 1.200 m
+note over App,View
+  Kein Fallback von einer ausgefallenen Beobachtung auf den Planwert.
+  Quellenverlust bestätigt keine Löschung der SE-Entität.
+  Künftige Abnahme B-01 / B-02; noch nicht implementiert.
+end note
+@enduml

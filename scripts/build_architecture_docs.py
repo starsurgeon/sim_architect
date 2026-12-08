@@ -19,13 +19,14 @@ from check_documentation import digest
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/architecture"
 SOURCES = [
+    "docs/DOMAIN_MODEL.md", "docs/USE_CASES.md", "docs/adr/0006-domain-driven-contracts.md",
     "docs/ARCHITECTURE.md", "docs/GLOSSARY.md", "docs/MOTION_CORE.md", "docs/SCALING.md", "docs/WORKFLOWS.md",
     "docs/THREADING.md", "docs/REQUIREMENTS.md", "docs/TEAM_GUIDE.md",
     "docs/REVIEW.md", "docs/adr/0002-qt-plugins-events.md",
     "docs/adr/0003-session-control-event-channels.md", "docs/adr/0004-motion-core.md", "docs/adr/0005-schema-scaling.md", "docs/MIGRATION-0.3.md",
 ]
 VERSION = "0.5.0"
-DATE = "07.12.2026"
+DATE = "08.12.2026"
 
 
 def blocks(text):
@@ -241,20 +242,25 @@ def main():
                 + html.escape(source) + "</pre></details>")
 
     story.append(paragraph("Architektur und Abläufe einer quellenunabhängigen SE-Anwendung","title"))
-    story.append(paragraph("Implementierungsstand " + VERSION + " | Zielbild 1.2 | " + DATE))
-    story.append(paragraph("Teil A beschreibt den technischen Backend-Unterbau und den eigenständigen Bewegungsdatenkern. "
-                           "Teil B beschreibt geplante Fachbibliotheken, Quellenaggregation und Präsentation. "
+    story.append(paragraph("Implementierungsstand " + VERSION + " | Zielbild 1.3 | " + DATE))
+    story.append(paragraph("Teil A enthält den fachlichen Arbeitsentwurf mit neuen, noch nicht implementierten Anwendungsfällen. "
+                           "Teil B beschreibt die implementierte technische Grundlage 0.5.0. "
+                           "Teil C beschreibt geplante Fachbibliotheken, Quellenaggregation und Präsentation. "
                            "Anforderungen und offene Nachweise werden ausdrücklich gekennzeichnet."))
-    story.append(paragraph("Lesepfad: Architektur, Glossar, Ablauf, Thread-Vertrag, Anforderungen, "
+    story.append(paragraph("Lesepfad: Fachmodell, Anwendungsfälle, Architektur, Glossar, Ablauf, Thread-Vertrag, Anforderungen, "
                            "Teameinstieg, Review, Entscheidungen und Migration."))
     story.append(PageBreak())
     html_parts.append("<header><h1>Architektur und Abläufe einer quellenunabhängigen SE-Anwendung</h1>"
-                      "<p>Implementierungsstand " + VERSION + " | Zielbild 1.2 | " + DATE
+                      "<p>Implementierungsstand " + VERSION + " | Zielbild 1.3 | " + DATE
                       + '</p><p><a href="SIM_Architektur_UML.pdf">PDF öffnen</a></p></header>')
     html_parts.append("<nav>" + "".join('<a href="#' + section_id(name) + '">'
                       + html.escape(Path(name).stem) + "</a>" for name in SOURCES) + "</nav>")
-    html_parts.append("<h1>Teil A: Implementierte technische und fachliche Grundlage</h1>")
+    html_parts.append("<h1>Teil A: Fachlicher Arbeitsentwurf</h1>")
+    story.append(paragraph("Teil A: Fachlicher Arbeitsentwurf", "title"))
     for name in SOURCES:
+        if name == "docs/ARCHITECTURE.md":
+            story.append(paragraph("Teil B: Implementierte Grundlage 0.5.0", "title"))
+            html_parts.append("<h1>Teil B: Implementierte Grundlage 0.5.0</h1>")
         source = ROOT / name
         consumed.add(source)
         html_parts.append('<section id="' + section_id(name) + '">')
@@ -286,13 +292,13 @@ def main():
     target = OUT / "target-model.json"
     consumed.add(target)
     model = json.loads(target.read_text(encoding="utf-8"))
-    story.append(paragraph("Teil B: Fachliches Zielbild (geplant)","title"))
+    story.append(paragraph("Teil C: Fachliches Zielbild (geplant)","title"))
     story.append(paragraph(model["scope"]))
     story.append(paragraph("Die Sichten 01-12 enthalten noch nicht implementierte Fachverträge. "
                            "Die technische Loader-Entscheidung OD-03 ist inzwischen getroffen. "
                            "Threadrollen dieser Zielsichten sind keine bereits vorhandenen zusätzlichen Threads."))
     story.append(PageBreak())
-    html_parts.append("<section><h1>Teil B: Fachliches Zielbild (geplant)</h1><p>"
+    html_parts.append("<section><h1>Teil C: Fachliches Zielbild (geplant)</h1><p>"
                       + html.escape(model["scope"]) + "</p></section>")
     for view in model["views"]:
         path = OUT / "diagrams" / (view["id"] + ".svg")
@@ -335,7 +341,7 @@ def main():
         canvas.setFont("Doc",9)
         canvas.setFillColor(navy)
         canvas.drawString(margin,height-22,"SE-Anwendung | Architektur und Abläufe | " + VERSION + " | " + DATE)
-        canvas.drawString(margin,21,"Teil A: implementierte Grundlage / Teil B: fachliches Gesamtziel")
+        canvas.drawString(margin,21,"Teil A: Fachentwurf / Teil B: Implementierung / Teil C: Gesamtziel")
         canvas.drawRightString(width-margin,21,"Seite " + str(document.page))
         canvas.restoreState()
 

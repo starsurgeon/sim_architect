@@ -1,6 +1,12 @@
 # Architektur: quellenunabhängige Anwendung, explizite Session-Steuerung
 
-Stand 0.5.0, 07.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
+Implementierungsstand 0.5.0; Dokumentation 08.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
+
+## Fachliche Ausrichtung der nächsten Schritte
+
+[DOMAIN_MODEL.md](DOMAIN_MODEL.md) und [USE_CASES.md](USE_CASES.md) bilden den fachlichen Arbeitsentwurf. Die Modellierung beginnt bei Beobachtung, Erzeugungsanforderung und den getrennten Bewegungsaktionen Zielvorgabe sowie direkte Zustandssetzung. Daraus werden eigene Verträge und Adapteranforderungen abgeleitet. Quellenlesestand, Planung, Benutzerabsicht und beobachtete Wirkung haben unterschiedliche Rollen.
+
+Der vorhandene Code ist die technische Grundlage und ein Projektionsprototyp. Die neuen Auftragsfälle und fachlichen Abnahmeszenarien sind noch nicht implementiert. [ADR 0006](adr/0006-domain-driven-contracts.md) ordnet die Weiterverwendung der Infrastruktur und die gezielte Überarbeitung der Modelle ein.
 
 ## Ausgangslage und Anforderungen
 

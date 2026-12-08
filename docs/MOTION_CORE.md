@@ -2,6 +2,8 @@
 
 Stand 0.5.0, 07.12.2026. Der seit 0.4.0 vorhandene Fachpfad beschreibt einen Qt-/SEN-freien Datenkern. Seit 0.5.0 entstehen Standardmechanik und Verträge aus eigenen [Feldschemas](SCALING.md); die folgenden fachlichen Regeln gelten weiterhin. Zwei deterministische Testquellen beliefern dieselbe Entität. Eine Konsolenprobe und Vertragstests prüfen die Zusammenführung.
 
+Der [fachliche Arbeitsentwurf](DOMAIN_MODEL.md) ordnet diesen implementierten Prototyp ein. Neue Anwendungsfälle und ihre Regeln werden vor weiterer Generierung aus der Fachlichkeit abgeleitet. Die bisherigen Quellen-/Auswahlregeln sind dadurch keine allgemeine Produktpolitik.
+
 ## Was bereits zusammenspielt
 
 `ScriptedMotionSource` liefert eigene `MotionObservation`-Werte über `IMotionObservationSink`. `MotionApplication` nimmt sie im Anwendungsthread entgegen. `MotionStore` prüft und speichert Beiträge je Quellenbindung. Die Anwendung wählt daraus je Feld einen Beitrag und stellt einen eigenen `EntityMotionView` bereit.

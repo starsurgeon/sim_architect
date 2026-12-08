@@ -4,6 +4,10 @@ Stand 0.5.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Sei
 
 Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die neue Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. SEN-Anbindung, fachlicher Runtime-Transport, Produkt-/FOM-Abbildung und GUI folgen schrittweise.
 
+## Fachliche Ausrichtung
+
+Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](docs/USE_CASES.md) führen die nächsten Schritte: Beobachten, Erzeugen anfordern sowie Bewegung durch Zielvorgabe oder direkte Zustandssetzung ändern. Die neuen Fälle sind als Entwurf gekennzeichnet. Die technische Grundlage 0.5.0 bleibt der Implementierungsstand.
+
 ## Bibliotheken
 
 | Ziel | Aufgabe | Abhängigkeiten |
@@ -32,7 +36,7 @@ Die Probe zeigt eine Entität mit Werten aus zwei Quellen, einen Quellenverlust 
 
 ## Einstieg für Entwickler
 
-1. [Architektur](docs/ARCHITECTURE.md): Bibliotheken, Grenzen und implementierter Umfang.
+1. [Fachmodell](docs/DOMAIN_MODEL.md), [Anwendungsfälle](docs/USE_CASES.md) und [Architektur](docs/ARCHITECTURE.md): fachlicher Entwurf und implementierter Umfang.
 2. [Fachlicher Bewegungsdatenpfad](docs/MOTION_CORE.md), [Felder und Skalierung](docs/SCALING.md) sowie [ADR 0005](docs/adr/0005-schema-scaling.md).
 3. [Ablauf Schritt für Schritt](docs/WORKFLOWS.md): Start, Ereignisse, Prüfung, Stop und Zerstörung.
 4. [Gemeinsame Begriffe](docs/GLOSSARY.md), [Anforderungen](docs/REQUIREMENTS.md) und [Teameinstieg](docs/TEAM_GUIDE.md).
@@ -137,4 +141,4 @@ Der Container installiert fest gepinnte KDevelop-Qt-Printer und lädt sie für G
 
 Der eigene Bewegungsdatenkern ist ohne Qt und SEN baubar. Die technische Backend-Runtime verwendet weiterhin QtCore ohne Qt Quick. Ein späterer Qt-Präsentationsadapter überträgt die eigenen Ansichten in GUI-Modelle. Benutzerbefehle erhalten eigene Verträge. SourceStatus und Diagnostic sind keine Flugzeug-, Wetter- oder Kommunikationsdaten.
 
-Der PluginCatalog kann Metadaten ohne Instanziierung lesen. Automatische Auswahl anhand entdeckter SEN-Objekte, Suchpfade und produktbezogene FOM-Capabilities sind noch nicht implementiert. Die [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md) wurde vollständig aktualisiert: Teil A und Diagramme 13-17 beschreiben die implementierte Grundlage; Teil B und Diagramme 01-12 kennzeichnen das geplante fachliche Zielbild.
+Der PluginCatalog kann Metadaten ohne Instanziierung lesen. Automatische Auswahl anhand entdeckter SEN-Objekte, Suchpfade und produktbezogene FOM-Capabilities sind noch nicht implementiert. Die [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md) wurde vollständig aktualisiert: Teil A beschreibt den fachlichen Arbeitsentwurf mit Sichten 18-20. Teil B und Sichten 13-17 beschreiben die implementierte Grundlage; Teil C und Sichten 01-12 das geplante Gesamtzielbild.

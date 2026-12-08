@@ -100,5 +100,23 @@
     "title": "Eigene Schemas und gemeinsame Zustandsmechanik",
     "kind": "Komponentendiagramm",
     "status": "implemented"
+  },
+  {
+    "id": "18_domain_design",
+    "title": "Fachliche Ableitung der eigenen Verträge",
+    "kind": "Komponentendiagramm",
+    "status": "planned"
+  },
+  {
+    "id": "19_observe_plan",
+    "title": "Beobachtung und Planung",
+    "kind": "Sequenzdiagramm",
+    "status": "planned"
+  },
+  {
+    "id": "20_command_evidence",
+    "title": "Steuerauftrag und beobachtete Wirkung",
+    "kind": "Sequenzdiagramm",
+    "status": "planned"
   }
 ]

@@ -27,6 +27,11 @@ Diese Begriffe werden in Code, Reviews, UML und Dokumentation einheitlich verwen
 | `MotionObservation` | Vollständiger Bewegungslesestand einer Quellenbindung, mit eigener Sequenz und Simulationszeit. |
 | `SourceObjectKey` | Quelle, Epoch, opake Objektkennung und Bindungsgeneration; ausdrücklich einer eigenen EntityId zugeordnet. |
 | `EntityMotionView` | Eigenständige Ansicht mit Feldwerten, Herkunft, Datenstatus und lokaler Revision. |
+| Fachmodell | Anwendungseigene Begriffe, Beziehungen und Regeln, aus den Anwendungsfällen abgeleitet. Der Arbeitsentwurf steht in [DOMAIN_MODEL.md](DOMAIN_MODEL.md). |
+| Beobachtung und Planung | Beobachtung beschreibt einen gemeldeten Istzustand; Planung beschreibt eine vorgesehene Konfiguration. Beide besitzen eigene Rollen. |
+| Bewegungsziel | Gewünschte Bewegungsgrößen, denen die SE folgen soll; getrennt vom beobachteten Zustand. |
+| Direkte Zustandssetzung | Anforderung, benannte aktuelle Größen in der SE zu setzen; eigene Fähigkeit neben der Zielvorgabe. |
+| Auftragsstand und Wirkungsnachweis | Kenntnis über Übergabe und Ausführung einerseits, gesonderte Beurteilung anhand geeigneter Beobachtungen andererseits. |
 | Feldschema | Anwendungseigene deklarative Definition von Zustandsfeldern, Standardregeln und getrennten Ansichtsfeldern; keine Übernahme eines Produkt-FOM als Anwendungsmodell. |
 | `ContributionStore` | Gemeinsame typisierte Quellen-/Bindungsverwaltung mit Index je eigener EntityId. |
 | `ProjectionEngine` | Gemeinsame interne Verarbeitung betroffener Entitäten; verwendet erzeugte Feldprojektion und Inhaltsvergleich. |

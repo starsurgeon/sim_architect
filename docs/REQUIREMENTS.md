@@ -14,6 +14,9 @@ Die Anforderungen leiten das Design. Die Tabelle unterscheidet implementierte te
 | A-08 | Integration soll typisiert und ohne öffentliche Poll-Steuerung funktionieren. | Eigene C++-Interfaces plus Qt-Plugin-Mechanismus; ereignisgesteuerte Zustellung. | `backend-contract`, `backend-probe` und `architecture`. Kompatible C++-/Qt-Toolchain bleibt Voraussetzung. |
 | A-09 | Ein Team ab 15 Personen und weitere Teams müssen Zuständigkeiten nachvollziehen können. | Gemeinsames Glossar, Ablaufbeschreibung, ADRs, getrennte Implementierungs-/Zielsichten und reproduzierbare Exporte. | Dokumentationspaket einschließlich des fachlichen Datenpfads 0.5.0. Verständlichkeit und Freigabe müssen mit den Teams überprüft werden. |
 | A-10 | Hunderte Felder dürfen keine vielfach wiederholte Standardmechanik pro Feld erfordern. | Eigene Schemas, erzeugte C++17-Verträge, gemeinsamer Store und Projektionsmotor, betroffene IDs und Entity-Index. | Zweite gemischte Familie, kompilierte Feldaddition und 10-/100-/1.000-Felder-Fixtures; Grenzen in [SCALING.md](SCALING.md). |
+| A-11 | Eigene Fachbegriffe und Anwendungsfälle sollen die Verträge bestimmen. | Fachmodell vor Schema-, Adapter- und GUI-Abbildung; Entscheidung ADR 0006. | Arbeitsentwurf in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) und [USE_CASES.md](USE_CASES.md); neue Fälle noch nicht implementiert. |
+| A-12 | Beobachtungen, Katalogplanung und Benutzerabsichten müssen unterscheidbar bleiben. | Getrennte Informationsrollen und passende Auswahlregeln; kein Katalog-Anfangswert als Live-Ersatz. | Geplante Abnahme B-01/B-02; bestehende generische Fallback-Tests sind dafür kein Nachweis. |
+| A-13 | Zielvorgabe und direkte Zustandssetzung werden beide benötigt. | Getrennte Operationen und Fähigkeiten; Auftrag, gemeldete Ausführung und Wirkung getrennt verfolgen. | Vom Benutzer bestätigt; präzise Größen, Produktfähigkeiten und Ergebnisnachweise noch zu klären. |
 
 ## Bewusste Grenzen
 

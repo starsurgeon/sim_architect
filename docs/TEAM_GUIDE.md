@@ -4,14 +4,15 @@ Die Architektur soll von einem größeren Team und später auch von anderen Team
 
 ## Empfohlener Leseweg
 
-1. [Bewegungsdatenkern](MOTION_CORE.md): ausführbares fachliches Beispiel und dessen Regeln.
-2. [ARCHITECTURE.md](ARCHITECTURE.md): Systemgrenze, Bibliotheken und implementierter Umfang.
-3. [GLOSSARY.md](GLOSSARY.md): gemeinsame Begriffe.
-4. [WORKFLOWS.md](WORKFLOWS.md): Start, Datentransport, Stop und Zerstörung.
-5. [THREADING.md](THREADING.md): verbindliche Ausführungskontexte und Lebensdauer.
-6. [REQUIREMENTS.md](REQUIREMENTS.md) und [ADR 0003](adr/0003-session-control-event-channels.md): Gründe und Alternativen.
-7. [Backend.hpp](../libs/sim_source_api/include/sim/source/Backend.hpp), [BackendSessionController.hpp](../libs/sim_qt_runtime/include/sim/qt_runtime/BackendSessionController.hpp), danach Probe und Implementierung.
-8. [Zielbild und UML](architecture/README.md): geplante fachliche Erweiterungen; nicht mit bereits vorhandener Funktionalität verwechseln.
+1. [Fachmodell](DOMAIN_MODEL.md) und [Anwendungsfälle](USE_CASES.md): fachlicher Arbeitsentwurf und nächste Abnahmeszenarien.
+2. [Bewegungsdatenkern](MOTION_CORE.md): vorhandener ausführbarer Projektionsprototyp und dessen Regeln.
+3. [ARCHITECTURE.md](ARCHITECTURE.md): Systemgrenze, Bibliotheken und implementierter Umfang.
+4. [GLOSSARY.md](GLOSSARY.md): gemeinsame Begriffe.
+5. [WORKFLOWS.md](WORKFLOWS.md): Start, Datentransport, Stop und Zerstörung.
+6. [THREADING.md](THREADING.md): verbindliche Ausführungskontexte und Lebensdauer.
+7. [REQUIREMENTS.md](REQUIREMENTS.md) und [ADR 0003](adr/0003-session-control-event-channels.md): Gründe und Alternativen.
+8. [Backend.hpp](../libs/sim_source_api/include/sim/source/Backend.hpp), [BackendSessionController.hpp](../libs/sim_qt_runtime/include/sim/qt_runtime/BackendSessionController.hpp), danach Probe und Implementierung.
+9. [Zielbild und UML](architecture/README.md): geplante fachliche Erweiterungen; nicht mit bereits vorhandener Funktionalität verwechseln.
 
 ## Einen neuen Adapter ergänzen
 
@@ -23,13 +24,13 @@ Ein Adapter ist kein Anlass, fremde Typen in `sim::source_api` aufzunehmen. Für
 
 ## Fachliche Erweiterungen entwerfen
 
-Für Lichter, Fahrwerke, Wetter oder Kommunikation werden zunächst Bedeutung, Identität, Zeitbasis, Autorität und Lebensdauer geklärt. Ein Positionszustand ist kein Funkspruch und keine Befehlsbestätigung.
+Für Lichter, Fahrwerke, Wetter oder Kommunikation werden zunächst Anwendungsfall, Bedeutung, Identität, Zeitbasis, Autorität und Lebensdauer geklärt. Der Ablauf dafür steht in [DOMAIN_MODEL.md](DOMAIN_MODEL.md). Ein Positionszustand ist kein Funkspruch und keine Befehlsbestätigung.
 
 Danach werden eigener Datenvertrag, Adapterabbildung, Zusammenführung und Präsentationsansicht bestimmt. Erst anschließend wird festgelegt, welche Ausführungskontexte tatsächlich nötig sind. Die technische Diagnosevariante ist kein Ersatz für diese Modellierung.
 
 ## Standardfelder ergänzen
 
-[SCALING.md](SCALING.md) beschreibt den konkreten Autorenworkflow. Eigene Feldschemas definieren Quellen- und Ansichtsfelder getrennt. Generator ausführen, erzeugte Änderungen mitprüfen und die fachliche Adapterabbildung ergänzen. Standardmechanik wird nicht erneut von Hand durch alle Layer geschrieben. Neue Geschäftsbedeutung, Berechnungen und Ereignislebenszyklen bleiben bewusst zu entwerfen.
+Nach fachlicher Festlegung beschreibt [SCALING.md](SCALING.md) den konkreten Autorenworkflow. Eine Generatorergänzung ersetzt die Klärung der Informationsrolle und der Regeln nicht. Eigene Feldschemas definieren Quellen- und Ansichtsfelder getrennt. Generator ausführen, erzeugte Änderungen mitprüfen und die fachliche Adapterabbildung ergänzen. Standardmechanik wird nicht erneut von Hand durch alle Layer geschrieben. Neue Geschäftsbedeutung, Berechnungen und Ereignislebenszyklen bleiben bewusst zu entwerfen.
 
 ## Änderungen gemeinsam prüfbar machen
 

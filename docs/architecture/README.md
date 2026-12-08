@@ -1,11 +1,12 @@
 # Architekturunterlagen: Implementierung und Zielbild
 
-Stand 0.5.0, 07.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
+Implementierungsstand 0.5.0; Dokumentation 08.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
 
 ## Gemeinsame Gesamtbeschreibung
 
-[Offline-HTML](SIM_Architektur_UML.html) und [PDF](SIM_Architektur_UML.pdf) enthalten dieselben fachlichen Quellen. Teil A beschreibt den technischen Backend-Unterbau und den eigenständigen Bewegungsdatenkern einschließlich Glossar, Ablauf, Anforderungen, Entscheidungen und Migration. Teil B beschreibt das geplante fachliche Zielbild.
+[Offline-HTML](SIM_Architektur_UML.html) und [PDF](SIM_Architektur_UML.pdf) enthalten dieselben fachlichen Quellen. Teil A enthält den fachlichen Arbeitsentwurf mit [Fachmodell](../DOMAIN_MODEL.md), [Anwendungsfällen](../USE_CASES.md) und ADR 0006. Teil B beschreibt den implementierten Backend-Unterbau und Bewegungsdatenkern einschließlich Glossar, Ablauf, Anforderungen, Entscheidungen und Migration. Teil C beschreibt das geplante fachliche Gesamtzielbild.
 
+- Sichten 18-20: fachlicher Arbeitsentwurf zur Vertragsableitung, Beobachtung/Planung und Auftragswirkung; neue Fälle noch nicht implementiert.
 - Sichten 01-12: geplante Fachbibliotheken, Datenmodelle, Discovery, Aggregation und GUI.
 - [13: implementierte Qt-Bibliotheken](diagrams/13_qt_packages.svg).
 - [14: implementierte Ereignisse und Session-Abschluss](diagrams/14_qt_events.svg).

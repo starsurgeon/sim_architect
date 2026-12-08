@@ -2,6 +2,8 @@
 
 Stand 0.5.0, 07.12.2026. Dieser Schritt reduziert die wiederholte Handarbeit bei neuen Zustandsfeldern. Er ergänzt weder SEN-Anbindung noch GUI. Die Quellen- und Präsentationsgrenze bleibt erhalten; die bisherigen 79 Bewegungsvertragsprüfungen gelten weiter.
 
+Der [fachliche Arbeitsentwurf](DOMAIN_MODEL.md) ordnet diesen implementierten Prototyp ein. Neue Anwendungsfälle und ihre Regeln werden vor weiterer Generierung aus der Fachlichkeit abgeleitet. Die bisherigen Quellen-/Auswahlregeln sind dadurch keine allgemeine Produktpolitik.
+
 ## Problem und Entscheidung
 
 Der erste Bewegungsdatenkern enthielt bewusst ausgeschriebene DTOs, Validatoren, Projektion und Vergleiche. Diese Wiederholung lässt sich bei einigen hundert Feldern kaum zuverlässig von Hand pflegen. Außerdem projizierte jede Änderung die ganze registrierte Welt.

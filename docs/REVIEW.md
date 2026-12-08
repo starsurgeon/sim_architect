@@ -4,6 +4,9 @@ Stand 0.5.0. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgef
 
 | Prüffrage | Erwartung |
 |---|---|
+| Ist das Modell aus einem Anwendungsfall hergeleitet? | Begriffe, Identität, Regeln und benötigte Operationen sind fachlich begründet; ein Backend-Feld allein reicht nicht. |
+| Sind Informationsrollen und Zuständigkeit eindeutig? | Beobachtung, Planung, Zielvorgabe, direkte Zustandssetzung und Auftragsstand sind unterscheidbar. Schreibzuständigkeit folgt nicht aus lesender Priorität. |
+| Ist der Umsetzungsstand korrekt? | Geplante Abnahmeszenarien aus USE_CASES.md werden nicht als bereits bestandene Tests ausgegeben. |
 | Sind Quellen- und Präsentationsgrenze eingehalten? | Eigene technische Verträge sind Qt-/SEN-frei. Fremde Typen bleiben im Adapter. GUI-Modelle kennen keine Session- oder Busobjekte. |
 | Sind Zuständigkeiten klar benannt? | `PluginCatalog` lädt; `BackendSessionController` steuert eine Session; `QueuedEventChannel` puffert und stellt zu; der Empfänger prüft Inhalte. |
 | Ist jeder Ausführungskontext beschrieben? | Öffentliche Aufrufe im Thread der Steuerung; Session-Lebenszyklus im Session-Ausführungsthread; Datenempfang im erlaubten Quellenkontext. |
