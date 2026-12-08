@@ -4,6 +4,8 @@ Stand 0.5.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Sei
 
 Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die neue Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. SEN-Anbindung, fachlicher Runtime-Transport, Produkt-/FOM-Abbildung und GUI folgen schrittweise.
 
+Der aktuelle Fortschritt der beauftragten Schritte steht in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md). Die Gesamtbeschreibung dokumentiert den Fachentwurf auf Grundlage 0.5.0.
+
 ## Fachliche Ausrichtung
 
 Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](docs/USE_CASES.md) führen die nächsten Schritte: Beobachten, Erzeugen anfordern sowie Bewegung durch Zielvorgabe oder direkte Zustandssetzung ändern. Die neuen Fälle sind als Entwurf gekennzeichnet. Die technische Grundlage 0.5.0 bleibt der Implementierungsstand.

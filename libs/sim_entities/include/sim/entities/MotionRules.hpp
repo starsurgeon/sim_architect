@@ -33,9 +33,8 @@ struct MotionRules
     },
   };
 
-  static bool valid(const MotionObservation& observation) noexcept
+  static bool valid_values([[maybe_unused]] const MotionState& value) noexcept
   {
-    [[maybe_unused]] const auto& value = observation.motion;
     if (value.position_wgs84 && (!types::valid_position(*value.position_wgs84)))
     {
       return false;
@@ -54,6 +53,11 @@ struct MotionRules
       return false;
     }
     return true;
+  }
+
+  static bool valid(const MotionObservation& observation) noexcept
+  {
+    return valid_values(observation.motion);
   }
 };
 } // namespace sim::entities

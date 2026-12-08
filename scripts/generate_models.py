@@ -183,8 +183,9 @@ def render(schema):
         for key, values in s.get("enums", {}).items())
     rules = (f"struct {name}Rules {{\n"
              f"static constexpr std::array<types::FieldDescription,{len(fields)}> FIELDS" + "{{\n" + metadata + "},};\n"
-             f"{enum_validators}\nstatic bool valid(const {observation}& observation) noexcept {{"
-             f"[[maybe_unused]] const auto& value=observation.{member};\n" + "".join(validations) + "return true;}\n};")
+             f"{enum_validators}\nstatic bool valid_values([[maybe_unused]] const {payload}& value) noexcept {{"
+             + "".join(validations) + "return true;}\n"
+             f"static bool valid(const {observation}& observation) noexcept {{return valid_values(observation.{member});}}\n}};")
     outputs[f"libs/sim_entities/include/sim/entities/{name}Rules.hpp"] = header(
         name + "Rules", ["array", f"sim/entities/{name}.hpp"], rules, "sim::entities")
     # Eigenständige Ansicht: Auswahl und Benennung sind ausdrücklich deklariert.

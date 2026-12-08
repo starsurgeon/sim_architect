@@ -13,6 +13,19 @@ struct EntityId
   std::string value;
 };
 
+// Eine eigene Identität gilt innerhalb eines Simulationslaufs. Gleiche
+// EntityIds in anderen Läufen bezeichnen nicht dasselbe Ziel.
+struct EntityRef
+{
+  std::string run;
+  EntityId entity;
+};
+
+inline bool operator==(const EntityRef& left, const EntityRef& right)
+{
+  return left.run == right.run && left.entity.value == right.entity.value;
+}
+
 struct SourceObjectKey
 {
   SourceId source;

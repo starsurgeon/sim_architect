@@ -51,9 +51,8 @@ struct VehicleSystemsRules
     }
   }
 
-  static bool valid(const VehicleSystemsObservation& observation) noexcept
+  static bool valid_values([[maybe_unused]] const VehicleSystemsState& value) noexcept
   {
-    [[maybe_unused]] const auto& value = observation.systems;
     if (value.gear_position && (!valid_gear_position(*value.gear_position)))
     {
       return false;
@@ -71,6 +70,11 @@ struct VehicleSystemsRules
       return false;
     }
     return true;
+  }
+
+  static bool valid(const VehicleSystemsObservation& observation) noexcept
+  {
+    return valid_values(observation.systems);
   }
 };
 } // namespace sim::entities
