@@ -51,6 +51,15 @@ struct VehicleSystemsRules
     }
   }
 
+  template <class Visitor> static void visit_values(VehicleSystemsState& value, Visitor visit)
+  {
+    visit("navigation_lights_on", value.navigation_lights_on);
+    visit("gear_position", value.gear_position);
+    visit("fuel_mass_kg", value.fuel_mass_kg);
+    visit("radio_callsign", value.radio_callsign);
+    visit("crew_count", value.crew_count);
+  }
+
   static bool valid_values([[maybe_unused]] const VehicleSystemsState& value) noexcept
   {
     if (value.gear_position && (!valid_gear_position(*value.gear_position)))

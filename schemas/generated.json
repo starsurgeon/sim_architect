@@ -4,21 +4,23 @@
     "schemas/vehicle_systems.json"
   ],
   "inputs": {
-    "scripts/generate_models.py": "2de150a75b1252032084c6bf3163a5eeb4728a6fc1bff57bc452f98952502fa9",
+    "scripts/generate_models.py": "215086d8c84179d7fe70b61ce9557fe2cbfdb523bc13ecbbeb49c869f66f5243",
     ".clang-format": "83593a33c0c0db0a9032047e22b5e1dc2fd0bc6191c87b239cc2cbf232803e17",
     "schemas/motion.json": "f97eaa293a2037de1e77f35d95a5ab142947fea5b3955c5808d94d0f549af35a",
     "schemas/vehicle_systems.json": "9eced9ca8eaf770f0e9aaa1f6d895293749b53d2b9645e6eacd35b181efcccdc"
   },
   "outputs": {
-    "libs/sim_entities/include/sim/entities/Motion.hpp": "d461441c7c4f0e76518b45ef9be1fba1edf09d3dba0784b028934d3fe6e3c4cd",
-    "libs/sim_entities/include/sim/entities/MotionRules.hpp": "57d23ae8329d3b25227dcef262a26848dbb133e83b3440207496cd326d67aaea",
-    "libs/sim_presentation_api/include/sim/presentation/MotionView.hpp": "05e43c3374ef4c2eae48b4bb9b3cc31d641460c6c29fd43a33ef48427f7c239e",
+    "libs/sim_entities/include/sim/entities/Motion.hpp": "1a49ea820cde25540d9eaf1a499db05fc674e36c8946afe3bfe800ca9b9af6aa",
+    "libs/sim_entities/include/sim/entities/MotionValues.hpp": "13e8f0437f184b1d70259224f22718d6f79303f08c5b1674603e231a664bfee4",
+    "libs/sim_entities/include/sim/entities/MotionRules.hpp": "da7424b83949ea0d8daf7283190ab0c2f841260aef774e742e4887ea26063df6",
+    "libs/sim_presentation_api/include/sim/presentation/MotionView.hpp": "4be946838c057418941490ed2471d4fbf2cefdb40b1b7185b97f534c280fb029",
     "libs/sim_state/include/sim/state/MotionStore.hpp": "7fd8a818b53aa1ce8b423d3313e3942f6c1887ec89be0e6c6f7312d94eda53af",
     "libs/sim_application/include/sim/application/MotionApplication.hpp": "8d9bbaf27bb940030ed13f5acf62a1e265dd1e964e16cf809fc3fc0906e5c34e",
     "libs/sim_application/src/MotionApplication.cpp": "3990ba105c40759baffbf08352eac04a306e8a01fd0ea3f33670f9c98761b2f1",
-    "libs/sim_entities/include/sim/entities/VehicleSystems.hpp": "544d6e77f9168d2ef5c759cc5fda495e497139ee54a5b4258f0a32286a900051",
-    "libs/sim_entities/include/sim/entities/VehicleSystemsRules.hpp": "c41bd2ec4bf47b48afb2a64a4040443438b40846ad6367258f1d8cfab21e4f17",
-    "libs/sim_presentation_api/include/sim/presentation/VehicleSystemsView.hpp": "9cb09f923dd17779d71c56627e4a6683a7e4f96c4d346688e827e18537c2adc3",
+    "libs/sim_entities/include/sim/entities/VehicleSystems.hpp": "57b7a49bc878e33b85ec19ccc20625e4c0661858d6c2ef172345cdcb97c9328a",
+    "libs/sim_entities/include/sim/entities/VehicleSystemsValues.hpp": "2532cc386cfae7b883f311019421bba6093a7eb08f2c5a223c19d009666478fd",
+    "libs/sim_entities/include/sim/entities/VehicleSystemsRules.hpp": "16fa161eac79d5dca9057adbf991bd46cfaf495f40edf0ec9a504bcbf6fc0984",
+    "libs/sim_presentation_api/include/sim/presentation/VehicleSystemsView.hpp": "9cf834799b57d49eeeee43546ac388e26fa380d82e10cb7edc6da798723dbb69",
     "libs/sim_state/include/sim/state/VehicleSystemsStore.hpp": "e979fc0f8ecd516c73de935a84aaed160ecc21d828586a41ae182d7293b48604",
     "libs/sim_application/include/sim/application/VehicleSystemsApplication.hpp": "530a6f422cb65c338b2cfe4b764e7a4b22013af871c25bf4d8c692c315e82ce3",
     "libs/sim_application/src/VehicleSystemsApplication.cpp": "5ef4e36b9bf2a84bcbe1aa74f317a3d5f5a3dd9c8b5aa7725e510a2458e40304"

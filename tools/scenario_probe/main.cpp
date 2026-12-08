@@ -77,7 +77,7 @@ int main(int argc, char** argv)
     const auto final = workspace->snapshot().front();
     if (final.observed.altitude_msl_m.value != 1500 ||
         final.observed.altitude_msl_m.state != sim::presentation::ValueState::Stale || !final.plan ||
-        final.plan->motion.altitude_msl_m != 1200)
+        final.plan->motion.altitude_msl_m != entry.plan.motion.altitude_msl_m)
     {
       throw std::runtime_error("Beobachtung und Planung wurden vermischt.");
     }

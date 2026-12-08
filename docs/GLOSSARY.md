@@ -5,7 +5,7 @@ Diese Begriffe werden in Code, Reviews, UML und Dokumentation einheitlich verwen
 | Begriff | Bedeutung und Abgrenzung |
 |---|---|
 | Synthetic Environment / SE | Fremdverantwortete Umgebung, aus der wir Daten beziehen und an die wir Aufträge richten. Ein lokaler Client macht uns nicht zum Eigentümer der Simulation. |
-| Datenquelle | Liefert Informationen, z.B. SE über SEN oder später ein lokaler Szenariokatalog. |
+| Datenquelle | Liefert Informationen, z.B. SE über SEN oder der lokale JSON-Szenariokatalog für Planung. |
 | Backend-Adapter | Übersetzt eine konkrete Technologie in unsere eigenen Verträge. Hält SEN-/FOM-Strukturen hinter der Integrationsgrenze. |
 | Produkt-/Mapping-Adapter | Übersetzt ein konkretes, ggf. veränderliches Produkt-/FOM-Modell in eigene Fachbegriffe. Im Zielbild getrennt von generischem Datenempfang. |
 | `PluginCatalog` | Prüft Metadaten und verwaltet geladene Qt-Plugin-Bibliotheken. |

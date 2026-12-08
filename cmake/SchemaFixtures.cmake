@@ -37,3 +37,15 @@ add_executable(sim-scaling-tests tests/ScalingTests.cpp
 sim_schema_test(sim-scaling-tests "${schema_fixture_dir}/scaling")
 add_test(NAME schema-scaling COMMAND sim-scaling-tests)
 set_tests_properties(schema-field-addition schema-scaling PROPERTIES TIMEOUT 60)
+if(SIM_BUILD_QT_BACKEND)
+    add_executable(sim-catalog-extension-tests tests/CatalogExtensionTests.cpp
+        "${schema_fixture_dir}/extension/libs/sim_application/src/MotionApplication.cpp"
+        libs/sim_application/src/MotionWorkspace.cpp
+        libs/sim_catalog_adapter/src/ScenarioCatalog.cpp)
+    sim_schema_test(sim-catalog-extension-tests "${schema_fixture_dir}/extension")
+    target_include_directories(sim-catalog-extension-tests PRIVATE libs/sim_catalog_adapter/include)
+    target_link_libraries(sim-catalog-extension-tests PRIVATE Qt6::Core)
+    add_test(NAME schema-role-field-addition COMMAND sim-catalog-extension-tests
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/planned_vertical_speed.json")
+    set_tests_properties(schema-role-field-addition PROPERTIES TIMEOUT 30)
+endif()

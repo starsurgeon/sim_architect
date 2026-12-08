@@ -101,7 +101,7 @@ def validate(schema):
         if set(field) != {"name", "source"}:
             raise ValueError("Ansicht braucht Namen und Quellenfeld")
         name = identifier(field["name"])
-        if name in names or name in {"entity", "label", "revision"} or not isinstance(field["source"], str) or field["source"] not in fields:
+        if name in names or name in {"entity", "label", "revision", "run"} or not isinstance(field["source"], str) or field["source"] not in fields:
             raise ValueError("Doppeltes/reserviertes Ansichts- oder unbekanntes Quellenfeld")
         names.add(name)
     return schema
@@ -147,17 +147,21 @@ def render(schema):
                         for key, values in s.get("enums", {}).items())
     declarations = "".join("// " + field.get("unit", "").replace(chr(92), "/") + "\n"
                            + f"std::optional<{cpp_type(field)}> {field['name']};\n" for field in fields.values())
-    body = (f"using types::GeoPosition;\nusing types::ObservationResult;\n"
-            f"{enum_code}\n// Vollständiger Quellenlesestand, kein Delta; fehlend zieht den Feldbeitrag zurück.\n"
-            f"struct {payload} {{\n{declarations}}};\n"
+    value_body = (f"using types::GeoPosition;\n{enum_code}\n"
+                  "// Eigene Fachwerte. Die Rolle legt fest, was ein fehlender Wert bedeutet.\n"
+                  f"struct {payload} {{\n{declarations}}};\n")
+    body = (f"using types::ObservationResult;\n"
+            "// Vollständiger Quellenlesestand, kein Delta; fehlend zieht den Feldbeitrag zurück.\n"
             f"struct {observation} {{ types::SourceObjectKey source_object; std::uint64_t sequence{{}};"
             f"types::SimulationTime observed_at; {payload} {member}; }};\n"
             f"class {sink} {{public:\n{special_members(sink, True)}"
             f"// Synchroner Fachport im Anwendungsthread.\n"
             f"[[nodiscard]] virtual ObservationResult {receive}({observation} observation) = 0;\n}};\n")
     outputs = {f"libs/sim_entities/include/sim/entities/{name}.hpp": header(
-        name, ["cstdint", "optional", "string", "sim/types/FieldRules.hpp",
+        name, ["cstdint", f"sim/entities/{name}Values.hpp",
                "sim/types/Observation.hpp", "sim/types/ObservationResult.hpp"], body, "sim::entities")}
+    outputs[f"libs/sim_entities/include/sim/entities/{name}Values.hpp"] = header(
+        name + "Values", ["cstdint", "optional", "string", "sim/types/FieldRules.hpp"], value_body, "sim::entities")
     validations = []
     for field in fields.values():
         f, kind = field["name"], field["type"]
@@ -181,9 +185,12 @@ def render(schema):
         f"static bool valid_{snake(key)}({key} value) noexcept {{ switch(value){{" +
         "".join(f"case {key}::{member}: " for member in values) + "return true;default:return false;}}\n"
         for key, values in s.get("enums", {}).items())
+    visitation = f"template<class Visitor> static void visit_values({payload}& value, Visitor visit){{\n"
+    visitation += "".join(f'visit("{field}",value.{field});\n' for field in fields)
+    visitation += "}\n"
     rules = (f"struct {name}Rules {{\n"
              f"static constexpr std::array<types::FieldDescription,{len(fields)}> FIELDS" + "{{\n" + metadata + "},};\n"
-             f"{enum_validators}\nstatic bool valid_values([[maybe_unused]] const {payload}& value) noexcept {{"
+             f"{enum_validators}\n{visitation}\nstatic bool valid_values([[maybe_unused]] const {payload}& value) noexcept {{"
              + "".join(validations) + "return true;}\n"
              f"static bool valid(const {observation}& observation) noexcept {{return valid_values(observation.{member});}}\n}};")
     outputs[f"libs/sim_entities/include/sim/entities/{name}Rules.hpp"] = header(
@@ -195,13 +202,14 @@ def render(schema):
         if kind in s.get("enums", {}):
             kind = "entities::" + kind
         view_body += f"PresentedValue<{kind}> {mapping['name']};\n"
-    view_body += f"}};\nclass {reader} {{public:\n{special_members(reader, True)}"
+    view_body += f"std::string run;\n}};\nclass {reader} {{public:\n{special_members(reader, True)}"
     view_body += f"[[nodiscard]] virtual std::vector<{view}> snapshot() const = 0;\n}};\n"
     view_body += f"class {receiver} {{public:\n{special_members(receiver, True)}"
     view_body += f"// Vollständige Ansicht, synchron im Anwendungsthread; Handler darf nicht mutieren.\n"
     view_body += f"virtual void {notify}({view} view) noexcept = 0;\n}};\n"
     outputs[f"libs/sim_presentation_api/include/sim/presentation/{name}View.hpp"] = header(
-        name + "View", ["vector", f"sim/entities/{name}.hpp", "sim/presentation/PresentedValue.hpp"],
+        name + "View", ["vector", f"sim/entities/{name}Values.hpp", "sim/types/Identity.hpp",
+                       "sim/presentation/PresentedValue.hpp"],
         view_body, "sim::presentation")
     alias = f"using {name}Contribution = Contribution<entities::{observation}>;\n"
     alias += f"using {name}Store = ContributionStore<entities::{observation},entities::{name}Rules>;\n"

@@ -88,12 +88,24 @@ entities::MotionState motion(const QJsonValue& value)
     throw CatalogError("motion muss ein Objekt sein.");
   }
   const auto object = value.toObject();
-  check_keys(object, {"position_wgs84", "altitude_msl_m", "course_over_ground_deg", "ground_speed_mps"});
+  // Restschlüssel liefern bei Tippfehlern einen konkreten Feldnamen, ohne
+  // je Eingabefeld die gesamte Schemaliste erneut zu durchsuchen.
+  std::set<std::string> unknown_fields;
+  for (auto item = object.begin(); item != object.end(); ++item)
+  {
+    unknown_fields.insert(item.key().toStdString());
+  }
   entities::MotionState result;
-  result.position_wgs84 = field<types::GeoPosition>(object.value("position_wgs84"));
-  result.altitude_msl_m = field<double>(object.value("altitude_msl_m"));
-  result.course_over_ground_deg = field<double>(object.value("course_over_ground_deg"));
-  result.ground_speed_mps = field<double>(object.value("ground_speed_mps"));
+  entities::MotionRules::visit_values(result, [&](std::string_view name, auto& slot) {
+    unknown_fields.erase(std::string(name));
+    using Value = typename std::decay_t<decltype(slot)>::value_type;
+    const auto key = QString::fromUtf8(name.data(), static_cast<qsizetype>(name.size()));
+    slot = field<Value>(object.value(key));
+  });
+  if (!unknown_fields.empty())
+  {
+    throw CatalogError("Unbekanntes Bewegungsfeld: " + *unknown_fields.begin());
+  }
   if (!entities::MotionRules::valid_values(result))
   {
     throw CatalogError("Geplante Bewegungswerte verletzen den eigenen Fachvertrag.");

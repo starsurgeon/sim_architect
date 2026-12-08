@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "catalog": "extension",
+  "revision": 1,
+  "run": "run",
+  "entries": [
+    {
+      "id": "entry",
+      "entity": "e",
+      "label": "Aircraft",
+      "motion": {"altitude_msl_m": 1200, "vertical_speed_mps": 7}
+    }
+  ]
+}

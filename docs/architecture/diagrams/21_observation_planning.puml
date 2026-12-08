@@ -1,0 +1,28 @@
+@startuml 21_observation_planning
+!include style.iuml
+title Implementiert 0.6.0: Beobachtung und Planung mit eigenen Fachwerten
+left to right direction
+rectangle "Live-Testquelle\nMotionObservation" as live
+rectangle "MotionApplication\nContributionStore / Projektion" as observations
+rectangle "JSON-Katalog\nversionierter Planungsstand" as file
+rectangle "sim_catalog_adapter\nQtCore-JSON privat" as catalog
+rectangle "MotionWorkspace\nRollen und Identität prüfen" as workspace
+rectangle "MotionWorkspaceView\nobserved / plan" as view
+rectangle "Konsolenprobe" as console
+live --> observations : eigene Beobachtung
+observations --> workspace : eigener Lesestand mit Laufkennung
+file --> catalog : begrenzter Dateiimport
+catalog --> workspace : MotionPlan über eigenen Port
+workspace --> view : kopierte Änderungsansicht
+view --> console
+note bottom of workspace
+  Beobachtet 1.500 m, geplant 1.200 m.
+  Live-Ausfall: Beobachtung veraltet, Planung bleibt getrennt.
+  Keine eigene Queue und kein zusätzlicher Thread.
+end note
+note bottom of catalog
+  Fachwerte werden zwischen Rollen wiederverwendet.
+  Feldabbildung über erzeugten typisierten Visitor.
+  Der Adapter benötigt keine Feldnamenliste von Hand.
+end note
+@enduml

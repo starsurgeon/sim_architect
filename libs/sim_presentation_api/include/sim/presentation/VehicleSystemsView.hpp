@@ -1,8 +1,9 @@
 // Erzeugt aus dem eigenen Schema. Änderungen in schemas/ pflegen.
 #ifndef SIM_GENERATED_VEHICLESYSTEMSVIEW_HPP
 #define SIM_GENERATED_VEHICLESYSTEMSVIEW_HPP
-#include <sim/entities/VehicleSystems.hpp>
+#include <sim/entities/VehicleSystemsValues.hpp>
 #include <sim/presentation/PresentedValue.hpp>
+#include <sim/types/Identity.hpp>
 #include <vector>
 
 namespace sim::presentation
@@ -15,6 +16,7 @@ struct VehicleSystemsView
   PresentedValue<bool> lights_enabled;
   PresentedValue<entities::GearPosition> landing_gear;
   PresentedValue<double> fuel_kg;
+  std::string run;
 };
 
 class IVehicleSystemsViewReader

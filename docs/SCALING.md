@@ -1,8 +1,10 @@
 # Feldschemas und skalierbare Zustandsverarbeitung
 
-Stand 0.5.0, 07.12.2026. Dieser Schritt reduziert die wiederholte Handarbeit bei neuen Zustandsfeldern. Er ergänzt weder SEN-Anbindung noch GUI. Die Quellen- und Präsentationsgrenze bleibt erhalten; die bisherigen 79 Bewegungsvertragsprüfungen gelten weiter.
+Stand 0.6.0, 08.12.2026. Dieser Schritt reduziert die wiederholte Handarbeit bei neuen Zustandsfeldern. Er ergänzt weder SEN-Anbindung noch GUI. Die Quellen- und Präsentationsgrenze bleibt erhalten; die bisherigen 79 Bewegungsvertragsprüfungen gelten weiter.
 
 Der [fachliche Arbeitsentwurf](DOMAIN_MODEL.md) ordnet diesen implementierten Prototyp ein. Neue Anwendungsfälle und ihre Regeln werden vor weiterer Generierung aus der Fachlichkeit abgeleitet. Die bisherigen Quellen-/Auswahlregeln sind dadurch keine allgemeine Produktpolitik.
+
+Seit 0.6.0 liegen Fachwerte und Beobachtungsumschlag in getrennten Headern. Ein typisierter erzeugter Visitor trägt Standardfelder auch durch den Katalogadapter. Der vollständige Nachweis steht in [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md). Wegen der ergänzten Laufkennung in Beobachtungsansichten alle SDK-Verbraucher gegen 0.6 neu bauen.
 
 ## Problem und Entscheidung
 
@@ -62,7 +64,7 @@ python3 scripts/quality.py format
 bash scripts/build.sh
 ~~~
 
-Der Generator braucht nur Python-Standardbibliothek und für die formatierte Projektausgabe clang-format gemäß unserer unveränderten Konfiguration. Er erzeugt sechs gewöhnliche C++-Dateien pro Familie. Diese werden versioniert und im Review mitgeprüft. Ein normaler Bibliotheksbuild benötigt keine Generierung; CMake kompiliert die vorhandenen Dateien. Die Feldadditions-/Skalierungstests erzeugen eigene Fixtures im Buildverzeichnis und brauchen deshalb Python.
+Der Generator braucht nur Python-Standardbibliothek und für die formatierte Projektausgabe clang-format gemäß unserer unveränderten Konfiguration. Er erzeugt sieben gewöhnliche C++-Dateien pro Familie. Diese werden versioniert und im Review mitgeprüft. Ein normaler Bibliotheksbuild benötigt keine Generierung; CMake kompiliert die vorhandenen Dateien. Die Feldadditions-/Skalierungstests erzeugen eigene Fixtures im Buildverzeichnis und brauchen deshalb Python.
 
 `schemas/generated.json` bindet Eingabeschemas, Generator, Formatkonfiguration und Ausgabedateien über Prüfsummen zusammen. `--check` läuft als CTest `schema-consistency`. Er erkennt veraltete oder manuell veränderte Ausgaben, ohne clang-format zu benötigen. Erzeugte Dateien werden nicht von Hand angepasst; eine nötige Änderung wird im Schema, Generator oder gemeinsamen C++-Baustein vorgenommen. Nicht mehr benötigte Familien samt Ausgaben werden bewusst entfernt; der Generator löscht keine beliebigen Dateien.
 
@@ -106,6 +108,6 @@ Die Ausgabe enthält Feldzahl, Entitäten, Bindungen, Updates, Mikrosekunden und
 
 ## Umstellung von 0.4 auf 0.5
 
-Öffentliche Fachheader und benannte Motion-Methoden bleiben für die vorhandenen Aufrufer nutzbar. `MotionStore` ist nun ein Alias auf die gemeinsame Template-Implementierung statt einer separat kompilierten Klasse. `ObservationResult` und `GeoPosition` liegen gemeinsam in `sim::types`; die bisherigen Namen in `sim::entities` bleiben als Aliase erhalten. `ValueOrigin` wird unveränderlich geteilt statt als optionaler Wert gespeichert. Das ist eine C++-SDK-/ABI-Änderung: alle Kernverbraucher neu bauen und `find_package(SimBackend 0.5 CONFIG REQUIRED)` verwenden.
+Öffentliche Fachheader und benannte Motion-Methoden bleiben für die vorhandenen Aufrufer nutzbar. `MotionStore` ist nun ein Alias auf die gemeinsame Template-Implementierung statt einer separat kompilierten Klasse. `ObservationResult` und `GeoPosition` liegen gemeinsam in `sim::types`; die bisherigen Namen in `sim::entities` bleiben als Aliase erhalten. `ValueOrigin` wird unveränderlich geteilt statt als optionaler Wert gespeichert. Das ist eine C++-SDK-/ABI-Änderung: alle Kernverbraucher neu bauen und `find_package(SimBackend 0.6 CONFIG REQUIRED)` verwenden.
 
 Qt-Plugin-IID und der technische Backend-Vertrag ändern sich nicht. Beide ausführbaren Prüfschnitte bleiben getrennt. Der nächste Integrationsschritt kann den typisierten Fachport an den gepufferten Runtime-Transport anbinden, gestützt auf die jetzt gemeinsame Zustandsmechanik.

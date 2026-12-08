@@ -1,6 +1,6 @@
 # Beobachten und Steuern der Synthetic Environment
 
-Stand 08.12.2026. **Fachlicher Arbeitsentwurf**, aufbauend auf [DOMAIN_MODEL.md](DOMAIN_MODEL.md). Die Anwendungsfälle beschreiben gewünschtes Verhalten und künftige Abnahmeszenarien. Sie sind noch keine implementierten C++-Verträge oder ausgeführten Tests. Der dritte Anwendungsfall enthält die vom Benutzer bestätigten getrennten Aktionen Zielvorgabe und direkte Zustandssetzung.
+Stand 08.12.2026. **Fachlicher Arbeitsentwurf**, aufbauend auf [DOMAIN_MODEL.md](DOMAIN_MODEL.md). Die Anwendungsfälle beschreiben gewünschtes Verhalten und künftige Abnahmeszenarien. B-01/B-02 sind seit 0.6.0 durch workspace-contract und scenario-probe nachgewiesen. Die übrigen Szenarien bleiben künftige Abnahmen; [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md) beschreibt den Codezuschnitt. Der dritte Anwendungsfall enthält die vom Benutzer bestätigten getrennten Aktionen Zielvorgabe und direkte Zustandssetzung.
 
 ## Gemeinsamer Rahmen
 
@@ -28,7 +28,7 @@ Die Anwendung unterscheidet lokal angenommene Anfragen, remote angenommene Auftr
 
 ![Beobachtung und Planung](architecture/diagrams/19_observe_plan.svg)
 
-**Künftige Abnahmeszenarien:**
+**Abnahmeszenarien: B-01/B-02 geprüft, übrige geplant.**
 
 | ID | Ausgangslage und Auslöser | Erwartetes Verhalten |
 |---|---|---|
@@ -120,6 +120,6 @@ Ein Wirkungsnachweis verwendet geeignete neue Daten im richtigen Lauf und Objekt
 
 ## Reihenfolge der nächsten Umsetzung
 
-Der erste Schnitt setzt B-01 und B-02 als fachliches Beispiel mit Testquellen um. B-03 bis B-06 ergänzen Identität und Beobachtungsregeln, sobald die benötigten Entscheidungen konkretisiert sind. Die vorhandenen 79 Motion-Vertragsprüfungen beschreiben weiter die bisherige generische Mechanik; sie sind keine bereits bestandenen fachlichen Abnahmeszenarien dieser Seite.
+Der erste Schnitt hat B-01 und B-02 mit einer Live-Testquelle und einem echten lokalen JSON-Katalog umgesetzt und geprüft. B-03 bis B-06 ergänzen Identität und Beobachtungsregeln, sobald die benötigten Entscheidungen konkretisiert sind. Die vorhandenen 79 Motion-Vertragsprüfungen beschreiben weiter die bisherige generische Mechanik; sie sind keine bereits bestandenen fachlichen Abnahmeszenarien dieser Seite.
 
 Erzeugungs- und Steuerfälle folgen nach Festlegung ihrer jeweiligen offenen Fach-/Produktpunkte. Die Szenarien dienen dabei als Grundlage für kleine fachliche Tests. Zustandsübergänge, benötigte Ports und Präsentationsansichten werden aus dem jeweiligen Fall abgeleitet. Generator und Threading werden anschließend gezielt zur Umsetzung eingesetzt.

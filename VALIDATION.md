@@ -1,10 +1,12 @@
-# Validierung von Backend und Datenkern 0.5.0
+# Validierung von Backend und Datenkern 0.6.0
 
-Stand: 07.12.2026. Basis ist der vom Benutzer gepushte Pretty-Printer-Fix 07860384bbaa3b19cbd41faebbb30ea3f9b547da. 0.5.0 vereinfacht den vorhandenen Datenkern durch eigene Feldschemas, erzeugte Standardmechanik, einen gemeinsamen Store/Projektionsmotor und gezielte Updates. Der technische Qt-Backend-Vertrag bleibt unverändert. Die C-ABI-/C11-Tests aus 0.1 wurden mit dem entfernten Mechanismus abgelöst; die 54 Qt-Vertragsprüfungen bleiben erhalten.
+Stand: 08.12.2026. Basis ist der vom Benutzer gepushte Pretty-Printer-Fix 07860384bbaa3b19cbd41faebbb30ea3f9b547da. 0.6.0 ergänzt getrennte Fachverträge für Beobachtung und Planung, den lokalen JSON-Katalog und erzeugte typisierte Feldabbildung. Store, Projektionsmotor und technischer Qt-Backend-Vertrag bleiben erhalten. Die C-ABI-/C11-Tests aus 0.1 wurden mit dem entfernten Mechanismus abgelöst; die 54 Qt-Vertragsprüfungen bleiben erhalten.
 
-## Fachlicher Dokumentationsschritt vom 08.12.2026
+## Fachliche Umsetzung vom 08.12.2026
 
-Der Implementierungsstand bleibt 0.5.0. Fachmodell, drei Anwendungsfälle einschließlich getrennter Zielvorgabe/direkter Zustandssetzung und ADR 0006 wurden als Arbeitsentwurf ergänzt. Die dazugehörigen B-/E-/M-Szenarien sind künftige Abnahmen und keine bereits ausgeführten Tests. Neue Fachports und Anwendungsfälle wurden in diesem Schritt nicht implementiert. Die nachfolgenden nativen Laufzeitnachweise stammen aus dem Implementierungsschritt vom 07.12.2026. Aktuelle Dokumentationsnachweise stehen in [PRUEFUNG.json](docs/architecture/PRUEFUNG.json).
+Die beauftragten Schritte 1–3 sind umgesetzt. Schritt 1 definiert eigene Identität mit Laufkontext, Planung und Ansicht; Schritt 2 verbindet eine Live-Testquelle mit dem echten lokalen JSON-Katalog; Schritt 3 trennt wiederverwendbare Fachwerte vom Quellenumschlag und erzeugt die typisierte Feldabbildung. Details stehen in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md).
+
+B-01/B-02 sind ausgeführte Abnahmen: Beobachtet 1.500 m und geplant 1.200 m bleiben getrennt; nach Live-Ausfall bleibt der beobachtete Wert veraltet und wird nicht durch Planung ersetzt. Die übrigen 20 B-/E-/M-Szenarien bleiben Entwurf. Schritt 4/5, echte SEN-Anbindung und Steuerung wurden auf Benutzerwunsch zurückgestellt. Für spätere Steuerung sind Kurs/Geschwindigkeit über Grund und Höhe MSL vereinbart. Dokumentationsnachweise stehen in [PRUEFUNG.json](docs/architecture/PRUEFUNG.json).
 
 ## Tatsächlich ausgeführt
 
@@ -17,34 +19,38 @@ Der Implementierungsstand bleibt 0.5.0. Fachmodell, drei Anwendungsfälle einsch
 | Gemischte Typen | Zweite Familie mit bool, Enum, double, begrenztem Text und int64; eigene Ansicht mit umbenannten und weggelassenen Feldern; Herkunft unveränderlich geteilt |
 | Feldskalierung | Drei tatsächlich getrennt erzeugte/kompilierte Modelle mit 10, 100 und 1.000 gemischten Feldern; 1.000 Entitäten / 2.000 Bindungen; alle Felder der Zielbeiträge befüllt. 100 Updates ergeben jeweils 100 Projektionen und 200 betrachtete Bindungen |
 | Generator | Vier Python-Vertragstests einschließlich ungültiger Schemas, Int64-Grenzen, deterministischer Ausgabe, Duplikaterkennung und unveränderter eigener Fachdateien |
-| Qt-freier Paketverbraucher | Reine Kerninstallation; unabhängiges find_package(SimBackend 0.5)-Projekt mit deaktivierter Qt-Suche gebaut und ausgeführt; erfolgreich |
+| Qt-freier Paketverbraucher | Frische Kerninstallation 0.6.0; unabhängiges find_package(SimBackend 0.6)-Projekt mit deaktivierter Qt-Suche gebaut und ausgeführt; erfolgreich |
+| Planungsrollen und Workspace | Eigene Identität/Lauf, getrennte Beobachtung/Planung, Quellenentfernung, eigene Snapshots, Revision-/Ursprungsregeln, ungültige Werte, Reentranz und Aufruferthread; erfolgreich |
+| Echter Katalogimport | JSON-Datei gelesen; Schema, Typen, Revisionen, Grenzen, unbekannte Felder, doppelte Kennungen und Größenlimit geprüft; erfolgreich |
+| Rollenübergreifende Feldaddition | Nur eine Schemakopie um vertical_speed_mps/climb_rate_mps erweitert: derselbe Parser liest Plan 7 m/s, dieselbe Anwendung zeigt Beobachtung 3 m/s; gemeinsame Bereichsregel lehnt Plan 101 m/s ab. Keine feldspezifische Änderung an Parser, Workspace, Store oder Projektionsmotor |
+| Fachliche Konsolenprobe | Echtdatei importiert, Beobachtung und Planung angezeigt, Quellenverlust als veraltet ausgewiesen; B-01/B-02 erfolgreich |
 | Backend-Vertrag | 54 Prüfungen mit echten ladbaren Qt-Plugins und Datenquellen-Threads; erfolgreich |
 | Fehlerfälle | Fehlende Datei, falsche IID/Vertragsversion, fehlendes Factory-Interface, Start-/Factoryfehler, falsche Quellen-ID, beide Überlastwege, falscher Aufruferthread; erfolgreich |
 | Lebensdauer | Mehrere Sessions, wiederholtes Stoppen, keine Zustellung nach finished, Zerstörung einer aktiven Session-Steuerung; erfolgreich |
 | Konsolenprobe | Ohne Poll-Schleife: Statusmeldungen, drei automatische Heartbeats, final Stopped; erfolgreich |
 | Architektur | Eigene Header Qt-/SEN-frei, Qt-Registrierung getrennt, kein statisches Linken gegen das Backend; erfolgreich |
-| CTest | 14 Testsuiten über das SDK-Preset mit nativer Compiler-/GDB-Überschreibung, alle erfolgreich; Conan wurde dafür nicht aufgerufen |
+| CTest | 19 Testsuiten mit nativer Compiler-/GDB-Überschreibung und SDK Qt 6.11.2, alle erfolgreich; Conan wurde dafür nicht aufgerufen |
 | Qt-Pretty-Printer | Gepinnte KDevelop-Revision b3759e542cd7b53ac5d30d1b314231c06ee2a06a, zehn Dateien einschließlich Lizenzen per SHA-256 geprüft und installiert |
 | Echter GDB-Test | GDB 18.1/MSYS2 mit Python 3.14.10 unter Windows; QString, QByteArray, QStringList und QList<int> aus einem angehaltenen Qt-6.11.2-Prozess geprüft; erfolgreich |
 | GDB/MI | Eigener echter GDB/MI-Lauf liefert QString-Darstellung und die drei QList-Kinder; erfolgreich |
 | Debugger-Setup | Fünf Prüfungen für Manifest, Pfade, fehlerhaften Download, zweimaliges Laden und Start-/Attach-Konfiguration; erfolgreich |
 | Qt-Setup | Sechs Python-Prüfungen: beschädigter Cache/Download, Archivgrenzen und getrennte SDK-/Conan-Presets; erfolgreich |
-| ASan und UBSan | Neuer Qt-freier Kernbuild 0.5.0 mit AddressSanitizer und UndefinedBehaviorSanitizer: 11 Testsuiten einschließlich 79 fachlicher Prüfungen und gemischter 10-/100-/1.000-Felder-Fixtures erfolgreich, keine gemeldeten Befunde. Der technische Qt-Backend-Nachweis aus 0.2 bleibt historisch; QtCore selbst normal gebaut |
-| CMake-Installation/Verbraucher | 0.5.0: neuer reiner Kernpräfix und unabhängiger Verbraucher erfolgreich. Qt-Host-/Plugin-Paketverbraucher aus 0.3.0 bleibt historischer Nachweis; der aktuelle Qt-Lebenszyklus ist erneut durch die Backend-Vertragstests geprüft |
+| ASan und UBSan | Neuer Qt-freier Kernbuild 0.6.0 mit AddressSanitizer und UndefinedBehaviorSanitizer: 13 Testsuiten einschließlich Workspace und gemischter 10-/100-/1.000-Felder-Fixtures erfolgreich, keine gemeldeten Befunde. JSON-Parser und QtCore wurden nicht mit Sanitizern geprüft; der technische Qt-Backend-Nachweis aus 0.2 bleibt historisch |
+| CMake-Installation/Verbraucher | 0.6.0: frischer Kernpräfix sowie voller SDK-Präfix installiert. Je ein unabhängiger Verbraucher gebaut/ausgeführt; der zweite nutzt Anwendung und Katalog ausschließlich über eigene öffentliche Header. Installierte Szenarioprobe erfolgreich. Qt-Host-/Plugin-Paketverbraucher aus 0.3.0 bleibt historischer Nachweis |
 | Formatstil | Bereitgestellte .clang-format unverändert; Formatprüfung mit LLVM 23.1.6 erfolgreich |
-| clang-tidy | Alle sechs Produktionsdateien mit Projektkonfiguration analysiert; keine sichtbaren Projektbefunde. Qt-/Systemheader-Diagnosen bleiben gefiltert |
-| clangd | Alle sechs Produktionsdateien mit echter Compile-Datenbank geprüft; 0 Fehler |
-| Dokumentation | Nachweis des Implementierungsschritts 07.12.2026: 17 PlantUML-Sichten und gemeinsame Exporte. Der aktualisierte Fachentwurf vom 08.12.2026 wird separat in PRUEFUNG.json nachgewiesen. |
-| PDF-Sichtprüfung | Historischer Export 07.12.2026: 46 Seiten geprüft. Aktuelle Seitenzahl und Sichtprüfung des Exports vom 08.12.2026 stehen in PRUEFUNG.json. |
+| clang-tidy | Alle neun Produktionsdateien mit Projektkonfiguration analysiert; keine sichtbaren Projektbefunde. Qt-/Systemheader-Diagnosen bleiben gefiltert |
+| clangd | Alle neun Produktionsdateien mit echter Compile-Datenbank geprüft; 0 Fehler |
+| Dokumentation | 21 PlantUML-Sichten geprüft/gerendert; gemeinsame Exporte aus 18 Markdown-Quellen; lokale Links, Quelldigests und unveränderte Ablauf-Erklärung geprüft |
+| PDF-Sichtprüfung | Alle Seiten gerendert und visuell geprüft. Seitenzahl und genauer Nachweis stehen in PRUEFUNG.json |
 | Compose-Konfiguration | docker compose config --quiet akzeptiert compose.yaml |
 
 Zusätzlich wurden die neuen Feld- und Feldadditions-Vertragstests mit derselben clang-tidy-Konfiguration geprüft. Der absichtlich ungültige Enumwert ist lokal und begründet als Negativtest ausgenommen. Ein zusätzlicher Analyseversuch der sehr großen Skalierungs-Testdatei wurde nach 120 Sekunden beendet; für diese Datei liegt kein vollständiger clang-tidy-Nachweis vor. Ihre Compiler-, Laufzeit- und Sanitizerprüfungen bestehen.
 
 Die Speicherprüfung ergänzt die Lebensdauertests, ist aber kein allgemeiner Beweis der Race-Freiheit. ThreadSanitizer wurde nicht ausgeführt. Lokale maschinenbezogene Buildprotokolle und heruntergeladene Toolchains werden nicht versioniert.
 
-## Kontrollierter Release-Vergleich
+## Historischer Release-Vergleich aus 0.5.0
 
-Drei native Release-Läufe auf diesem Windows-Entwicklungsrechner, LLVM-MinGW/Clang 23.1.6, C++17. Median der mittleren Dauer je Update: 1.44 Mikrosekunden bei 10 Feldern, 6.65 bei 100 Feldern und 162.11 bei 1.000 Feldern. Je Lauf 100 Updates, 1.000 registrierte Entitäten und 2.000 Bindungen; alle Felder der Zielbeiträge befüllt. Jeder Lauf bestätigt 100 Projektionen und 200 betrachtete Bindungen. Rohwerte stehen in [validation.json](validation.json).
+Drei native Release-Läufe aus Version 0.5.0 auf diesem Windows-Entwicklungsrechner, LLVM-MinGW/Clang 23.1.6, C++17. Median der mittleren Dauer je Update: 1.44 Mikrosekunden bei 10 Feldern, 6.65 bei 100 Feldern und 162.11 bei 1.000 Feldern. Je Lauf 100 Updates, 1.000 registrierte Entitäten und 2.000 Bindungen; alle Felder der Zielbeiträge befüllt. Jeder Lauf bestätigt 100 Projektionen und 200 betrachtete Bindungen. Rohwerte stehen in [validation.json](validation.json). Diese Zeiten wurden für 0.6.0 nicht neu erhoben; dessen Skalierungsfixtures prüfen Funktion und Indexzählungen.
 
 Die Zeit umfasst Befüllen, Kopieren, Validieren, Speichern, Projizieren, Vergleichen und die synchrone Testsenke. Aufbau und Quellenfallback sind nicht zeitgemessen. Nur eine Entität wird aktiv geändert. Die Ergebnisse sind lokale Vergleichswerte ohne Latenzgarantie und kein Debian-/SEN-/GUI-Lastnachweis; Ablauf und Grenzen beschreibt [SCALING.md](docs/SCALING.md).
 
@@ -64,4 +70,4 @@ Nur der ausdrücklich gewählte Conan-Buildweg benötigt ein passendes Remote. D
 
 ## Umfang
 
-Implementiert sind technischer Qt-Backend-Unterbau und ein davon separat prüfbarer Qt-/SEN-freier Datenkern mit Quellenbeiträgen, erzeugten Motion-/VehicleSystems-Verträgen und feldweiser Projektion. Fachlicher Runtime-Transport, SEN 0.7.1, Produkt-FOMs, automatische Objektdiscovery, Szenariokatalog, Schreibaufträge und GUI bleiben nachfolgende Integrationsschritte.
+Implementiert sind technischer Qt-Backend-Unterbau, separat prüfbarer Qt-/SEN-freier Datenkern mit Quellenbeiträgen und Projektion sowie getrennte Beobachtungs-/Planungsansicht und eigener JSON-Katalogadapter. Der Katalog verwendet QtCore intern und liefert ausschließlich eigene Werte. Fachlicher Runtime-Transport, SEN 0.7.1, Produkt-FOMs, automatische Objektdiscovery, Schreibaufträge und GUI bleiben nachfolgende Integrationsschritte.

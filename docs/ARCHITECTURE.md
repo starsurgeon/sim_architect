@@ -1,12 +1,14 @@
 # Architektur: quellenunabhängige Anwendung, explizite Session-Steuerung
 
-Implementierungsstand 0.5.0; Dokumentation 08.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
+Implementierungsstand 0.6.0; Dokumentation 08.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
 
 ## Fachliche Ausrichtung der nächsten Schritte
 
 [DOMAIN_MODEL.md](DOMAIN_MODEL.md) und [USE_CASES.md](USE_CASES.md) bilden den fachlichen Arbeitsentwurf. Die Modellierung beginnt bei Beobachtung, Erzeugungsanforderung und den getrennten Bewegungsaktionen Zielvorgabe sowie direkte Zustandssetzung. Daraus werden eigene Verträge und Adapteranforderungen abgeleitet. Quellenlesestand, Planung, Benutzerabsicht und beobachtete Wirkung haben unterschiedliche Rollen.
 
 Der vorhandene Code ist die technische Grundlage und ein Projektionsprototyp. Die neuen Auftragsfälle und fachlichen Abnahmeszenarien sind noch nicht implementiert. [ADR 0006](adr/0006-domain-driven-contracts.md) ordnet die Weiterverwendung der Infrastruktur und die gezielte Überarbeitung der Modelle ein.
+
+Der Beobachtungs-/Planungsschnitt B-01/B-02 ist seit 0.6.0 implementiert. [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md) beschreibt MotionWorkspace, JSON-Katalogadapter, eigene Fachwerte und den Nachweis einer Feldaddition ohne Parser-/Storeänderung. Weitere Auftragsfälle bleiben Entwurf.
 
 ## Ausgangslage und Anforderungen
 
@@ -75,7 +77,7 @@ SEN-Proxies, FOM-Klassen und geliehene Busreferenzen bleiben im Integrationsadap
 
 Der eigene Präsentationsvertrag bietet bereits aufbereitete Bewegungsansichten und Änderungsbenachrichtigungen an. Benutzerabsichten folgen später. Der Qt-Präsentationsadapter überträgt diese in GUI-Modelle im GUI-Thread. QML bekommt weder Backend-Sessions noch SEN-Objekte. Benutzerbefehle durchlaufen dieselben architektonischen Grenzen in Gegenrichtung, mit eigenen typisierten Auftrags- und Ergebnisverträgen.
 
-Weitere Fachpfade, der lokale Szenariokatalog, SEN 0.7.1, automatische Objektdiscovery und QML sind **geplant**. Die fachliche Probe implementiert eine erste Mehrquellenprojektion; die Qt-Probe prüft weiterhin den technischen Backend-Vertrag.
+Weitere Fachpfade, SEN 0.7.1, automatische Objektdiscovery und QML sind **geplant**. Der lokale JSON-Katalog und die getrennte Beobachtungs-/Planungsansicht sind seit 0.6.0 implementiert. Die Motion-Probe zeigt Mehrquellenprojektion; die Szenarioprobe zeigt B-01/B-02. Die Qt-Probe prüft weiterhin den technischen Backend-Vertrag.
 
 ## Technische Referenzen
 

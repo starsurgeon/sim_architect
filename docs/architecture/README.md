@@ -1,12 +1,13 @@
 # Architekturunterlagen: Implementierung und Zielbild
 
-Implementierungsstand 0.5.0; Dokumentation 08.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
+Implementierungsstand 0.6.0; Dokumentation 08.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
 
 ## Gemeinsame Gesamtbeschreibung
 
 [Offline-HTML](SIM_Architektur_UML.html) und [PDF](SIM_Architektur_UML.pdf) enthalten dieselben fachlichen Quellen. Teil A enthält den fachlichen Arbeitsentwurf mit [Fachmodell](../DOMAIN_MODEL.md), [Anwendungsfällen](../USE_CASES.md) und ADR 0006. Teil B beschreibt den implementierten Backend-Unterbau und Bewegungsdatenkern einschließlich Glossar, Ablauf, Anforderungen, Entscheidungen und Migration. Teil C beschreibt das geplante fachliche Gesamtzielbild.
 
-- Sichten 18-20: fachlicher Arbeitsentwurf zur Vertragsableitung, Beobachtung/Planung und Auftragswirkung; neue Fälle noch nicht implementiert.
+- Sichten 18 und 20: fachlicher Arbeitsentwurf zur Vertragsableitung und Auftragswirkung.
+- Sichten 19 und 21: implementierter Beobachtungs-/Planungsschnitt B-01/B-02; [Umsetzung](../IMPLEMENTATION_STEPS.md).
 - Sichten 01-12: geplante Fachbibliotheken, Datenmodelle, Discovery, Aggregation und GUI.
 - [13: implementierte Qt-Bibliotheken](diagrams/13_qt_packages.svg).
 - [14: implementierte Ereignisse und Session-Abschluss](diagrams/14_qt_events.svg).
@@ -14,7 +15,7 @@ Implementierungsstand 0.5.0; Dokumentation 08.12.2026. Einstieg: [Teameinstieg](
 - [16: implementierter Bewegungsdatenkern ohne Qt](diagrams/16_motion_core.svg).
 - [17: eigene Schemas und gemeinsame Zustandsmechanik](diagrams/17_schema_scaling.svg).
 
-Der [Skalierungsleitfaden](../SCALING.md) erklärt den Feldautorenworkflow und die Umstellung des Kern-SDK auf 0.5.0.
+Der [Skalierungsleitfaden](../SCALING.md) erklärt den Feldautorenworkflow und die Standardmechanik; [IMPLEMENTATION_STEPS.md](../IMPLEMENTATION_STEPS.md) beschreibt die Erweiterung auf 0.6.0 und den notwendigen Neubau der Verbraucher.
 
 Die ursprüngliche Loader-Frage OD-03 ist inzwischen durch [ADR 0002](../adr/0002-qt-plugins-events.md) entschieden. Der Bewegungsdatenkern verwendet bereits eine begrenzte eigene Identitäts-/Auswahlpolitik; allgemeine Produktregeln, SEN-Binding, Zeitkohärenz, Persistenz, Medien und Befehlsbestätigung bleiben offen. Die technischen Test-Ergebnisse sind keine Abnahme dieser Fachpfade.
 

@@ -3,7 +3,8 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
-#include <sim/types/Observation.hpp>
+#include <sim/types/Identity.hpp>
+#include <sim/types/Source.hpp>
 
 namespace sim::presentation
 {

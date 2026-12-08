@@ -1,4 +1,4 @@
-SE-Anwendung: Architektur und Abläufe - Stand 0.5.0 - 08.12.2026
+SE-Anwendung: Architektur und Abläufe - Stand 0.6.0 - 08.12.2026
 
 SIM_Architektur_UML.pdf: Gesamtbeschreibung im A3-Querformat mit Vektordiagrammen.
 SIM_Architektur_UML.html: offline lesbare Gesamtbeschreibung mit eingebetteten SVGs und UML-Quellen.
@@ -7,9 +7,9 @@ Teil A: fachlicher Arbeitsentwurf, drei Anwendungsfälle und ADR 0006; neue Fäl
 Teil B: technischer Unterbau und Bewegungsdatenkern, Begriffe, Ablauf, Anforderungen, Thread-Vertrag und Entscheidungen.
 Teil C: geplantes fachliches Zielbild; keine Zusage bereits implementierter SEN-/FOM-/GUI-Funktionalität.
 
-diagrams/: 20 editierbare PlantUML-Dateien, gemeinsame style.iuml, SVG-Exporte und Statusindex.
+diagrams/: 21 editierbare PlantUML-Dateien, gemeinsame style.iuml, SVG-Exporte und Statusindex.
 Sichten 01-12 sind geplant. Sichten 13-17 beschreiben die implementierte Grundlage.
-Sichten 18-20 ergänzen den fachlichen Arbeitsentwurf.
+Sichten 18 und 20 ergänzen den fachlichen Arbeitsentwurf; 19 und 21 beschreiben den implementierten Beobachtungs-/Planungsschnitt.
 OD-03 (technischer Loader/Plugin-Vertrag) ist durch ADR 0002 entschieden.
 OD-01/02/04/05/06/07 und die konkreten Fachverträge bleiben zu klären.
 

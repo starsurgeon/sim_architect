@@ -27,6 +27,21 @@ for library in allowed:
             if name in headers:
                 dependency = headers[name][0]
                 assert dependency == library or dependency in allowed[library], (library, dependency)
+# Werte und Präsentationsrollen dürfen auch transitiv keinen technischen
+# Quellenumschlag einschließen. Eigene Herkunftskennungen bleiben erlaubt.
+def closure(name, visited=None):
+    visited = set() if visited is None else visited
+    if name not in headers or name in visited:
+        return visited
+    visited.add(name)
+    for dependency in re.findall(r'#include\s*[<"]([^>"]+)[>"]', headers[name][1].read_text(encoding='utf-8')):
+        closure(dependency, visited)
+    return visited
+
+for name in headers:
+    if name.endswith('Values.hpp') or name in {
+            'sim/entities/MotionPlan.hpp', 'sim/presentation/MotionWorkspaceView.hpp'}:
+        assert 'sim/types/Observation.hpp' not in closure(name), name
 cmake = (root / 'CMakeLists.txt').read_text(encoding='utf-8')
 for target in ['sim_types', 'sim_source_api', 'sim_entities', 'sim_presentation_api', 'sim_state', 'sim_application']:
     for dependencies in re.findall(r'target_link_libraries\(' + target + r'\s+([^)]*)\)', cmake):

@@ -24,7 +24,24 @@ Im Dev Container: bash scripts/build.sh, danach ./build/gcc12-debug/bin/sim-scen
 
 ## Schritt 3 Datenkern gezielt ausrichten
 
-Noch offen: technischer Beobachtungsumschlag und wiederverwendbare Feldwerte in getrennten Headern; Katalogabbildung ohne Feldlisten von Hand; Nachweis einer zusätzlichen Standardgröße ohne Änderung an Store, Projektionsmotor oder Katalogparser.
+Implementiert: MotionValues.hpp und VehicleSystemsValues.hpp enthalten wiederverwendbare Fachwerte und Enums. Die bisherigen Motion.hpp-/VehicleSystems.hpp-Header enthalten den Quellenumschlag und behalten die bisherigen Includes nutzbar. Eigene Identität und Simulationszeit liegen in Identity.hpp; Quellenbindung liegt in Observation.hpp. Die Architekturprüfung kontrolliert die Trennung transitiv für Fachwerte, Plan und Workspace-Ansicht.
+
+Die erzeugte Funktion visit_values führt den Katalogadapter über die typisierten Felder. Für die bereits unterstützten Zahlen-/Positionswerte gibt es keine handgeschriebene Feldliste im Parser. Neue Datentypen benötigen bei Bedarf eine ausdrücklich implementierte Konvertierung. Feldbeschreibung, Standardgrenzen, Projektion und Vergleiche entstehen weiter aus dem eigenen Schema.
+
+schema-role-field-addition erweitert eine Kopie des Bewegungsschemas um vertical_speed_mps und den eigenen Ansichtsnamen climb_rate_mps. Derselbe Katalogparser liest einen Planwert 7 m/s, dieselbe Anwendung verarbeitet eine Beobachtung 3 m/s. Die Ansicht zeigt beide Rollen getrennt; die zusätzliche Bereichsregel wird auch für Planung geprüft. Store, Projektionsmotor, Workspace und Parser erhalten für diese Feldaddition keine feldspezifische Codeänderung.
+
+Das Paket hat Version 0.6.0. Beobachtungsansichten tragen nun selbst ihre Laufkennung; der Workspace prüft den verbundenen Kontext. Wegen dieses SDK-Layouts alle Verbraucher neu bauen und find_package(SimBackend 0.6 CONFIG REQUIRED) verwenden.
+
+![Implementierter Beobachtungs- und Planungspfad](architecture/diagrams/21_observation_planning.svg)
+
+| Bibliothek | Verantwortung | Grenze |
+|---|---|---|
+| sim::entities | Eigene Fachwerte, Planungsrolle und eigene Eingangsports | Keine Qt-/SEN-Typen |
+| sim::application | Beobachtungsprojektion und MotionWorkspace | Synchron im geprüften Anwendungsthread |
+| sim::catalog_adapter | Begrenzter JSON-Dateiimport in eigene Planwerte | QtCore ausschließlich privat |
+| sim::presentation_api | Beobachtung und Planung in einer eigenen Ansicht | Kein Quellenobjektschlüssel oder Backend-Zugriff |
+
+Der Katalogimport ersetzt keine fachliche Autoritätsprüfung aller künftigen Quellen. Geprüft sind B-01/B-02 und die vereinbarten Demo-Größen. Weitere UC-01-Regeln sowie Erzeugen, beide Steueraktionen, SEN und QML folgen nach den jeweiligen offenen Entscheidungen.
 
 ## Danach
 

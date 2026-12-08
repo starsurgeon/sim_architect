@@ -2,6 +2,8 @@
 
 Datum 08.12.2026. Status: Vorgehen mit dem Benutzer vereinbart; fachliche Vertragsregeln als Arbeitsentwurf. Grundlage ist die implementierte Version 0.5.0. Diese Entscheidung ergänzt ADR 0004 und ADR 0005.
 
+Fortschreibung 0.6.0: Der erste Beobachtungs-/Planungsschnitt B-01/B-02 ist umgesetzt und geprüft; die weiteren Auftragsfälle bleiben Entwurf. [IMPLEMENTATION_STEPS.md](../IMPLEMENTATION_STEPS.md) beschreibt die beauftragten Schritte 1–3.
+
 ## Kontext
 
 Der technische Prototyp klärt Qt-Plugins, Threading, Lebensdauer und die Skalierung typisierter Quellenbeiträge. Eigene Typen schaffen eine Integrationsgrenze. Ihre bislang am Datenempfang ausgerichtete Struktur definiert jedoch noch keine ausreichenden fachlichen Anwendungsfälle.

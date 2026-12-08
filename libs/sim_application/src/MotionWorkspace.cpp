@@ -38,7 +38,8 @@ try
 {
   // Der bestehende Beobachtungsport verlangt synchrone, nicht werfende
   // Callbacks im Anwendungsthread. Eine Verletzung ist ein Programmierfehler.
-  if (thread_ != std::this_thread::get_id() || notifying_ || view.entity.value.empty() || view.revision == 0)
+  if (thread_ != std::this_thread::get_id() || notifying_ || view.run != run_ || view.entity.value.empty() ||
+      view.revision == 0)
   {
     std::terminate();
   }

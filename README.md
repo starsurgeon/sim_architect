@@ -1,14 +1,14 @@
 # SIM Backend – Qt-Plugins und Ereignisse
 
-Stand 0.5.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern. 0.5.0 reduziert den Pflegeaufwand durch eigene Feldschemas und gemeinsame Zustandsmechanik mit gezielter Projektion.
+Stand 0.6.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern. 0.5.0 reduziert den Pflegeaufwand durch eigene Feldschemas und gemeinsame Zustandsmechanik mit gezielter Projektion.
 
 Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die neue Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. SEN-Anbindung, fachlicher Runtime-Transport, Produkt-/FOM-Abbildung und GUI folgen schrittweise.
 
-Der aktuelle Fortschritt der beauftragten Schritte steht in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md). Die Gesamtbeschreibung dokumentiert den Fachentwurf auf Grundlage 0.5.0.
+Der aktuelle Fortschritt der beauftragten Schritte steht in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md). Die Gesamtbeschreibung unterscheidet den fachlichen Entwurf und den umgesetzten Beobachtungs-/Planungsschnitt 0.6.0.
 
 ## Fachliche Ausrichtung
 
-Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](docs/USE_CASES.md) führen die nächsten Schritte: Beobachten, Erzeugen anfordern sowie Bewegung durch Zielvorgabe oder direkte Zustandssetzung ändern. Die neuen Fälle sind als Entwurf gekennzeichnet. Die technische Grundlage 0.5.0 bleibt der Implementierungsstand.
+Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](docs/USE_CASES.md) führen die nächsten Schritte: Beobachten, Erzeugen anfordern sowie Bewegung durch Zielvorgabe oder direkte Zustandssetzung ändern. B-01/B-02 sind in 0.6.0 implementiert: Live-Beobachtung und Katalogplanung bleiben auch bei Quellenverlust getrennt. Erzeugen und die beiden Steueraktionen bleiben Entwurf.
 
 ## Bibliotheken
 
@@ -17,10 +17,11 @@ Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](do
 | sim::types | Eigene IDs, Epoch und Sequenztypen | C++17 |
 | sim::source_api | Eigene Wertnachrichten, Sink, Session und Factory | types, C++17 |
 | sim::qt_plugin_api | Dünne Registrierung des C++-Factory-Interfaces bei Qt | source_api, QtCore |
-| sim::entities | Typisierte Bewegungsbeobachtungen und Fachport | types, C++17 |
+| sim::entities | Eigene Fachwerte, Beobachtungen, Planung und Fachports | types, C++17 |
 | sim::state | Geprüfte Quellenbeiträge und Bindungslebensdauer | entities, C++17 |
 | sim::presentation_api | Eigene Bewegungsansichten und Benachrichtigungsport | entities, C++17 |
-| sim::application | Zuordnung, Feldauswahl und Projektion | Eigene Verträge, State und C++-Threadprüfung |
+| sim::application | Zuordnung, Feldauswahl, Projektion und getrennte Planungsansicht | Eigene Verträge, State und C++-Threadprüfung |
+| sim::catalog_adapter | Begrenzter JSON-Dateiimport in eigene Planwerte | entities; QtCore ausschließlich privat |
 | sim::qt_runtime | PluginCatalog, BackendSessionController, Threads und QueuedEventChannel für begrenzte Zustellung | Eigene Verträge, QtCore |
 | sim_backend_test | Ladbares Test-Plugin mit eigenem Datenquellen-Thread | Eigene Verträge, QtCore, Threads |
 
@@ -143,4 +144,4 @@ Der Container installiert fest gepinnte KDevelop-Qt-Printer und lädt sie für G
 
 Der eigene Bewegungsdatenkern ist ohne Qt und SEN baubar. Die technische Backend-Runtime verwendet weiterhin QtCore ohne Qt Quick. Ein späterer Qt-Präsentationsadapter überträgt die eigenen Ansichten in GUI-Modelle. Benutzerbefehle erhalten eigene Verträge. SourceStatus und Diagnostic sind keine Flugzeug-, Wetter- oder Kommunikationsdaten.
 
-Der PluginCatalog kann Metadaten ohne Instanziierung lesen. Automatische Auswahl anhand entdeckter SEN-Objekte, Suchpfade und produktbezogene FOM-Capabilities sind noch nicht implementiert. Die [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md) wurde vollständig aktualisiert: Teil A beschreibt den fachlichen Arbeitsentwurf mit Sichten 18-20. Teil B und Sichten 13-17 beschreiben die implementierte Grundlage; Teil C und Sichten 01-12 das geplante Gesamtzielbild.
+Der PluginCatalog kann Metadaten ohne Instanziierung lesen. Automatische Auswahl anhand entdeckter SEN-Objekte, Suchpfade und produktbezogene FOM-Capabilities sind noch nicht implementiert. Die [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md) wurde vollständig aktualisiert: Teil A enthält den fachlichen Entwurf mit Sichten 18/20 und den bereits implementierten Beobachtungsablauf in Sicht 19. Teil B und Sichten 13-17, 19 und 21 beschreiben die implementierte Grundlage; Teil C und Sichten 01-12 das geplante Gesamtzielbild.

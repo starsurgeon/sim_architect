@@ -1,8 +1,8 @@
 {
   "title": "UML Architektur einer quellenunabhängigen SE Anwendung",
-  "version": "Zielbild 1.3 / Implementierungsstand 0.5.0",
+  "version": "Zielbild 1.3 / Implementierungsstand 0.6.0",
   "date": "07.12.2026",
-  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Der fachliche Arbeitsentwurf vom 08.12.2026 konkretisiert Begriffe und Anwendungsfälle in Teil A und Sichten 18-20. Die technische Grundlage 0.5.0 steht in Teil B und Sichten 13-17.",
+  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Der fachliche Arbeitsentwurf vom 08.12.2026 konkretisiert Begriffe und Anwendungsfälle in Teil A und Sichten 18-20. Die technische Grundlage 0.6.0 steht in Teil B und Sichten 13-17 sowie 19 und 21.",
   "views": [
     {
       "id": "01_context",
@@ -396,7 +396,7 @@
     [
       "3",
       "Headless-Anwendung mit Testquelle",
-      "Nächster kleiner Schnitt: beobachtete Live-Bewegung und Katalogplanung getrennt projizieren; B-01/B-02 prüfen. Die bestehende Qt-freie Motion-Probe bleibt ein mechanisches Referenzbeispiel."
+      "B-01/B-02 sind mit getrennten Live-Beobachtungen und JSON-Katalogplanung in 0.6.0 implementiert. Der Benutzer hat die aktuelle Umsetzung auf Schritte 1-3 begrenzt; SEN-Unterlagen folgen für Schritt 4."
     ],
     [
       "4",

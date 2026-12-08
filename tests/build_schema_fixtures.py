@@ -3,8 +3,10 @@
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sys
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("models", ROOT / "scripts/generate_models.py")
@@ -62,7 +64,8 @@ def main():
     extended["view_fields"].append({"name": "climb_rate_mps", "source": "vertical_speed_mps"})
     path = output / "extended_motion.json"
     path.write_text(json.dumps(extended), encoding="utf-8")
-    models.generate([path], output / "extension")
+    formatter = os.environ.get("CLANG_FORMAT") or shutil.which("clang-format-23") or shutil.which("clang-format")
+    models.generate([path], output / "extension", formatter)
 
 
 if __name__ == "__main__":

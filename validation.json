@@ -1,26 +1,26 @@
 {
-  "date": "2026-12-07",
-  "stage": "0.5.0: own field schemas, generated typed contracts, shared source/projection engine and indexed updates",
+  "date": "2026-12-08",
+  "stage": "0.6.0: separate observation/planning contracts, local JSON catalog, shared domain values and generated typed field mapping",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
   "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "native_tests": "14/14 full suites, 11/11 Release core suites; existing 79 motion and 54 backend checks retained; schema addition, mixed fields, scaling and real GDB/MI checks passed",
-  "sanitizers": "0.5.0 core-only ASan + UBSan build: 11/11 suites including 10/100/1000 mixed-field models passed; no reported findings. Technical Qt backend sanitizer evidence from 0.2 is historical",
-  "cmake_package_consumer": "0.5.0 fresh core-only install; independent find_package(SimBackend 0.5) consumer executed with Qt discovery disabled",
+  "native_tests": "19/19 full suites passed; existing 79 motion and 54 backend checks retained; B-01/B-02, catalog import, schema role field addition and real GDB/MI checks passed",
+  "sanitizers": "0.6.0 core-only ASan + UBSan: 13/13 suites passed including workspace and 10/100/1000 mixed-field models; no reported findings. Qt catalog parser not sanitizer-tested; technical Qt backend evidence from 0.2 is historical",
+  "cmake_package_consumer": "0.6.0 fresh core-only install and independent find_package(SimBackend 0.6) consumer with Qt discovery disabled; fresh full install and independent application/catalog consumer using own public headers; installed scenario probe passed",
   "tooling": {
     "llvm_major": 23,
     "format": "passed; original configuration unchanged",
-    "tidy": "passed: 6 production TUs; no visible project diagnostics",
-    "clangd": "passed: 6 production TUs; 0 errors",
-    "additional_contract_tests": "FieldTests.cpp and SchemaExtensionTests.cpp passed; deliberate invalid enum value has a local explained NOLINT",
+    "tidy": "passed: 9 production TUs; no visible project diagnostics",
+    "clangd": "passed: 9 production TUs; 0 errors",
+    "additional_contract_tests": "RoleContracts, MotionWorkspaceTests, CatalogTests and CatalogExtensionTests checked with project configuration; historical FieldTests and SchemaExtensionTests clean; deliberate invalid enum value has a local explained NOLINT",
     "large_scaling_test_analysis": "additional clang-tidy run timed out at 120 seconds; not claimed as a complete lint pass; compiler/runtime/ASan/UBSan tests passed"
   },
   "compose_config": "passed",
   "linux_gcc12_container": "not executed: agent WSL/Docker access denied",
   "conan_qt_resolution": "ConanCenter qt/6.11.2 recipe: HTTP 404; optional internal recipe route retained",
-  "sen_adapter": "next increment; not implemented",
+  "sen_adapter": "deferred: user limited implementation to steps 1-3; SEN/SE information pending",
   "qt_source_builder": "passed natively with existing official source/archive cache; pinned SHA-256 verified",
   "default_qt_provider": "installed SDK; no Conan invocation",
   "qt_pretty_printers": {
@@ -38,8 +38,8 @@
     "linux_attach": "not executed from this session"
   },
   "documentation": {
-    "uml_sources": 20,
-    "pdf_pages": 58,
+    "uml_sources": 21,
+    "pdf_pages": 60,
     "plantuml_version": "1.2025.10",
     "checks": [
       "local links",
@@ -50,7 +50,7 @@
       "exact explanation found in PDF"
     ],
     "reviewed_on": "2026-12-08",
-    "markdown_sources": 17
+    "markdown_sources": 18
   },
   "motion_core": {
     "cpp_only_build": true,
@@ -59,7 +59,7 @@
     "aggregation": "field-wise: availability, configured priority, lexical source/object tie-break",
     "transport": "synchronous typed domain port; Qt-runtime integration is a later step",
     "presentation": "owned snapshots and synchronous change notifications",
-    "source_simulation": "two deterministic scripted sources; no actual catalog or SEN adapter"
+    "source_simulation": "deterministic live test source plus actual local JSON scenario catalog for B-01/B-02; no SEN adapter"
   },
   "based_on_user_commit": "07860384bbaa3b19cbd41faebbb30ea3f9b547da",
   "schema_scaling": {
@@ -160,26 +160,25 @@
       "10": 1.44,
       "100": 6.65,
       "1000": 162.11
-    }
+    },
+    "version": "0.5.0 historical timing evidence; 0.6.0 reruns functional/index checks without new timing claim"
   },
   "domain_design": {
     "date": "2026-12-08",
-    "status": "working draft; no new runtime functionality",
-    "implementation_base": "075c649",
-    "user_confirmed": "Target requests and direct state setting are separate operations",
+    "status": "steps 1-3 implemented; B-01/B-02 passed; remaining use cases are working draft",
+    "user_confirmed": "Target requests and direct state setting are separate operations; future first quantities: course over ground, ground speed, altitude MSL",
     "use_cases": [
       "Observe existing object",
       "Request object creation",
       "Change motion: target request or direct state setting"
     ],
     "future_acceptance_scenarios": {
-      "observe": 6,
+      "observe": 4,
       "create": 6,
       "motion": 10
     },
-    "next_slice": "B-01/B-02: separate observed live motion and catalog planning; retain stale observation after source loss",
+    "next_slice": "step 4: actual SE capability mapping and read-only SEN adapter after SEN/SE package and binding information is supplied",
     "open_decisions": [
-      "F-01",
       "F-02",
       "F-03",
       "F-04",
@@ -187,11 +186,21 @@
       "F-06"
     ],
     "checks": [
-      "20 PlantUML views syntax-checked and rendered",
-      "58 PDF pages rendered, text-checked and visually inspected",
-      "129 local documentation links and standalone HTML checked",
-      "3 focused CTest checks passed: architecture, documentation, schema-consistency",
-      "Runtime code, schemas and Clang configuration unchanged"
+      "21 PlantUML views syntax-checked and rendered",
+      "60 PDF pages rendered, text-checked and visually inspected",
+      "Local documentation links and standalone HTML checked",
+      "19 full CTest suites and 13 core sanitizer suites passed",
+      "Generated typed field visitor tested with an additional planning/observation field",
+      "Original .clang-format and technical Qt plugin contract unchanged"
+    ],
+    "implementation_version": "0.6.0",
+    "step_commits": {
+      "step_1": "87d35c8",
+      "step_2": "1d40056"
+    },
+    "implemented_acceptance_scenarios": [
+      "B-01",
+      "B-02"
     ]
   }
 }

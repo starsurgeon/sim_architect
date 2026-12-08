@@ -1,6 +1,6 @@
 # Bewegungsdatenkern: Verträge, Beiträge und Präsentationsansichten
 
-Stand 0.5.0, 07.12.2026. Der seit 0.4.0 vorhandene Fachpfad beschreibt einen Qt-/SEN-freien Datenkern. Seit 0.5.0 entstehen Standardmechanik und Verträge aus eigenen [Feldschemas](SCALING.md); die folgenden fachlichen Regeln gelten weiterhin. Zwei deterministische Testquellen beliefern dieselbe Entität. Eine Konsolenprobe und Vertragstests prüfen die Zusammenführung.
+Stand 0.6.0, 08.12.2026. Der seit 0.4.0 vorhandene Fachpfad beschreibt einen Qt-/SEN-freien Datenkern. Seit 0.5.0 entstehen Standardmechanik und Verträge aus eigenen [Feldschemas](SCALING.md); die folgenden fachlichen Regeln gelten weiterhin. Zwei deterministische Testquellen beliefern dieselbe Entität. Eine Konsolenprobe und Vertragstests prüfen die Zusammenführung.
 
 Der [fachliche Arbeitsentwurf](DOMAIN_MODEL.md) ordnet diesen implementierten Prototyp ein. Neue Anwendungsfälle und ihre Regeln werden vor weiterer Generierung aus der Fachlichkeit abgeleitet. Die bisherigen Quellen-/Auswahlregeln sind dadurch keine allgemeine Produktpolitik.
 
@@ -108,7 +108,7 @@ ctest --test-dir build/core-debug --output-on-failure
 ./build/core-debug/bin/sim-motion-probe
 ~~~
 
-Die normalen Qt-Presets bleiben verfügbar. Der Kernexport kann mit `find_package(SimBackend 0.5 CONFIG REQUIRED)` und `sim::application` konsumiert werden. Bei einer Kerninstallation ohne Qt bleiben die Qt-Targets ausgeschlossen.
+Die normalen Qt-Presets bleiben verfügbar. Der Kernexport kann mit `find_package(SimBackend 0.6 CONFIG REQUIRED)` und `sim::application` konsumiert werden. Bei einer Kerninstallation ohne Qt bleiben die Qt-Targets ausgeschlossen.
 
 ## Grenzen und nächste Integration
 

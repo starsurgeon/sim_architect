@@ -1,24 +1,25 @@
 {
   "document": "SE-Anwendung: Architektur und Abläufe",
-  "implementation_version": "0.5.0",
+  "implementation_version": "0.6.0",
   "target_model_version": "1.3",
   "date": "2026-12-08",
-  "pdf_pages": 58,
-  "uml_diagrams": 20,
+  "pdf_pages": 60,
+  "uml_diagrams": 21,
   "plantuml_version": "1.2025.10",
   "checks": [
-    "20 PlantUML sources syntax-checked and rendered as SVG",
-    "17 Markdown documents and target-model.json rendered into common HTML/PDF",
-    "All 58 PDF pages text-checked, rendered by Poppler and visually inspected",
-    "Detailed review of domain roles, three use cases, separate target/direct-set operations, command knowledge and observation evidence",
-    "22 future acceptance scenarios have unique IDs and are explicitly marked as not implemented",
+    "21 PlantUML sources syntax-checked and rendered as SVG",
+    "18 Markdown documents and target-model.json rendered into common HTML/PDF",
+    "All 60 PDF pages text-checked, rendered by Poppler and visually inspected",
+    "Implemented observation/planning pipeline, contracts, catalog parsing and schema extension explained",
+    "B-01/B-02 passed; remaining 20 acceptance scenarios explicitly marked as future design",
     "Exact requested technical event-flow explanation retained in extracted PDF text",
     "Local links, obsolete terminology, source/output digests and standalone HTML checked",
-    "3 focused CTest checks passed: architecture, documentation and schema consistency; runtime code unchanged"
+    "19 full CTest suites and 13 core ASan/UBSan suites passed; independent installed core and application/catalog consumers passed"
   ],
   "decided": [
     "OD-03: Qt plugins with own C++ interfaces and compatible SDK (ADR 0002)",
-    "Separate target requests and direct state-setting operations required by the user; ADR 0006 records the domain-first approach"
+    "Separate target requests and direct state-setting operations required by the user; ADR 0006 records the domain-first approach",
+    "F-01 for first prototype: course over ground, ground speed, altitude MSL"
   ],
   "open_decisions": [
     "OD-01",
@@ -27,7 +28,6 @@
     "OD-05",
     "OD-06",
     "OD-07",
-    "F-01",
     "F-02",
     "F-03",
     "F-04",
@@ -37,8 +37,8 @@
   "limitations": [
     "No Debian/WSL/Docker execution from this agent session",
     "Motion core and technical Qt backend are independent executable test slices; domain runtime/GUI bridge is a later step",
-    "No actual SEN adapter or local catalog; no write commands implemented",
+    "Local JSON catalog and planning view implemented; no actual SEN adapter or write commands",
     "No framework release approval implied",
-    "New domain contracts and use-case acceptance scenarios are draft designs, not implemented or executable domain tests"
+    "Only B-01/B-02 of the use-case acceptance scenarios implemented; step 4/5 deferred until SEN/SE information is supplied"
   ]
 }

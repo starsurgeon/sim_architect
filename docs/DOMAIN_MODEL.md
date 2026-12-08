@@ -1,6 +1,6 @@
 # Fachmodell und fachliche Verantwortlichkeiten
 
-Stand 08.12.2026. **Fachlicher Arbeitsentwurf** über der implementierten technischen Grundlage 0.5.0. Der Benutzer hat zwei getrennte Bewegungsaktionen bestätigt: Zielwerte anfordern und den aktuellen Zustand direkt setzen. Die folgenden Vertragsregeln sind Entwurfsvorschläge für die gemeinsame fachliche Prüfung. Die in [USE_CASES.md](USE_CASES.md) beschriebenen Abläufe sind noch nicht implementiert.
+Stand 08.12.2026. **Fachlicher Arbeitsentwurf** über der in 0.6.0 erweiterten technischen Grundlage. Der Benutzer hat zwei getrennte Bewegungsaktionen bestätigt: Zielwerte anfordern und den aktuellen Zustand direkt setzen. Die folgenden Vertragsregeln sind Entwurfsvorschläge für die gemeinsame fachliche Prüfung. B-01/B-02 aus [USE_CASES.md](USE_CASES.md) sind in 0.6.0 implementiert und geprüft; weitere Abläufe bleiben Entwurf. Der aktuelle Codezuschnitt steht in [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md).
 
 ## Zweck und fachliche Grenze
 
@@ -96,8 +96,8 @@ Eine fehlende Ergebnisfunktion des Backends wird als begrenzte Bestätigungsmög
 | Vorhandener Baustein | Fachliche Einordnung und nächster Umgang |
 |---|---|
 | Qt-Runtime, Plugins und QueuedEventChannel | Technischer Unterbau für Ausführung und Wertzustellung; bestehende Thread-/Shutdown-Nachweise weiterverwenden |
-| MotionObservation | Eigener Eingangsvertrag für Quellenbeiträge. Sein technischer Umschlag wird bei der späteren Zuordnung der Header von fachlichen Werttypen getrennt. |
-| MotionState | Vorläufiger beobachteter Bewegungslesestand. Bedeutung und Zusammengehörigkeit seiner Größen fachlich überprüfen. |
+| MotionObservation | Eigener Eingangsvertrag für Quellenbeiträge. Der technische Umschlag und wiederverwendbare Fachwerte liegen seit 0.6.0 in getrennten Headern. |
+| MotionState | Gemeinsame Fachwerte für Beobachtung und Planung; die Rolle liegt im jeweiligen Nachrichtentyp. Weitere Zusammenführungsregeln bleiben fachlich zu bestimmen. |
 | ContributionStore | Mechanik der Quellenbeiträge und Bindungslebensdauer; keine fachliche Autorität über die SE und keine allgemeine Auftragsverwaltung |
 | MotionApplication und ProjectionEngine | Aktuell Projektion von Quellenbeiträgen. Neue Anwendungsfälle benötigen zusätzliche explizite Fachregeln und Ports; der Klassenname allein stellt diese noch nicht bereit. |
 | VehicleSystems-Schema | Typ-/Erweiterbarkeits-Fixture. Die fachliche Gruppierung von Lichtern, Fahrwerk, Rufzeichen und Besatzung wird daraus nicht verbindlich abgeleitet. |
@@ -105,21 +105,21 @@ Eine fehlende Ergebnisfunktion des Backends wird als begrenzte Bestätigungsmög
 
 Die fachlichen Bereiche können in den vorhandenen beziehungsweise geplanten Fachbibliotheken wie `sim::entities`, `sim::environment` und `sim::communications` wachsen. `sim::application` setzt Anwendungsfälle um; `sim::state` verwaltet Beiträge und Lesestände. Die konkrete Ablage neuer Ports wird beim jeweiligen Implementierungsschritt festgelegt. Eine zusätzliche universelle Domain-Bibliothek mit allen Fachbereichen ist hier nicht beschlossen.
 
-## Offene fachliche Entscheidungen
+## Fachlicher Entscheidungsstand
 
 | ID | Vor einer entsprechenden Implementierung zu klären |
 |---|---|
-| F-01 | Welche Richtungs-, Geschwindigkeits- und Höhenbegriffe unterstützen Zielvorgabe und direkte Zustandssetzung jeweils? |
+| F-01 | Für den Prototyp vereinbart: Kurs über Grund, Geschwindigkeit über Grund und Höhe über MSL. Weitere Bezugsgrößen benötigen eigene explizite Verträge. |
 | F-02 | Welche Beobachtungsquellen sind je Zustandsgruppe maßgeblich; welche Altersschwellen und Kohärenzregeln gelten? |
 | F-03 | Wer erteilt die Steuerzuständigkeit, wie lange gilt sie und wie wird ihr Verlust wirksam? |
 | F-04 | Welche Produktoperationen und Bestätigungen unterstützt die reale SE für Erzeugen, Zielsetzen und direktes Setzen? Welche Korrelation und Idempotenz sind möglich? |
 | F-05 | Welche konfigurierten Zeitgrenzen, Ergebnisreihenfolgen und Wirkungsnachweise gelten je Operation? Zielerreichung benötigt gegebenenfalls Toleranz und Haltezeit. |
 | F-06 | Welche Änderung einer Zustandsgruppe muss die SE gemeinsam ausführen können? Wie werden konkurrierende und bereits übergebene Aufträge behandelt? |
 
-Die beiden getrennten Bewegungsaktionen sind als Anforderung bestätigt. Der offene Größenbezug F-01 betrifft ihre fachlich präzise Ausprägung. Fehlende Produktkenntnis wird nicht durch Annahmen über SEN- oder FOM-Schreibfunktionen ersetzt.
+Die beiden getrennten Bewegungsaktionen sind als Anforderung bestätigt. Die Größen aus F-01 sind für den Prototyp vereinbart; die reale Produktunterstützung aus F-04 bleibt zu klären. Fehlende Produktkenntnis wird nicht durch Annahmen über SEN- oder FOM-Schreibfunktionen ersetzt.
 
 ## Nächster kleiner Implementierungsschritt
 
-Zuerst wird UC-01 aus [USE_CASES.md](USE_CASES.md) mit einem beobachteten Live-Wert und einer davon getrennten Katalogvorgabe umgesetzt. Die Referenzprobe soll nach Live-Ausfall die letzte Beobachtung als veraltet und die Planung weiterhin separat zeigen. Dafür reichen eigene kleine Vertragsbeispiele und eine Testquelle; zusätzliche Threads sind nicht erforderlich.
+UC-01 aus [USE_CASES.md](USE_CASES.md) ist für B-01/B-02 mit einem beobachteten Live-Wert und einer davon getrennten Katalogvorgabe umgesetzt. Die Referenzprobe zeigt nach Live-Ausfall die letzte Beobachtung als veraltet und die Planung weiterhin separat. Dafür reichen eigene kleine Vertragsbeispiele und eine Testquelle; zusätzliche Threads sind nicht erforderlich.
 
 Dieser Schnitt prüft Identität, fachliche Informationsrollen, Quellenverlust und eine unabhängige Ansicht. Er führt keine allgemeine Befehlsplattform ein. Nach Festlegung der jeweiligen offenen Punkte werden Erzeugen sowie beide Bewegungsaktionen schrittweise ergänzt. Die bisherigen technischen und generischen Vertragstests bleiben als Nachweise ihres ursprünglichen Umfangs bestehen.

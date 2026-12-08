@@ -1,8 +1,9 @@
 // Erzeugt aus dem eigenen Schema. Änderungen in schemas/ pflegen.
 #ifndef SIM_GENERATED_MOTIONVIEW_HPP
 #define SIM_GENERATED_MOTIONVIEW_HPP
-#include <sim/entities/Motion.hpp>
+#include <sim/entities/MotionValues.hpp>
 #include <sim/presentation/PresentedValue.hpp>
+#include <sim/types/Identity.hpp>
 #include <vector>
 
 namespace sim::presentation
@@ -16,6 +17,7 @@ struct EntityMotionView
   PresentedValue<double> altitude_msl_m;
   PresentedValue<double> course_over_ground_deg;
   PresentedValue<double> ground_speed_mps;
+  std::string run;
 };
 
 class IMotionViewReader

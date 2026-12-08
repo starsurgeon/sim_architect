@@ -71,7 +71,8 @@ public:
   using Sink = typename Schema::Sink;
 
   ProjectionEngine(std::string run, std::shared_ptr<Sink> receiver)
-    : store_(std::move(run))
+    : run_(run)
+    , store_(std::move(run))
     , sink_(std::move(receiver))
   {
     if (!sink_)
@@ -104,6 +105,7 @@ public:
     }
     View view{};
     view.entity = entity;
+    view.run = run_;
     view.label = label;
     view.revision = 1;
     views_.emplace(entity.value, view);
@@ -233,6 +235,7 @@ private:
   }
 
   std::thread::id thread_ = std::this_thread::get_id();
+  std::string run_;
   state::ContributionStore<Observation, typename Schema::Rules> store_;
   std::shared_ptr<Sink> sink_;
   std::map<std::string, View> views_;

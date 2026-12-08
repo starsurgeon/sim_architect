@@ -33,6 +33,14 @@ struct MotionRules
     },
   };
 
+  template <class Visitor> static void visit_values(MotionState& value, Visitor visit)
+  {
+    visit("position_wgs84", value.position_wgs84);
+    visit("altitude_msl_m", value.altitude_msl_m);
+    visit("course_over_ground_deg", value.course_over_ground_deg);
+    visit("ground_speed_mps", value.ground_speed_mps);
+  }
+
   static bool valid_values([[maybe_unused]] const MotionState& value) noexcept
   {
     if (value.position_wgs84 && (!types::valid_position(*value.position_wgs84)))

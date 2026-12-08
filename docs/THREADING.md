@@ -1,6 +1,6 @@
 # Thread-Vertrag, Reihenfolge und Shutdown
 
-Stand 0.5.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
+Stand 0.6.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
 
 ## Zuständigkeiten
 
@@ -65,6 +65,6 @@ Laden und Metadatenprüfung melden Fehler synchron. Fehler beim Erzeugen/Starten
 
 ## Fachlicher Anwendungsthread und spätere Integration
 
-`MotionApplication` erzeugt keinen Thread. Operationen und synchrone Änderungsbenachrichtigungen laufen im erzeugenden Anwendungsthread. Threadprüfung, Reentranzregeln und spätere GUI-Zustellung sind im [Fachvertrag](MOTION_CORE.md) erklärt.
+`MotionApplication` und `MotionWorkspace` erzeugen keinen Thread. Der lokale Katalogimport ist synchron; in der Szenarioprobe laufen Import, Beobachtungsprojektion und Workspace im selben Anwendungsthread. Operationen und synchrone Änderungsbenachrichtigungen laufen im erzeugenden Anwendungsthread. Threadprüfung, Reentranzregeln und spätere GUI-Zustellung sind im [Fachvertrag](MOTION_CORE.md) erklärt.
 
 SEN-Adapter lesen und kopieren Daten im erlaubten SEN-Kontext; Busobjekte bleiben dort. Spätere GUI-Befehle werden als eigene Werte eingereiht. Der technische Status-/Diagnosekanal wird kein universeller Fachdatenkanal.

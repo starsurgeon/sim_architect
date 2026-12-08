@@ -45,6 +45,7 @@ class SchemaContract(unittest.TestCase):
             lambda s: s["fields"][4].update(max=2**63),
             lambda s: s["view_fields"][0].update(source="unknown"),
             lambda s: s["view_fields"][0].update(name="revision"),
+            lambda s: s["view_fields"][0].update(name="run"),
             lambda s: s["enums"].update(Other=["On", "On"]),
         ]:
             with self.subTest(change=change):
@@ -59,7 +60,7 @@ class SchemaContract(unittest.TestCase):
             first = {name: (output / name).read_bytes() for name in files}
             sentinel = output / "custom_rule.cpp"
             sentinel.write_text("// eigene Fachregel", encoding="utf-8")
-            self.assertEqual(len(files), 6)
+            self.assertEqual(len(files), 7)
             self.assertEqual(models.generate([path], output), files)
             self.assertEqual(first, {name: (output / name).read_bytes() for name in files})
             self.assertEqual(sentinel.read_text(encoding="utf-8"), "// eigene Fachregel")

@@ -1,6 +1,7 @@
 #ifndef SIM_ENTITIES_MOTION_PLAN_HPP
 #define SIM_ENTITIES_MOTION_PLAN_HPP
-#include <sim/entities/Motion.hpp>
+#include <sim/entities/MotionValues.hpp>
+#include <sim/types/Identity.hpp>
 
 namespace sim::entities
 {

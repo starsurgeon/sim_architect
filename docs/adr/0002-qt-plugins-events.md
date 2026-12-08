@@ -27,3 +27,5 @@ Qt lädt Bibliotheken, entscheidet aber weder die fachliche Plugin-Auswahl noch 
 ## Abgrenzung
 
 SEN-Busse, Produkt-FOMs, Entitäts-/Wetter-/Kommunikationsdaten, Szenariokatalog und GUI sind nachfolgende Schritte. Die neue Grundlage behauptet keine bereits vorhandene SEN-/Conan-Paketintegration. Die gemeinsame UML-Gesamtbeschreibung unterscheidet den implementierten technischen Stand von den geplanten Fachpfaden. [ADR 0003](0003-session-control-event-channels.md) präzisiert seit 0.3.0 Benennung und Threadrollen.
+
+Fortschreibung 0.6.0: Der lokale JSON-Katalog und die getrennte Beobachtungs-/Planungsansicht sind inzwischen implementiert. Die obige Abgrenzung beschreibt den damaligen Stand 0.2; aktuelle Fachpfade stehen in [IMPLEMENTATION_STEPS.md](../IMPLEMENTATION_STEPS.md).
