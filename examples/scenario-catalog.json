@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog": "local-training",
+  "revision": 1,
+  "run": "run-demo",
+  "entries": [
+    {
+      "id": "planned-aircraft-01",
+      "entity": "entity-01",
+      "label": "Aircraft One",
+      "motion": {
+        "altitude_msl_m": 1200,
+        "course_over_ground_deg": 80,
+        "ground_speed_mps": 180
+      }
+    }
+  ]
+}

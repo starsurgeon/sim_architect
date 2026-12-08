@@ -42,6 +42,9 @@ def main():
     if not (build / 'compile_commands.json').is_file():
         raise RuntimeError('Compile-Datenbank fehlt. Zuerst cmake --preset gcc12-debug ausführen.')
     production = [ROOT / 'libs/sim_application/src/VehicleSystemsApplication.cpp',
+                  ROOT / 'libs/sim_application/src/MotionWorkspace.cpp',
+                  ROOT / 'libs/sim_catalog_adapter/src/ScenarioCatalog.cpp',
+                  ROOT / 'tools/scenario_probe/main.cpp',
                   ROOT / 'libs/sim_application/src/MotionApplication.cpp',
                   ROOT / 'tools/motion_probe/main.cpp',
                   ROOT / 'libs/sim_qt_runtime/src/BackendSessionController.cpp',

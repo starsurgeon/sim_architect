@@ -10,6 +10,7 @@ allowed = {
     'sim_presentation_api': {'sim_types', 'sim_entities'},
     'sim_state': {'sim_types', 'sim_entities'},
     'sim_application': {'sim_types', 'sim_entities', 'sim_presentation_api'},
+    'sim_catalog_adapter': {'sim_types', 'sim_entities'},
     'sim_qt_plugin_api': {'sim_source_api', 'sim_types'},
     'sim_qt_runtime': {'sim_source_api', 'sim_types'},
 }
