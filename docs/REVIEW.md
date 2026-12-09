@@ -1,6 +1,6 @@
 # Review-Leitfaden für Backend und Erweiterungen
 
-Stand 0.6.0. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgeführte Nachweise stehen in [VALIDATION.md](../VALIDATION.md).
+Stand 0.6.1. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgeführte Nachweise stehen in [VALIDATION.md](../VALIDATION.md).
 
 | Prüffrage | Erwartung |
 |---|---|

@@ -6,6 +6,7 @@ für Analyse; dieser Aufruf baut weder ein anderes Produkt noch ändert er Code.
 """
 from pathlib import Path
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -50,6 +51,13 @@ def main():
                   ROOT / 'libs/sim_qt_runtime/src/BackendSessionController.cpp',
                   ROOT / 'plugins/test_backend/TestBackend.cpp',
                   ROOT / 'tools/backend_probe/main.cpp']
+    # SEN-Quellen nur analysieren, wenn die gewählte Compile-Datenbank die
+    # echte SDK-Konfiguration enthält. Der Qt-/Kernbuild bleibt SEN-unabhängig.
+    compiled = {Path(row['file']).resolve() for row in json.loads(
+        (build / 'compile_commands.json').read_text(encoding='utf-8'))}
+    production += [path for path in [ROOT / 'libs/sim_sen_demo_adapter/src/Fixture.cpp',
+                   ROOT / 'plugins/sen_demo/Plugin.cpp', ROOT / 'tools/sen_motion_probe/main.cpp']
+                   if path.resolve() in compiled]
     # Fehler-Fixtures verletzen absichtlich den Plugin-Vertrag. Sie werden durch
     # Vertragstests geprüft und nicht als Produktionscode lint-bereinigt.
     if args.action == 'tidy':

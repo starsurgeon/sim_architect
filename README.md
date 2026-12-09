@@ -1,12 +1,12 @@
 # SIM Backend – Qt-Plugins und Ereignisse
 
-Stand 0.6.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern. 0.5.0 reduziert den Pflegeaufwand durch eigene Feldschemas und gemeinsame Zustandsmechanik mit gezielter Projektion.
+Stand 0.6.1: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern. 0.5.0 reduziert den Pflegeaufwand durch eigene Feldschemas und gemeinsame Zustandsmechanik mit gezielter Projektion.
 
 Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die neue Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. SEN-Anbindung, fachlicher Runtime-Transport, Produkt-/FOM-Abbildung und GUI folgen schrittweise.
 
 Der aktuelle Fortschritt der beauftragten Schritte steht in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md). Die Gesamtbeschreibung unterscheidet den fachlichen Entwurf und den umgesetzten Beobachtungs-/Planungsschnitt 0.6.0.
 
-Die [SEN-Vorbereitung](docs/SEN_INTEGRATION.md) beschreibt den zusätzlichen Container mit einer aus dem festgelegten Quellstand gebauten SEN-0.7.1-SDK. Der normale Qt-/Kernbuild bleibt unabhängig davon verfügbar.
+Die [SEN-Vorbereitung](docs/SEN_INTEGRATION.md) beschreibt den zusätzlichen Container mit einer aus dem festgelegten Quellstand gebauten SEN-0.7.1-SDK. Der normale Qt-/Kernbuild bleibt unabhängig davon verfügbar. Die optionale eingebettete Qt-Plugin-Referenzprobe und ihr noch offener vollständiger SEN-Ziellauf sind dort ebenfalls beschrieben.
 
 ## Fachliche Ausrichtung
 

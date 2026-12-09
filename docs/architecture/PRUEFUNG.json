@@ -1,20 +1,21 @@
 {
   "document": "SE-Anwendung: Architektur und Abläufe",
-  "implementation_version": "0.6.0",
+  "implementation_version": "0.6.1",
   "target_model_version": "1.3",
-  "date": "2026-12-08",
-  "pdf_pages": 60,
-  "uml_diagrams": 21,
+  "date": "2026-12-09",
+  "pdf_pages": 63,
+  "uml_diagrams": 22,
   "plantuml_version": "1.2025.10",
   "checks": [
-    "21 PlantUML sources syntax-checked and rendered as SVG",
-    "18 Markdown documents and target-model.json rendered into common HTML/PDF",
-    "All 60 PDF pages text-checked, rendered by Poppler and visually inspected",
+    "22 PlantUML sources syntax-checked and rendered as SVG",
+    "19 Markdown sources and target model rendered into common HTML/PDF",
+    "21 full native CTest suites without real SEN passed; sen-motion-integration pending compatible target run",
+    "Official SEN codegen, static adapter compile, Qt plugin object/MOC and Qt-only host link checked",
+    "All 63 PDF pages text-checked, rendered by Poppler and visually inspected",
     "Implemented observation/planning pipeline, contracts, catalog parsing and schema extension explained",
     "B-01/B-02 passed; remaining 20 acceptance scenarios explicitly marked as future design",
     "Exact requested technical event-flow explanation retained in extracted PDF text",
-    "Local links, obsolete terminology, source/output digests and standalone HTML checked",
-    "19 full CTest suites and 13 core ASan/UBSan suites passed; independent installed core and application/catalog consumers passed"
+    "Local links, obsolete terminology, source/output digests and standalone HTML checked"
   ],
   "decided": [
     "OD-03: Qt plugins with own C++ interfaces and compatible SDK (ADR 0002)",
@@ -39,6 +40,8 @@
     "Motion core and technical Qt backend are independent executable test slices; domain runtime/GUI bridge is a later step",
     "Local JSON catalog and planning view implemented; no actual SEN adapter or write commands",
     "No framework release approval implied",
-    "Only B-01/B-02 of the use-case acceptance scenarios implemented; step 4/5 deferred until SEN/SE information is supplied"
+    "Only B-01/B-02 of the use-case acceptance scenarios implemented; step 4/5 deferred until SEN/SE information is supplied",
+    "Embedded SEN reference code is API-compiled; full Debian/GCC12 SDK build, plugin link and runtime test remain pending",
+    "Qt test-plugin port is a finite fixture, not the product BackendSessionController contract"
   ]
 }

@@ -1,6 +1,6 @@
 # Umsetzung der fachlichen Schritte
 
-Arbeitsstand 08.12.2026. Auftrag: Schritte in Reihenfolge, ein separater Commit je Schritt. Der Benutzer hat den aktuellen Umfang auf Schritt 1 bis einschließlich Schritt 3 begrenzt. SEN-/SE-Unterlagen folgen für Schritt 4. Für spätere Steuerungsverträge sind Kurs über Grund, Geschwindigkeit über Grund und Höhe über MSL vereinbart.
+Arbeitsstand 09.12.2026. Auftrag: Schritte in Reihenfolge, ein separater Commit je Schritt. Schritte 1–3 sind abgeschlossen. Nach Bereitstellung des öffentlichen SEN-Repositories hat der Benutzer die nächsten technischen Teilschritte freigegeben. Die konkrete SE-/Produktabbildung folgt mit den dafür benötigten Unterlagen. Für spätere Steuerungsverträge sind Kurs über Grund, Geschwindigkeit über Grund und Höhe über MSL vereinbart.
 
 ## Schritt 1 Fachliche Verträge
 
@@ -45,4 +45,4 @@ Der Katalogimport ersetzt keine fachliche Autoritätsprüfung aller künftigen Q
 
 ## Danach
 
-Schritt 4 und Schritt 5 werden erst nach Bereitstellung der SE-Unterlagen fortgesetzt. Die vereinbarten beiden Bewegungsaktionen bleiben getrennte Operationen. Die bestehenden technischen Runtime-Nachweise sind keine Nachweise einer echten SEN-Verbindung oder der neuen Auftragsfälle.
+Teilschritt 4a stellt die optionale SEN-SDK bereit; 4b ergänzt eine endliche eingebettete Qt-Plugin-Referenzprobe. [SEN_INTEGRATION.md](SEN_INTEGRATION.md) beschreibt Ablauf und die noch offene Zielausführung. Der Produktteil von Schritt 4 und Schritt 5 benötigen weiterhin die SE-Unterlagen. Die vereinbarten beiden Bewegungsaktionen bleiben getrennte Operationen. Die bestehenden technischen Runtime-Nachweise sind keine Nachweise einer echten SEN-Verbindung oder der neuen Auftragsfälle.

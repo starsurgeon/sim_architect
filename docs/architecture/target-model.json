@@ -440,5 +440,6 @@
       "https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer",
       "Fachliche Übersetzungsgrenze gegenüber fremden Modellen."
     ]
-  ]
+  ],
+  "implementation_version": "0.6.1"
 }

@@ -11,6 +11,7 @@ allowed = {
     'sim_state': {'sim_types', 'sim_entities'},
     'sim_application': {'sim_types', 'sim_entities', 'sim_presentation_api'},
     'sim_catalog_adapter': {'sim_types', 'sim_entities'},
+    'sim_sen_demo_adapter': {'sim_types', 'sim_entities'},
     'sim_qt_plugin_api': {'sim_source_api', 'sim_types'},
     'sim_qt_runtime': {'sim_source_api', 'sim_types'},
 }
@@ -56,4 +57,10 @@ for library in ['sim_types', 'sim_source_api', 'sim_entities', 'sim_state', 'sim
         for name in re.findall(r'#include\s*[<" ]([^>"]+)[>"]', path.read_text(encoding='utf-8')):
             assert not name.startswith(('Q', 'Qt', 'sen/', 'stl/')), (path, name)
 assert 'MotionObservation' not in api
+# Die SEN-Referenzprobe lädt das Modul und konsumiert nur dessen eigenes API.
+# Sie darf auch über die Build-Abhängigkeiten nicht an SEN gekoppelt werden.
+sen_cmake = (root / 'cmake/SenIntegration.cmake').read_text(encoding='utf-8')
+host_links = re.search(r'target_link_libraries\(sim-sen-motion-probe\s+([^)]*)\)', sen_cmake).group(1)
+assert not any(item.startswith(('sen::', 'sim_sen_demo_adapter', 'sim_sen_demo_plugin'))
+               for item in host_links.split()), host_links
 print('PASS: Qt/SEN-free motion core and contracts; isolated Qt runtime; dynamic backend loading; separate domain feed.')

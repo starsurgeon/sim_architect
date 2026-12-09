@@ -1,26 +1,34 @@
 {
-  "date": "2026-12-08",
-  "stage": "0.6.0: separate observation/planning contracts, local JSON catalog, shared domain values and generated typed field mapping",
+  "date": "2026-12-09",
+  "stage": "0.6.1: optional pinned SEN SDK, embedded Qt test-plugin reference and typed domain event channel; full SEN target run pending",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
   "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "native_tests": "19/19 full suites passed; existing 79 motion and 54 backend checks retained; B-01/B-02, catalog import, schema role field addition and real GDB/MI checks passed",
-  "sanitizers": "0.6.0 core-only ASan + UBSan: 13/13 suites passed including workspace and 10/100/1000 mixed-field models; no reported findings. Qt catalog parser not sanitizer-tested; technical Qt backend evidence from 0.2 is historical",
-  "cmake_package_consumer": "0.6.0 fresh core-only install and independent find_package(SimBackend 0.6) consumer with Qt discovery disabled; fresh full install and independent application/catalog consumer using own public headers; installed scenario probe passed",
+  "native_tests": "21/21 full suites without SEN runtime passed; includes motion channel thread/order/overflow/close and SEN setup; 22nd suite sen-motion-integration requires actual compatible SEN SDK and is pending",
+  "sanitizers": "Historical 0.6.0 core-only ASan + UBSan: 13/13 passed. New typed Qt channel and SEN code not sanitizer-tested in 0.6.1",
+  "cmake_package_consumer": "0.6.1 core-only build/install and independent find_package(SimBackend 0.6) consumer with Qt discovery disabled passed; full application/catalog consumer evidence from 0.6.0 is historical",
   "tooling": {
     "llvm_major": 23,
     "format": "passed; original configuration unchanged",
-    "tidy": "passed: 9 production TUs; no visible project diagnostics",
-    "clangd": "passed: 9 production TUs; 0 errors",
+    "tidy": "passed: 12 production TUs across normal and SEN/API configurations; no visible project diagnostics; SEN override signatures have local explained NOLINT",
+    "clangd": "passed: 12 production TUs, 0 errors",
     "additional_contract_tests": "RoleContracts, MotionWorkspaceTests, CatalogTests and CatalogExtensionTests checked with project configuration; historical FieldTests and SchemaExtensionTests clean; deliberate invalid enum value has a local explained NOLINT",
     "large_scaling_test_analysis": "additional clang-tidy run timed out at 120 seconds; not claimed as a complete lint pass; compiler/runtime/ASan/UBSan tests passed"
   },
   "compose_config": "passed",
   "linux_gcc12_container": "not executed: agent WSL/Docker access denied",
   "conan_qt_resolution": "ConanCenter qt/6.11.2 recipe: HTTP 404; optional internal recipe route retained",
-  "sen_adapter": "deferred: user limited implementation to steps 1-3; SEN/SE information pending",
+  "sen_adapter": {
+    "source_tag": "0.7.1",
+    "source_commit": "076df0d2b59369423b357a2d504850962b1320df",
+    "sdk_builder": "Upstream Conan recipe, own gcc12/C++17/libstdc++11 profile, Debug SDK, basic mode; full Debian source build pending",
+    "windows_sdk_sha256": "fa7444b3a12817c7934843cf0d0f165bf6094164cb20acf78e690405a9826480",
+    "api_check": "Official SEN Windows codegen; CMake generated-source/static-adapter build, Qt MOC and plugin object compilation; native Qt-only host linked. No incompatible MSVC/MinGW plugin link/runtime attempted",
+    "runtime_test": "sen-motion-integration prepared; not executed in this session",
+    "product_mapping": "pending real FOM/bindings, bus configuration and SE contract; fixture uses private test model and local bus only"
+  },
   "qt_source_builder": "passed natively with existing official source/archive cache; pinned SHA-256 verified",
   "default_qt_provider": "installed SDK; no Conan invocation",
   "qt_pretty_printers": {
@@ -38,8 +46,8 @@
     "linux_attach": "not executed from this session"
   },
   "documentation": {
-    "uml_sources": 21,
-    "pdf_pages": 60,
+    "uml_sources": 22,
+    "pdf_pages": 63,
     "plantuml_version": "1.2025.10",
     "checks": [
       "local links",
@@ -49,8 +57,8 @@
       "all PDF pages rendered and visually inspected",
       "exact explanation found in PDF"
     ],
-    "reviewed_on": "2026-12-08",
-    "markdown_sources": 18
+    "reviewed_on": "2026-12-09",
+    "markdown_sources": 19
   },
   "motion_core": {
     "cpp_only_build": true,
@@ -165,7 +173,7 @@
   },
   "domain_design": {
     "date": "2026-12-08",
-    "status": "steps 1-3 implemented; B-01/B-02 passed; remaining use cases are working draft",
+    "status": "steps 1-3 implemented; steps 4a/4b code prepared and API-compiled; real SEN target execution and product mapping pending",
     "user_confirmed": "Target requests and direct state setting are separate operations; future first quantities: course over ground, ground speed, altitude MSL",
     "use_cases": [
       "Observe existing object",
@@ -177,7 +185,7 @@
       "create": 6,
       "motion": 10
     },
-    "next_slice": "step 4: actual SE capability mapping and read-only SEN adapter after SEN/SE package and binding information is supplied",
+    "next_slice": "Run pinned SEN SDK build and full sen-motion-integration on Debian/GCC12; then map actual SE FOMs and bus configuration",
     "open_decisions": [
       "F-02",
       "F-03",
@@ -186,17 +194,17 @@
       "F-06"
     ],
     "checks": [
-      "21 PlantUML views syntax-checked and rendered",
-      "60 PDF pages rendered, text-checked and visually inspected",
-      "Local documentation links and standalone HTML checked",
-      "19 full CTest suites and 13 core sanitizer suites passed",
-      "Generated typed field visitor tested with an additional planning/observation field",
-      "Original .clang-format and technical Qt plugin contract unchanged"
+      "22 PlantUML views syntax-checked and rendered",
+      "63 PDF pages rendered, text-checked and visually inspected",
+      "21 native full CTest suites without SEN runtime passed",
+      "Official SEN SDK/codegen and static adapter/plugin object build checked; Qt-only host linked",
+      "Full Debian/GCC12 SEN build, plugin link and runtime test pending"
     ],
-    "implementation_version": "0.6.0",
+    "implementation_version": "0.6.1",
     "step_commits": {
       "step_1": "87d35c8",
-      "step_2": "1d40056"
+      "step_2": "1d40056",
+      "step_4a": "d66b364"
     },
     "implemented_acceptance_scenarios": [
       "B-01",

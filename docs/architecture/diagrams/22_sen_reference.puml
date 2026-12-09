@@ -1,0 +1,32 @@
+@startuml
+!include style.iuml
+title SEN-Referenzintegration 0.6.1: Quellstand umgesetzt, SEN-Ziellauf offen
+left to right direction
+package "Qt-Anwendungsthread" {
+  [QPluginLoader] as Loader
+  [TypedQueuedEventChannel\nbegrenzte Zustellung] as Channel
+  [Explizite Testzuordnung\nMotionApplication / Workspace] as App
+  [Eigene Ansicht\nBeobachtung / Planung] as View
+}
+package "Pluginbibliothek und private SEN-Kontexte" {
+  [Qt-Testplugin\nQObject: Qt-Thread\nrun(): Testworker] as Plugin
+  [Eingebetteter TestKernel\nvirtuelle Testzeit] as Kernel
+  [Subscription / Callback-Guards\nprivate SEN-Objekte] as Adapter
+}
+Loader --> Plugin : laden; bis nach Worker-Ende halten
+Plugin --> Kernel : im Testworker starten / beenden
+Kernel --> Adapter : Discovery / Property-Callbacks
+Adapter --> Channel : eigene MotionFeedEvent-Werte
+Channel --> App : im Zielthread zustellen
+App --> View : aufbereitete Werte
+note bottom of Adapter
+Keine SEN- oder generierten Typen passieren die Grenze.
+Mehrere Feldänderungen: ein Lesestand pro Objekt/Zyklus.
+Nur lokaler Testbus, keine Produkt-/NETN-Abbildung.
+end note
+note bottom of Channel
+Der Kanal erzeugt keinen Thread.
+Nach SEN-Ende Quellenverlust, Worker-Join,
+Kanal schließen, danach QObject zerstören.
+end note
+@enduml

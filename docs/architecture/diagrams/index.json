@@ -124,5 +124,11 @@
     "title": "Implementierter Beobachtungs- und Planungspfad",
     "kind": "Komponentendiagramm",
     "status": "implemented"
+  },
+  {
+    "id": "22_sen_reference",
+    "title": "SEN-Referenzintegration: Code umgesetzt, Ziellauf offen",
+    "kind": "Komponentendiagramm",
+    "status": "implemented"
   }
 ]

@@ -1,4 +1,4 @@
-SE-Anwendung: Architektur und Abläufe - Stand 0.6.0 - 08.12.2026
+SE-Anwendung: Architektur und Abläufe - Stand 0.6.1 - 09.12.2026
 
 SIM_Architektur_UML.pdf: Gesamtbeschreibung im A3-Querformat mit Vektordiagrammen.
 SIM_Architektur_UML.html: offline lesbare Gesamtbeschreibung mit eingebetteten SVGs und UML-Quellen.
@@ -16,3 +16,5 @@ OD-01/02/04/05/06/07 und die konkreten Fachverträge bleiben zu klären.
 Die Markdown-Seiten unter docs und target-model.json sind die Inhaltsquellen.
 scripts/build_architecture_docs.py erzeugt die Exporte; Details stehen in README.md.
 document-build.json hält Quellbezüge fest; PRUEFUNG.json dokumentiert tatsächlich ausgeführte Prüfungen.
+
+SEN-Referenzintegration: Quellstand und SDK-Übersetzung vorhanden; vollständiger Debian-/SEN-Lauf noch offen.

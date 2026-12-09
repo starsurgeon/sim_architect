@@ -1,0 +1,9 @@
+package sim_demo;
+
+// Ausschließlich das Testprotokoll; keine Nachbildung eines NETN-Produkt-FOM.
+class Aircraft
+{
+  var altitudeMslM : f64;
+  var courseOverGroundDeg : f64;
+  var groundSpeedMps : f64;
+}

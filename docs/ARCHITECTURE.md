@@ -1,6 +1,6 @@
 # Architektur: quellenunabhängige Anwendung, explizite Session-Steuerung
 
-Implementierungsstand 0.6.0; Dokumentation 08.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
+Implementierungsstand 0.6.1; Dokumentation 09.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
 
 ## Fachliche Ausrichtung der nächsten Schritte
 
@@ -86,3 +86,7 @@ Weitere Fachpfade, SEN 0.7.1, automatische Objektdiscovery und QML sind **geplan
 - [Qt 6.11: QPluginLoader](https://doc.qt.io/qt-6.11/qpluginloader.html)
 
 Die Online-Dokumentation der Versionslinie kann einen neueren Patchstand anzeigen. Gebaut und geprüft wird weiterhin gegen Qt 6.11.2. Die projektspezifischen Verträge ergeben sich aus unserem Code und den folgenden Ablaufbeschreibungen.
+
+## Eingebettete SEN-Referenzintegration seit 0.6.1
+
+[SEN_INTEGRATION.md](SEN_INTEGRATION.md) erklärt die optionale SDK aus festgelegten Quellen, das Qt-Testplugin, private SEN-Subscriptions und den typisierten Threadübergang in den bestehenden Anwendungskern. Die Referenzprobe ist als Quellstand implementiert und gegen echte SDK-Header übersetzt; der vollständige Debian-/SEN-Lauf bleibt offen. Der produktive Backend-Vertrag, produktbezogene Mappingplugins und SE-Steuerung werden dadurch noch nicht ersetzt.

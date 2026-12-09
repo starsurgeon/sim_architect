@@ -1,6 +1,6 @@
 # Thread-Vertrag, Reihenfolge und Shutdown
 
-Stand 0.6.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
+Stand 0.6.1. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
 
 ## Zuständigkeiten
 
@@ -68,3 +68,5 @@ Laden und Metadatenprüfung melden Fehler synchron. Fehler beim Erzeugen/Starten
 `MotionApplication` und `MotionWorkspace` erzeugen keinen Thread. Der lokale Katalogimport ist synchron; in der Szenarioprobe laufen Import, Beobachtungsprojektion und Workspace im selben Anwendungsthread. Operationen und synchrone Änderungsbenachrichtigungen laufen im erzeugenden Anwendungsthread. Threadprüfung, Reentranzregeln und spätere GUI-Zustellung sind im [Fachvertrag](MOTION_CORE.md) erklärt.
 
 SEN-Adapter lesen und kopieren Daten im erlaubten SEN-Kontext; Busobjekte bleiben dort. Spätere GUI-Befehle werden als eigene Werte eingereiht. Der technische Status-/Diagnosekanal wird kein universeller Fachdatenkanal.
+
+Die optionale [SEN-Referenzprobe](SEN_INTEGRATION.md) benutzt einen eigenen Testworker zum Fortschalten virtueller SEN-Zeit. SEN-Callbacks bleiben im SEN-Ausführungskontext. Eigene MotionFeedEvent-Werte werden durch dieselbe typisierte Kanalmechanik im Qt-Anwendungsthread zugestellt. Der Loader bleibt bis nach Worker-Join erhalten. Der Kanal wird vor seinem QObject-Ziel geschlossen. Diese Testtaktung legt keine Threadzahl oder Produktionsausführung der späteren SE fest.

@@ -2,7 +2,8 @@
   "name": "SIM Backend - Debian 12 / GCC 12 / Qt 6.11.2 / LLVM 23",
   "build": {
     "dockerfile": "Dockerfile",
-    "context": ".."
+    "context": "..",
+    "target": "development"
   },
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
   "workspaceFolder": "/workspace",

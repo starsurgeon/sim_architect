@@ -24,6 +24,7 @@ Diese Begriffe werden in Code, Reviews, UML und Dokumentation einheitlich verwen
 | Epoch / Sequenz | Von null verschiedene Kennung eines Quellenlaufs und dessen strikt steigende gemeinsame Nachrichtensequenz. Sequenzlücken sind erlaubt. |
 | Datenkern | Qt-/SEN-freie Speicherung und Zusammenführung eigener Beiträge; für Bewegungsdaten seit 0.4.0 implementiert. |
 | Präsentationsvertrag | Schnittstelle für eigene Ansichten und Benachrichtigungen; für Bewegungsdaten implementiert. Benutzerabsichten folgen später. |
+| `MotionFeedEvent` | Eigene Meldungen für technische Quellen-/Objektlebensdauer und Bewegungsbeobachtung; nicht der technische Status-/Diagnosekanal. |
 | `MotionObservation` | Vollständiger Bewegungslesestand einer Quellenbindung, mit eigener Sequenz und Simulationszeit. |
 | `SourceObjectKey` | Quelle, Epoch, opake Objektkennung und Bindungsgeneration; ausdrücklich einer eigenen EntityId zugeordnet. |
 | `EntityMotionView` | Eigenständige Ansicht mit Feldwerten, Herkunft, Datenstatus und lokaler Revision. |

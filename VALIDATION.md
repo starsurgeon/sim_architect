@@ -1,8 +1,8 @@
-# Validierung von Backend und Datenkern 0.6.0
+# Validierung von Backend und Datenkern 0.6.1
 
 Stand: 08.12.2026. Basis ist der vom Benutzer gepushte Pretty-Printer-Fix 07860384bbaa3b19cbd41faebbb30ea3f9b547da. 0.6.0 ergänzt getrennte Fachverträge für Beobachtung und Planung, den lokalen JSON-Katalog und erzeugte typisierte Feldabbildung. Store, Projektionsmotor und technischer Qt-Backend-Vertrag bleiben erhalten. Die C-ABI-/C11-Tests aus 0.1 wurden mit dem entfernten Mechanismus abgelöst; die 54 Qt-Vertragsprüfungen bleiben erhalten.
 
-Fortschreibung 09.12.2026: Die optionale SEN-SDK-Bereitstellung ergänzt eine Testsuite (nativ nun 20/20). Setup-/Compose-Nachweise und der noch offene echte SEN-Zielbuild stehen in [SEN_INTEGRATION.md](docs/SEN_INTEGRATION.md). Die nachfolgende Tabelle dokumentiert den vollständig geprüften Fachstand 0.6.0 vom 08.12.2026.
+Fortschreibung 09.12.2026: Die optionale SEN-SDK-Bereitstellung und die typisierte Kanalmechanik ergänzen zwei Testsuiten (nativ nun 21/21). Die Referenzprobe verwendet ein ladbares Qt-Testplugin mit eingebettetem SEN-TestKernel. Das Testmodell wurde mit dem offiziellen SEN-0.7.1-Codegenerator erzeugt; CMake übersetzt Adapter und generierte Quellen zu einer statischen Bibliothek, verarbeitet das Plugin mit MOC und übersetzt dessen Objektdatei. Der SEN-freie Qt-Host ist vollständig gelinkt. Der echte Debian-/SEN-Pluginlink und Laufzeitnachweis sind noch offen. Details stehen in [SEN_INTEGRATION.md](docs/SEN_INTEGRATION.md). Die nachfolgende Tabelle dokumentiert den vollständig geprüften Fachstand 0.6.0 vom 08.12.2026.
 
 ## Fachliche Umsetzung vom 08.12.2026
 

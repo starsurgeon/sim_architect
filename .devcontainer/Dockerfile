@@ -81,6 +81,8 @@ FROM development AS development-sen
 USER root
 COPY --from=sen-builder /opt/sen/0.7.1 /opt/sen/0.7.1
 ENV SIM_SEN_PREFIX=/opt/sen/0.7.1
+ENV PATH="/opt/sen/0.7.1/bin:${PATH}"
+ENV LD_LIBRARY_PATH=/opt/sen/0.7.1/lib
 # Der Kopiertest läuft ohne den privaten Conan-Cache der Build-Stufe.
 RUN LD_LIBRARY_PATH=/opt/sen/0.7.1/lib /opt/sen/0.7.1/bin/sen --version
 USER developer

@@ -1,0 +1,5 @@
+{
+  "pluginId": "sim.sen.motion-fixture",
+  "purpose": "Finite embedded SEN integration fixture; not a product adapter",
+  "senVersion": "0.7.1"
+}

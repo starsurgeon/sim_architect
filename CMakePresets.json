@@ -91,6 +91,19 @@
         "SIM_QT_PREFIX": "",
         "CMAKE_PREFIX_PATH": ""
       }
+    },
+    {
+      "name": "gcc12-sen-debug",
+      "displayName": "Debian 12 / GCC 12 / Qt + SEN 0.7.1",
+      "inherits": "gcc12-debug",
+      "binaryDir": "${sourceDir}/build/gcc12-sen-debug",
+      "cacheVariables": {
+        "SIM_BUILD_SEN_INTEGRATION": "ON",
+        "CMAKE_PREFIX_PATH": "$env{SIM_QT_PREFIX};$env{SIM_SEN_PREFIX}/cmake"
+      },
+      "environment": {
+        "LD_LIBRARY_PATH": "$env{SIM_SEN_PREFIX}/lib:$penv{LD_LIBRARY_PATH}"
+      }
     }
   ],
   "buildPresets": [
@@ -117,6 +130,11 @@
     {
       "name": "gcc12-conan-sanitize",
       "configurePreset": "gcc12-conan-sanitize"
+    },
+    {
+      "name": "gcc12-sen-debug",
+      "configurePreset": "gcc12-sen-debug",
+      "jobs": 2
     }
   ],
   "testPresets": [
@@ -158,6 +176,13 @@
     {
       "name": "gcc12-conan-sanitize",
       "configurePreset": "gcc12-conan-sanitize",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc12-sen-debug",
+      "configurePreset": "gcc12-sen-debug",
       "output": {
         "outputOnFailure": true
       }
