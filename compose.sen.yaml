@@ -1,0 +1,7 @@
+# Zusätzlich zu compose.yaml verwenden. Beide SDKs bleiben im Container;
+# nur selbst geschriebene Dateien werden über /workspace eingebunden.
+services:
+  backend-dev:
+    image: sim-backend-sen-dev:debian12-gcc12
+    build:
+      target: development-sen

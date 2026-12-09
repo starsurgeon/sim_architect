@@ -59,3 +59,28 @@ ENV CC=gcc-12 CXX=g++-12
 USER developer
 WORKDIR /workspace
 CMD ["/bin/bash"]
+
+# Opt-in-Ziel für die echte SEN-Anbindung. Der bisherige Qt-/Kern-Container
+# bleibt als Ziel development verfügbar und benötigt keinen SEN-Build.
+FROM debian:12-slim AS sen-builder
+ARG DEBIAN_FRONTEND=noninteractive
+ARG SEN_BUILD_JOBS=2
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc-12 g++-12 cmake ninja-build git python3 python3-venv \
+    ca-certificates pkg-config binutils \
+    && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv /opt/conan \
+    && /opt/conan/bin/pip install --no-cache-dir "conan>=2.20,<3"
+ENV PATH="/opt/conan/bin:${PATH}"
+COPY scripts/build_sen.py /tmp/sim-sen/scripts/build_sen.py
+COPY conan/sen-gcc12 /tmp/sim-sen/conan/sen-gcc12
+RUN python3 /tmp/sim-sen/scripts/build_sen.py --prefix /opt/sen/0.7.1 \
+    --work-dir /tmp/sen-build --jobs ${SEN_BUILD_JOBS}
+
+FROM development AS development-sen
+USER root
+COPY --from=sen-builder /opt/sen/0.7.1 /opt/sen/0.7.1
+ENV SIM_SEN_PREFIX=/opt/sen/0.7.1
+# Der Kopiertest läuft ohne den privaten Conan-Cache der Build-Stufe.
+RUN LD_LIBRARY_PATH=/opt/sen/0.7.1/lib /opt/sen/0.7.1/bin/sen --version
+USER developer

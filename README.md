@@ -6,6 +6,8 @@ Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, eine
 
 Der aktuelle Fortschritt der beauftragten Schritte steht in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md). Die Gesamtbeschreibung unterscheidet den fachlichen Entwurf und den umgesetzten Beobachtungs-/Planungsschnitt 0.6.0.
 
+Die [SEN-Vorbereitung](docs/SEN_INTEGRATION.md) beschreibt den zusätzlichen Container mit einer aus dem festgelegten Quellstand gebauten SEN-0.7.1-SDK. Der normale Qt-/Kernbuild bleibt unabhängig davon verfügbar.
+
 ## Fachliche Ausrichtung
 
 Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](docs/USE_CASES.md) führen die nächsten Schritte: Beobachten, Erzeugen anfordern sowie Bewegung durch Zielvorgabe oder direkte Zustandssetzung ändern. B-01/B-02 sind in 0.6.0 implementiert: Live-Beobachtung und Katalogplanung bleiben auch bei Quellenverlust getrennt. Erzeugen und die beiden Steueraktionen bleiben Entwurf.
