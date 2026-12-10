@@ -86,7 +86,9 @@ def main():
             raise RuntimeError("Vorhandenen SDK-Präfix nicht überschreiben; neuen leeren Präfix wählen.")
         verify_sdk(prefix)
         return 0
-    for tool in ["git", "conan", "cmake", "ninja", "pkg-config", "objdump", "gcc-12", "g++-12"]:
+    # Transitive Conan-Pakete können Autotools verwenden. Fehlendes make muss
+    # deshalb vor Downloads/Builds auffallen, auch wenn SEN selbst Ninja nutzt.
+    for tool in ["git", "conan", "cmake", "ninja", "make", "pkg-config", "objdump", "gcc-12", "g++-12"]:
         if shutil.which(tool) is None:
             raise RuntimeError("Werkzeug fehlt: " + tool)
     work.mkdir(parents=True, exist_ok=True)

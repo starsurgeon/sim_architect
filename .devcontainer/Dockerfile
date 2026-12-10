@@ -17,7 +17,7 @@ FROM debian:12-slim AS development
 ARG DEBIAN_FRONTEND=noninteractive
 ARG LLVM_VERSION=23
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc-12 g++-12 cmake ninja-build gdb git python3 python3-venv \
+    gcc-12 g++-12 make cmake ninja-build gdb git python3 python3-venv \
     ca-certificates curl gnupg pkg-config unzip procps bash \
     && curl --fail --silent --show-error --location \
        https://apt.llvm.org/llvm-snapshot.gpg.key \
@@ -65,8 +65,10 @@ CMD ["/bin/bash"]
 FROM debian:12-slim AS sen-builder
 ARG DEBIAN_FRONTEND=noninteractive
 ARG SEN_BUILD_JOBS=2
+# Conan baut auch Autotools-Abhängigkeiten wie libtool. Dafür ist GNU make
+# nötig; Ninja ist nur für die CMake-Projekte zuständig.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc-12 g++-12 cmake ninja-build git python3 python3-venv \
+    gcc-12 g++-12 make cmake ninja-build git python3 python3-venv \
     ca-certificates pkg-config binutils \
     && rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv /opt/conan \

@@ -26,7 +26,7 @@ SOURCES = [
     "docs/adr/0003-session-control-event-channels.md", "docs/adr/0004-motion-core.md", "docs/adr/0005-schema-scaling.md", "docs/MIGRATION-0.3.md",
 ]
 VERSION = "0.6.1"
-DATE = "09.12.2026"
+DATE = "10.12.2026"
 
 
 def blocks(text):

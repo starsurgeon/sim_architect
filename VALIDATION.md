@@ -4,6 +4,8 @@ Stand: 08.12.2026. Basis ist der vom Benutzer gepushte Pretty-Printer-Fix 078603
 
 Fortschreibung 09.12.2026: Die optionale SEN-SDK-Bereitstellung und die typisierte Kanalmechanik ergänzen zwei Testsuiten (nativ nun 21/21). Die Referenzprobe verwendet ein ladbares Qt-Testplugin mit eingebettetem SEN-TestKernel. Das Testmodell wurde mit dem offiziellen SEN-0.7.1-Codegenerator erzeugt; CMake übersetzt Adapter und generierte Quellen zu einer statischen Bibliothek, verarbeitet das Plugin mit MOC und übersetzt dessen Objektdatei. Der SEN-freie Qt-Host ist vollständig gelinkt. Der echte Debian-/SEN-Pluginlink und Laufzeitnachweis sind noch offen. Details stehen in [SEN_INTEGRATION.md](docs/SEN_INTEGRATION.md). Die nachfolgende Tabelle dokumentiert den vollständig geprüften Fachstand 0.6.0 vom 08.12.2026.
 
+Buildkorrektur 10.12.2026: Der Benutzer meldete einen libtool-Konfigurationsfehler im SEN-Container. GNU make fehlte in der Paketliste. Die Dockerdatei und die frühe Werkzeugprüfung sind korrigiert; sechs SEN-Setup-Prüfungen und die Compose-Konfigurationsprüfung bestehen. Ein erfolgreicher vollständiger SEN-Containerbuild bleibt offen; Details stehen in [SEN_INTEGRATION.md](docs/SEN_INTEGRATION.md).
+
 ## Fachliche Umsetzung vom 08.12.2026
 
 Die beauftragten Schritte 1–3 sind umgesetzt. Schritt 1 definiert eigene Identität mit Laufkontext, Planung und Ansicht; Schritt 2 verbindet eine Live-Testquelle mit dem echten lokalen JSON-Katalog; Schritt 3 trennt wiederverwendbare Fachwerte vom Quellenumschlag und erzeugt die typisierte Feldabbildung. Details stehen in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md).

@@ -2,7 +2,7 @@
   "document": "SE-Anwendung: Architektur und Abläufe",
   "implementation_version": "0.6.1",
   "target_model_version": "1.3",
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "pdf_pages": 63,
   "uml_diagrams": 22,
   "plantuml_version": "1.2025.10",
@@ -15,7 +15,8 @@
     "Implemented observation/planning pipeline, contracts, catalog parsing and schema extension explained",
     "B-01/B-02 passed; remaining 20 acceptance scenarios explicitly marked as future design",
     "Exact requested technical event-flow explanation retained in extracted PDF text",
-    "Local links, obsolete terminology, source/output digests and standalone HTML checked"
+    "Local links, obsolete terminology, source/output digests and standalone HTML checked",
+    "2026-12-10: GNU make provisioning fix, 6 SEN setup tests and Compose configuration passed; full image rebuild still pending"
   ],
   "decided": [
     "OD-03: Qt plugins with own C++ interfaces and compatible SDK (ADR 0002)",

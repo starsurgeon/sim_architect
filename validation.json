@@ -57,7 +57,7 @@
       "all PDF pages rendered and visually inspected",
       "exact explanation found in PDF"
     ],
-    "reviewed_on": "2026-12-09",
+    "reviewed_on": "2026-12-10",
     "markdown_sources": 19
   },
   "motion_core": {
@@ -210,5 +210,13 @@
       "B-01",
       "B-02"
     ]
+  },
+  "sen_build_fix": {
+    "date": "2026-12-10",
+    "reported": "User container build failed configuring libtool/2.4.7 dependency tracking",
+    "cause": "GNU make absent from sen-builder system packages",
+    "change": "Install make in sen-builder/development and check availability before source checkout or Conan",
+    "checks": "6/6 SEN setup tests and combined Compose configuration passed",
+    "full_image_build": "pending target rerun; not executed in this agent session"
   }
 }

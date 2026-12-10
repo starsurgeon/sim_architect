@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -13,6 +14,22 @@ spec.loader.exec_module(sen)
 
 
 class SenSetup(unittest.TestCase):
+    def test_missing_make_fails_before_download_or_conan(self):
+        # Reproduziert die fehlende Container-Voraussetzung, ohne im Test
+        # Linux, einen Compiler, ein Netzwerk oder eine Docker-Engine zu brauchen.
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            argv = ["build_sen.py", "--prefix", str(base / "sdk"), "--work-dir", str(base / "work")]
+            with patch.object(sys, "argv", argv), patch.object(sys, "platform", "linux"), \
+                    patch.object(sen.platform, "machine", return_value="x86_64"), \
+                    patch.object(sen.shutil, "which", side_effect=lambda tool: None if tool == "make" else tool), \
+                    patch.object(sen, "checkout") as checkout, patch.object(sen, "run") as run:
+                with self.assertRaisesRegex(RuntimeError, "Werkzeug fehlt: make"):
+                    sen.main()
+                checkout.assert_not_called()
+                run.assert_not_called()
+                self.assertFalse((base / "work").exists())
+
     def test_selects_exact_host_package(self):
         report = {"graph": {"nodes": {
             "0": {"ref": None, "context": "host"},

@@ -1,6 +1,6 @@
 # SEN aus Quellcode und eingebettete Integration
 
-Stand 09.12.2026. Dieser Schritt bereitet die technische SEN-Anbindung vor. Die angepassten Produkt-FOMs, deren Bindings sowie Bus-/Verbindungskonfiguration der tatsächlichen SE liegen noch nicht vor. Das folgende Testmodell ersetzt diese Schnittstelle nicht.
+Stand 10.12.2026. Dieser Schritt bereitet die technische SEN-Anbindung vor. Die angepassten Produkt-FOMs, deren Bindings sowie Bus-/Verbindungskonfiguration der tatsächlichen SE liegen noch nicht vor. Das folgende Testmodell ersetzt diese Schnittstelle nicht.
 
 ## Teilschritt 4a SDK bereitstellen
 
@@ -31,7 +31,7 @@ Der Präfix muss beschreibbar sein. Ein bereits vorhandener Präfix wird nur bei
 
 ## Stand der Nachweise
 
-Die fünf unabhängigen Python-Prüfungen testen die Auswahl des genauen Hostpakets, fehlende/mehrdeutige Pakete, veränderte Quellen, Weitergabe von Buildfehlern und die expliziten Host-/Buildprofile. Sie bauen SEN nicht.
+Die sechs unabhängigen Python-Prüfungen testen die Auswahl des genauen Hostpakets, fehlende/mehrdeutige Pakete, veränderte Quellen, Weitergabe von Buildfehlern, die expliziten Host-/Buildprofile und fehlendes make vor dem ersten Download oder Conan-Aufruf. Sie bauen SEN nicht.
 
 Nach Teilschritt 4a bestehen nativ unter Windows alle 20 CTest-Suiten einschließlich Setup und echter Qt-Pretty-Printer. Die zusammengeführte Compose-Konfiguration wird von docker compose config --quiet akzeptiert; dafür wurde keine Docker-Engine gestartet.
 
@@ -92,4 +92,16 @@ Der endliche Testport IMotionFixture ist ausdrücklich keine zweite allgemeine P
 
 Die Fixture prüft einen lokalen SEN-Bus innerhalb einer Komponente, keinen Netzwerktransport zwischen zwei Prozessen. Produktionszuordnung mehrerer Busse, Wiederverbindung, Autorität, Zeitkohärenz, Einheitenumrechnung aus euren FOMs und beide Steueraktionen benötigen eigene Tests mit den tatsächlichen Bindings. Keine dieser Regeln wird aus den Testnamen oder Testwerten abgeleitet.
 
-Quellen: [SEN 0.7.1](https://github.com/airbus/sen/tree/076df0d2b59369423b357a2d504850962b1320df), [Upstream-Conan-Rezept](https://github.com/airbus/sen/blob/076df0d2b59369423b357a2d504850962b1320df/conanfile.py).
+### Buildfehler bei libtool: GNU make fehlt
+
+Am 10.12.2026 scheiterte der vom Benutzer ausgeführte Containerbuild beim Konfigurieren von libtool/2.4.7 mit „Something went wrong bootstrapping makefile fragments“. In der SEN-Buildstufe fehlte GNU make. Conan baut diese transitive Abhängigkeit mit Autotools/Make; Ninja wird für die CMake-Projekte verwendet. Die Dockerdatei installiert make jetzt ausdrücklich in sen-builder und development. Der SDK-Helfer meldet ein fehlendes make vor Downloads oder Builds.
+
+Nach Übernahme der Korrektur im WSL-Projekt den Container erneut bauen und prüfen:
+
+~~~bash
+bash scripts/sen-container-check.sh
+~~~
+
+Für VS Code den Dev Container neu bauen. Beide Wege verwenden dieselbe korrigierte Dockerdatei. Die sechs Setup-Prüfungen und die Compose-Konfigurationsprüfung bestehen; der erfolgreiche vollständige Image-/SEN-Build ist damit noch nicht nachgewiesen.
+
+Quellen: [SEN 0.7.1](https://github.com/airbus/sen/tree/076df0d2b59369423b357a2d504850962b1320df), [Upstream-Conan-Rezept](https://github.com/airbus/sen/blob/076df0d2b59369423b357a2d504850962b1320df/conanfile.py), [Conan-libtool-Rezept](https://github.com/conan-io/conan-center-index/blob/master/recipes/libtool/all/conanfile.py).

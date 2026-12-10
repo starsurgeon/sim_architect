@@ -6,7 +6,7 @@ tr:nth-child(even){background:#f1f6fa}pre{white-space:pre-wrap;background:#f1f6f
 code{font-size:.92em}figure{margin:20px 0;overflow:auto;text-align:center}svg{width:100%;height:auto;max-height:900px}
 blockquote{border-left:4px solid #1f628a;margin:16px 0;padding:12px 20px;background:#f1f6fa}
 @media print{body{background:white}main{padding:0}section{break-before:page;border-radius:0}details{display:none}}</style></head><body><main>
-<header><h1>Architektur und Abläufe einer quellenunabhängigen SE-Anwendung</h1><p>Implementierungsstand 0.6.1 | Zielbild 1.3 | 09.12.2026</p><p><a href="SIM_Architektur_UML.pdf">PDF öffnen</a></p></header>
+<header><h1>Architektur und Abläufe einer quellenunabhängigen SE-Anwendung</h1><p>Implementierungsstand 0.6.1 | Zielbild 1.3 | 10.12.2026</p><p><a href="SIM_Architektur_UML.pdf">PDF öffnen</a></p></header>
 <nav><a href="#doc-domain_model">DOMAIN_MODEL</a><a href="#doc-use_cases">USE_CASES</a><a href="#doc-0006-domain-driven-contracts">0006-domain-driven-contracts</a><a href="#doc-architecture">ARCHITECTURE</a><a href="#doc-implementation_steps">IMPLEMENTATION_STEPS</a><a href="#doc-sen_integration">SEN_INTEGRATION</a><a href="#doc-glossary">GLOSSARY</a><a href="#doc-motion_core">MOTION_CORE</a><a href="#doc-scaling">SCALING</a><a href="#doc-workflows">WORKFLOWS</a><a href="#doc-threading">THREADING</a><a href="#doc-requirements">REQUIREMENTS</a><a href="#doc-team_guide">TEAM_GUIDE</a><a href="#doc-review">REVIEW</a><a href="#doc-0002-qt-plugins-events">0002-qt-plugins-events</a><a href="#doc-0003-session-control-event-channels">0003-session-control-event-channels</a><a href="#doc-0004-motion-core">0004-motion-core</a><a href="#doc-0005-schema-scaling">0005-schema-scaling</a><a href="#doc-migration-0.3">MIGRATION-0.3</a></nav>
 <h1>Teil A: Fachlicher Arbeitsentwurf</h1>
 <section id="doc-domain_model">
@@ -357,7 +357,7 @@ end note
 </section>
 <section id="doc-sen_integration">
 <h2>SEN aus Quellcode und eingebettete Integration</h2>
-<p>Stand 09.12.2026. Dieser Schritt bereitet die technische SEN-Anbindung vor. Die angepassten Produkt-FOMs, deren Bindings sowie Bus-/Verbindungskonfiguration der tatsächlichen SE liegen noch nicht vor. Das folgende Testmodell ersetzt diese Schnittstelle nicht.</p>
+<p>Stand 10.12.2026. Dieser Schritt bereitet die technische SEN-Anbindung vor. Die angepassten Produkt-FOMs, deren Bindings sowie Bus-/Verbindungskonfiguration der tatsächlichen SE liegen noch nicht vor. Das folgende Testmodell ersetzt diese Schnittstelle nicht.</p>
 <h3>Teilschritt 4a SDK bereitstellen</h3>
 <p>SEN wird aus dem öffentlichen Tag 0.7.1 gebaut. Der Helfer scripts/build_sen.py prüft zusätzlich den Commit 076df0d2b59369423b357a2d504850962b1320df und unveränderte Quellen. Ein verschobener Tag oder lokal veränderte Quellen werden abgewiesen. Das Upstream-Conan-2-Rezept bleibt unverändert. Wir pflegen kein zweites SEN-Rezept.</p>
 <p>Das eigene Profil conan/sen-gcc12 beschreibt Debian/Linux x86_64, GCC 12, C++17 und libstdc++11. Die Host-SDK wird mit Debug gebaut; Buildwerkzeuge erhalten Release. Der Modus basic enthält in SEN 0.7.1 shell, term und den Netzwerktransport ether; die Web-Komponenten werden nicht gebaut. Die fertige SDK wird vom privaten Conan-Cache getrennt kopiert und mit sen --version geprüft. Der Container wiederholt diesen Starttest ohne den Builder-Cache.</p>
@@ -372,7 +372,7 @@ docker compose -f compose.yaml -f compose.sen.yaml run --rm backend-dev \
   --work-dir /tmp/sim-sen-build --jobs 2</pre>
 <p>Der Präfix muss beschreibbar sein. Ein bereits vorhandener Präfix wird nur bei passendem Marker wiederverwendet; fremde Installationen werden nicht überschrieben. Nach einem fehlgeschlagenen Kopiervorgang bleibt ein Verzeichnis mit dem Suffix .partial zur Diagnose liegen. Es wird nicht automatisch gelöscht. Der SDK-Helfer ist für den vereinbarten Linux-x86_64-Build vorgesehen, nicht für einen nativen Windows-/MinGW-Build.</p>
 <h3>Stand der Nachweise</h3>
-<p>Die fünf unabhängigen Python-Prüfungen testen die Auswahl des genauen Hostpakets, fehlende/mehrdeutige Pakete, veränderte Quellen, Weitergabe von Buildfehlern und die expliziten Host-/Buildprofile. Sie bauen SEN nicht.</p>
+<p>Die sechs unabhängigen Python-Prüfungen testen die Auswahl des genauen Hostpakets, fehlende/mehrdeutige Pakete, veränderte Quellen, Weitergabe von Buildfehlern, die expliziten Host-/Buildprofile und fehlendes make vor dem ersten Download oder Conan-Aufruf. Sie bauen SEN nicht.</p>
 <p>Nach Teilschritt 4a bestehen nativ unter Windows alle 20 CTest-Suiten einschließlich Setup und echter Qt-Pretty-Printer. Die zusammengeführte Compose-Konfiguration wird von docker compose config --quiet akzeptiert; dafür wurde keine Docker-Engine gestartet.</p>
 <p>Die Agentensitzung kann die WSL-/Docker-Engine bislang nicht ausführen. Deshalb ist der vollständige Debian-/SEN-Build hier noch offen. Das öffentliche Repository wurde am Tag 0.7.1 ausgecheckt; Rezept, GCC-Profil und Embedding-/Subscription-APIs wurden direkt im Quellcode geprüft.</p>
 <h3>Teilschritt 4b Eingebettete Referenzintegration</h3>
@@ -434,7 +434,12 @@ end note
 <h4>Was vor einem produktiven SE-Adapter folgt</h4>
 <p>Der endliche Testport IMotionFixture ist ausdrücklich keine zweite allgemeine Plugin-API. Er isoliert die Referenzprobe vom produktiven BackendSessionController und ersetzt dessen Vertrag nicht. Das normale Test-Backend und seine Factory bleiben unverändert. Für einen produktiven SEN-Adapter müssen Sessionkonfiguration, eigene typisierte Fachports, Fähigkeiten, Stop und Fehler über die reale SE-Schnittstelle konkretisiert werden. Die Entdeckung produktbezogener Mappingplugins und deren Auswahl sind damit noch nicht implementiert.</p>
 <p>Die Fixture prüft einen lokalen SEN-Bus innerhalb einer Komponente, keinen Netzwerktransport zwischen zwei Prozessen. Produktionszuordnung mehrerer Busse, Wiederverbindung, Autorität, Zeitkohärenz, Einheitenumrechnung aus euren FOMs und beide Steueraktionen benötigen eigene Tests mit den tatsächlichen Bindings. Keine dieser Regeln wird aus den Testnamen oder Testwerten abgeleitet.</p>
-<p>Quellen: <a href="https://github.com/airbus/sen/tree/076df0d2b59369423b357a2d504850962b1320df">SEN 0.7.1</a>, <a href="https://github.com/airbus/sen/blob/076df0d2b59369423b357a2d504850962b1320df/conanfile.py">Upstream-Conan-Rezept</a>.</p>
+<h4>Buildfehler bei libtool: GNU make fehlt</h4>
+<p>Am 10.12.2026 scheiterte der vom Benutzer ausgeführte Containerbuild beim Konfigurieren von libtool/2.4.7 mit „Something went wrong bootstrapping makefile fragments“. In der SEN-Buildstufe fehlte GNU make. Conan baut diese transitive Abhängigkeit mit Autotools/Make; Ninja wird für die CMake-Projekte verwendet. Die Dockerdatei installiert make jetzt ausdrücklich in sen-builder und development. Der SDK-Helfer meldet ein fehlendes make vor Downloads oder Builds.</p>
+<p>Nach Übernahme der Korrektur im WSL-Projekt den Container erneut bauen und prüfen:</p>
+<pre>bash scripts/sen-container-check.sh</pre>
+<p>Für VS Code den Dev Container neu bauen. Beide Wege verwenden dieselbe korrigierte Dockerdatei. Die sechs Setup-Prüfungen und die Compose-Konfigurationsprüfung bestehen; der erfolgreiche vollständige Image-/SEN-Build ist damit noch nicht nachgewiesen.</p>
+<p>Quellen: <a href="https://github.com/airbus/sen/tree/076df0d2b59369423b357a2d504850962b1320df">SEN 0.7.1</a>, <a href="https://github.com/airbus/sen/blob/076df0d2b59369423b357a2d504850962b1320df/conanfile.py">Upstream-Conan-Rezept</a>, <a href="https://github.com/conan-io/conan-center-index/blob/master/recipes/libtool/all/conanfile.py">Conan-libtool-Rezept</a>.</p>
 </section>
 <section id="doc-glossary">
 <h2>Gemeinsame Begriffe</h2>

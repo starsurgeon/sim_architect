@@ -1,6 +1,6 @@
 {
   "version": "0.6.1",
-  "date": "09.12.2026",
+  "date": "10.12.2026",
   "inputs": {
     "docs/adr/0002-qt-plugins-events.md": "eec283a5cf3efe4615196e8639d1fad237e05fca8408f238c41e805ca5bae357",
     "docs/adr/0003-session-control-event-channels.md": "4cf45749d79f6ddea31723618967856c87efdb29b45fe55266bf63adef8cb6cd",
@@ -63,17 +63,17 @@
     "docs/REQUIREMENTS.md": "51ab127069a9e553660c1ea75dbd0d5f6aecc3f5b74b80480e59f8c7482d529c",
     "docs/REVIEW.md": "3b754224fcc22e8aaf53c6b415a3d7e57f881ede81044aedd82d07ff0b121754",
     "docs/SCALING.md": "05d7d83016595ffe2180dc716a84f7ed8a376bc384ba490f39a8b05ad31cfc97",
-    "docs/SEN_INTEGRATION.md": "287fec3f1e0b35d059e05be95f2f7b035c2c26d9077f525b73ee2b43c05d16fd",
+    "docs/SEN_INTEGRATION.md": "6a947ec788ecd8419df885689241c99dee2360c9a4c20781da123c2fbf012260",
     "docs/TEAM_GUIDE.md": "736ea243f6c7d82ce35a5a7e4a3943f07cd13d140914088fdcf0c4b6213b8dbd",
     "docs/THREADING.md": "4c2fc92379708342a52e74b6da5e4bc83142b6895455dbafd32bfaff99555683",
     "docs/USE_CASES.md": "01bff5aeda4e8d9c01d3a10d2a22ab3cda5799f24872f5e0110211e23220e256",
     "docs/WORKFLOWS.md": "3ed0f81f9a0e43b6e2f285d38a44155131ae1a1054c1980ad9c1c0ebba6e1a4b",
-    "scripts/build_architecture_docs.py": "47e5fdd684c90eec61b58837476fbaee297ee16df6c6c02e0cb46e1bc9e5792f",
+    "scripts/build_architecture_docs.py": "4f8aac2bdc162c52e7f8723e18029622c2bc231c19d214f42c87da8923dc044c",
     "scripts/check_documentation.py": "7b9695ac397815398207c0e572340bc4aa8c1d2602c88cfe6de29eaf9c24088d"
   },
   "outputs": {
-    "SIM_Architektur_UML.html": "ecce938899cd4369627720732fb0f53c67eea6b655a72c8a65cb72cf68478678",
-    "SIM_Architektur_UML.pdf": "8b7410e081ebcb5681e7e1f84543c4721dd5d51e1585b6c5c0bf2939586a8972"
+    "SIM_Architektur_UML.html": "33f86af8c6c3d3034264b1964bfe64c40dfbe39016c55db47eb887193be96d09",
+    "SIM_Architektur_UML.pdf": "07a2227ea20f5757a3ccc244240c2a12d1ba94ec875d461abe4fa0fdea382939"
   },
   "note": "Quellenbezüge des Exports; Prüfnachweise stehen separat in PRUEFUNG.json."
 }
