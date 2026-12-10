@@ -10,6 +10,7 @@
 #include <sim/application/MotionWorkspace.hpp>
 #include <sim/sen_demo/Fixture.hpp>
 #include <stdexcept>
+#include <string>
 #include <thread>
 #include <type_traits>
 #include <utility>
@@ -92,20 +93,33 @@ public:
 
   void verify() const
   {
+    // Einzelne Erwartungen liefern bei einem echten SEN-Lauf eine brauchbare
+    // Diagnose. Insbesondere Objektentfernung und Quellenverlust sind zwei
+    // fachlich unterschiedliche Ereignisse und dürfen nicht zusammenfallen.
+    const auto require = [](bool condition, const std::string& message) {
+      if (!condition)
+      {
+        throw std::runtime_error(message);
+      }
+    };
+    require(finished_, "SEN-Quellenverlust wurde nicht zugestellt.");
+    require(discovered_ == 2, "SEN-Discovery: erwartet 2, empfangen " + std::to_string(discovered_) + ".");
+    require(removed_ == 1, "SEN-Objektentfernung: erwartet 1, empfangen " + std::to_string(removed_) + ".");
+    require(initial_seen_, "SEN-Erstbeobachtung mit 1500 m fehlt.");
+    require(changed_seen_, "SEN-Änderungsbenachrichtigung mit 1600 m fehlt.");
     const auto views = workspace_->snapshot();
-    if (views.size() != 1)
-    {
-      throw std::runtime_error("Es muss eine eigene Entität erhalten bleiben.");
-    }
+    require(views.size() == 1, "Es muss eine eigene Entität erhalten bleiben.");
     const auto& view = views.front();
-    if (!finished_ || discovered_ != 2 || removed_ != 1 || !initial_seen_ || !changed_seen_ ||
-        view.observed.altitude_msl_m.value != 1800 || view.observed.course_over_ground_deg.value != 95 ||
-        view.observed.ground_speed_mps.value != 210 ||
-        view.observed.altitude_msl_m.state != sim::presentation::ValueState::Stale || !view.plan ||
-        view.plan->motion.altitude_msl_m != 1200)
+    require(view.observed.altitude_msl_m.value == 1800, "Letzte SEN-Beobachtung: Höhe 1800 m fehlt.");
+    require(view.observed.course_over_ground_deg.value == 95, "Letzte SEN-Beobachtung: Kurs 95 Grad fehlt.");
+    require(view.observed.ground_speed_mps.value == 210, "Letzte SEN-Beobachtung: Geschwindigkeit 210 m/s fehlt.");
+    require(view.observed.altitude_msl_m.state == sim::presentation::ValueState::Stale,
+            "Nach SEN-Quellenverlust muss die letzte Beobachtung als veraltet erhalten bleiben.");
+    if (!view.plan)
     {
-      throw std::runtime_error("Discovery, Änderung, Entfernung, Quellenverlust oder Rollentrennung fehlt.");
+      throw std::runtime_error("Die getrennte Planung fehlt.");
     }
+    require(view.plan->motion.altitude_msl_m == 1200, "Die Planungshöhe muss unabhängig von SEN bei 1200 m bleiben.");
   }
 
 private:

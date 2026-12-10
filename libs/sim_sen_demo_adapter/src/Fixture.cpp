@@ -104,6 +104,14 @@ public:
   // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved)
   sen::kernel::FuncResult unload(sen::kernel::UnloadApi&& /*api*/) override
   {
+    // SEN meldet beim normalen Subscription-Abbau auch alle verbleibenden
+    // Objekte als entfernt. Hier endet jedoch die Quelle, nicht das Flugzeug.
+    // Ohne diese Trennung würde der Datenkern den letzten Lesestand löschen,
+    // bevor MotionSourceLost ihn als veraltet markieren kann.
+    if (subscription_)
+    {
+      subscription_->release(false);
+    }
     subscription_.reset();
     entries_.clear();
     aircraft_.reset();

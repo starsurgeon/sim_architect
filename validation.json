@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "stage": "0.6.1: optional pinned SEN SDK, embedded Qt test-plugin reference and typed domain event channel; full SEN target run pending",
+  "stage": "0.6.1: user target run reaches embedded SEN integration; subscription shutdown fix prepared; successful target rerun pending",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
@@ -23,10 +23,10 @@
   "sen_adapter": {
     "source_tag": "0.7.1",
     "source_commit": "076df0d2b59369423b357a2d504850962b1320df",
-    "sdk_builder": "Upstream Conan recipe, own gcc12/C++17/libstdc++11 profile, Debug SDK, basic mode; full Debian source build pending",
+    "sdk_builder": "Upstream Conan recipe and gcc12/C++17/libstdc++11 profile; user target run now reaches actual SEN plugin execution; no agent Linux build",
     "windows_sdk_sha256": "fa7444b3a12817c7934843cf0d0f165bf6094164cb20acf78e690405a9826480",
     "api_check": "Official SEN Windows codegen; CMake generated-source/static-adapter build, Qt MOC and plugin object compilation; native Qt-only host linked. No incompatible MSVC/MinGW plugin link/runtime attempted",
-    "runtime_test": "sen-motion-integration prepared; not executed in this session",
+    "runtime_test": "User reported sen-motion-integration lifecycle assertion failure on 2026-12-10; release(false) shutdown correction compiled; successful target rerun pending",
     "product_mapping": "pending real FOM/bindings, bus configuration and SE contract; fixture uses private test model and local bus only"
   },
   "qt_source_builder": "passed natively with existing official source/archive cache; pinned SHA-256 verified",
@@ -173,7 +173,7 @@
   },
   "domain_design": {
     "date": "2026-12-08",
-    "status": "steps 1-3 implemented; steps 4a/4b code prepared and API-compiled; real SEN target execution and product mapping pending",
+    "status": "steps 1-3 implemented; 4a/4b code prepared and API-compiled; user target run reaches SEN test, shutdown correction awaits target rerun; product mapping pending",
     "user_confirmed": "Target requests and direct state setting are separate operations; future first quantities: course over ground, ground speed, altitude MSL",
     "use_cases": [
       "Observe existing object",
@@ -185,7 +185,7 @@
       "create": 6,
       "motion": 10
     },
-    "next_slice": "Run pinned SEN SDK build and full sen-motion-integration on Debian/GCC12; then map actual SE FOMs and bus configuration",
+    "next_slice": "Rerun corrected sen-motion-integration on Debian/GCC12; then map actual SE FOMs and bus configuration",
     "open_decisions": [
       "F-02",
       "F-03",
@@ -217,6 +217,19 @@
     "cause": "GNU make absent from sen-builder system packages",
     "change": "Install make in sen-builder/development and check availability before source checkout or Conan",
     "checks": "6/6 SEN setup tests and combined Compose configuration passed",
-    "full_image_build": "pending target rerun; not executed in this agent session"
+    "full_image_build": "Subsequent user target run reaches actual SEN plugin execution; not executed in this agent session"
+  },
+  "sen_shutdown_fix": {
+    "date": "2026-12-10",
+    "reported": "User actual SEN plugin test reaches final lifecycle check but fails with generic assertion",
+    "cause": "SEN 0.7.1 Subscription destructor calls release(true), causing remaining objects to be reported as removed during unload",
+    "change": "Detach with release(false) before reset, retain real runtime removals, preserve last observation on source loss; individual probe diagnostics",
+    "checks": [
+      "Actual SEN headers/static adapter compile, Qt plugin object/MOC and Qt-only host link passed",
+      "clang-format and clang-tidy passed for both changed C++ files",
+      "Scripted native Qt host: valid source-loss trace accepted; additional shutdown removal rejected with expected count 2 diagnostic",
+      "4/4 existing motion-contract, motion-probe, workspace-contract and motion-channel suites passed"
+    ],
+    "target_runtime": "pending corrected real SEN rerun; scripted host check is not a SEN runtime test"
   }
 }

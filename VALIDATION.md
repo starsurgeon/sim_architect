@@ -6,6 +6,10 @@ Fortschreibung 09.12.2026: Die optionale SEN-SDK-Bereitstellung und die typisier
 
 Buildkorrektur 10.12.2026: Der Benutzer meldete einen libtool-Konfigurationsfehler im SEN-Container. GNU make fehlte in der Paketliste. Die Dockerdatei und die frühe Werkzeugprüfung sind korrigiert; sechs SEN-Setup-Prüfungen und die Compose-Konfigurationsprüfung bestehen. Ein erfolgreicher vollständiger SEN-Containerbuild bleibt offen; Details stehen in [SEN_INTEGRATION.md](docs/SEN_INTEGRATION.md).
 
+Laufzeitkorrektur 10.12.2026: Der anschließende Benutzerlauf erreicht sen-motion-integration und lädt das echte Plugin, scheitert aber an der Lebenszyklusprüfung. Der Subscription-Destruktor von SEN 0.7.1 meldet beim Abbau verbleibende Objekte als entfernt. Der Adapter trennt daher vor dem Reset ausdrücklich mit release(false), damit der anschließende Quellenverlust den letzten Lesestand als veraltet erhält. Der Test behält alle fachlichen Erwartungen bei und meldet jede Abweichung einzeln. Der echte Zieltest muss nach der Korrektur erneut laufen; Details und Wiederholungsbefehle stehen in [SEN_INTEGRATION.md](docs/SEN_INTEGRATION.md).
+
+Nachweise für diese Korrektur: Adapter mit echten SEN-0.7.1-Headern übersetzt, Qt-Host gelinkt; Formatierung und clang-tidy der beiden geänderten C++-Dateien bestehen. Eine isolierte Qt-Hostprobe mit zwei temporären Testplugins akzeptiert die passende Quellenverlustfolge und weist eine zusätzliche Shutdown-Entfernung mit dem erwarteten Zählerfehler ab. Die vier vorhandenen Suiten motion-contract, motion-probe, workspace-contract und motion-channel bestehen. Diese Hostprobe verwendet eigene Wertnachrichten und ersetzt keinen SEN-Laufzeitnachweis.
+
 ## Fachliche Umsetzung vom 08.12.2026
 
 Die beauftragten Schritte 1–3 sind umgesetzt. Schritt 1 definiert eigene Identität mit Laufkontext, Planung und Ansicht; Schritt 2 verbindet eine Live-Testquelle mit dem echten lokalen JSON-Katalog; Schritt 3 trennt wiederverwendbare Fachwerte vom Quellenumschlag und erzeugt die typisierte Feldabbildung. Details stehen in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md).

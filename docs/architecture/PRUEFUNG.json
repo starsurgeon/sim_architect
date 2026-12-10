@@ -16,7 +16,8 @@
     "B-01/B-02 passed; remaining 20 acceptance scenarios explicitly marked as future design",
     "Exact requested technical event-flow explanation retained in extracted PDF text",
     "Local links, obsolete terminology, source/output digests and standalone HTML checked",
-    "2026-12-10: GNU make provisioning fix, 6 SEN setup tests and Compose configuration passed; full image rebuild still pending"
+    "2026-12-10: GNU make provisioning fix, 6 SEN setup tests and Compose configuration passed; full image rebuild still pending",
+    "2026-12-10: SEN shutdown release(false) fix API-compiled; format/tidy, scripted positive/negative Qt host probes and 4 targeted suites passed; corrected real SEN rerun pending"
   ],
   "decided": [
     "OD-03: Qt plugins with own C++ interfaces and compatible SDK (ADR 0002)",
@@ -42,7 +43,7 @@
     "Local JSON catalog and planning view implemented; no actual SEN adapter or write commands",
     "No framework release approval implied",
     "Only B-01/B-02 of the use-case acceptance scenarios implemented; step 4/5 deferred until SEN/SE information is supplied",
-    "Embedded SEN reference code is API-compiled; full Debian/GCC12 SDK build, plugin link and runtime test remain pending",
+    "Embedded SEN reference code is API-compiled; user target run reaches plugin execution but fails lifecycle assertion; corrected real SEN runtime test remains pending",
     "Qt test-plugin port is a finite fixture, not the product BackendSessionController contract"
   ]
 }
