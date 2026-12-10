@@ -1,32 +1,46 @@
 @startuml
 !include style.iuml
-title SEN-Referenzintegration 0.6.1: Quellstand umgesetzt, SEN-Ziellauf offen
+title SEN-Referenzintegration 4c: getrennte Testquelle und Reader; neuer Ziellauf offen
 left to right direction
 package "Qt-Anwendungsthread" {
   [QPluginLoader] as Loader
   [TypedQueuedEventChannel\nbegrenzte Zustellung] as Channel
-  [Explizite Testzuordnung\nMotionApplication / Workspace] as App
+  [Eigene Zuordnung\nMotionApplication / Workspace] as App
   [Eigene Ansicht\nBeobachtung / Planung] as View
 }
-package "Pluginbibliothek und private SEN-Kontexte" {
+package "Pluginbibliothek mit privaten SEN-Kontexten" {
   [Qt-Testplugin\nQObject: Qt-Thread\nrun(): Testworker] as Plugin
-  [Eingebetteter TestKernel\nvirtuelle Testzeit] as Kernel
-  [Subscription / Callback-Guards\nprivate SEN-Objekte] as Adapter
+  package "sim_sen_demo_fixture (nur Test)" {
+    [TestKernel / Fixture\nendliche virtuelle Testzeit] as Kernel
+    [ScenarioProducer\nGruppe 2 / schreibt] as Producer
+  }
+  [Lokaler SEN-Bus] as Bus
+  [sim_sen_demo_adapter\nMotionReader / Gruppe 3\nSubscription und Guards] as Reader
+  [sim_sen_demo_model\ngeneriertes Testprotokoll] as Model
 }
 Loader --> Plugin : laden; bis nach Worker-Ende halten
 Plugin --> Kernel : im Testworker starten / beenden
-Kernel --> Adapter : Discovery / Property-Callbacks
-Adapter --> Channel : eigene MotionFeedEvent-Werte
+Kernel ..> Producer : Lebenszyklus
+Kernel ..> Reader : Lebenszyklus
+Producer --> Bus : SEN-Objekte / Zustände
+Bus --> Reader : Discovery / Änderungen
+Producer ..> Model : privat
+Reader ..> Model : privat
+Reader --> Channel : eigene MotionFeedEvent-Werte
+Kernel --> Channel : Quellenverlust nach SEN-Ende
 Channel --> App : im Zielthread zustellen
 App --> View : aufbereitete Werte
-note bottom of Adapter
-Keine SEN- oder generierten Typen passieren die Grenze.
-Mehrere Feldänderungen: ein Lesestand pro Objekt/Zyklus.
-Nur lokaler Testbus, keine Produkt-/NETN-Abbildung.
+note bottom of Reader
+Keine Testsimulation und kein TestKernel im Reader.
+Nur eigene Werte passieren die Adaptergrenze.
+Gruppe 3 löst Subscriptions vor Gruppe 2.
+end note
+note bottom of Bus
+Zwei SEN-Komponenten, ein Prozess und ein Bus.
+Keine Produkt-/NETN- oder Netzwerkanbindung.
 end note
 note bottom of Channel
-Der Kanal erzeugt keinen Thread.
-Nach SEN-Ende Quellenverlust, Worker-Join,
+Kein eigener Thread. Worker-Join,
 Kanal schließen, danach QObject zerstören.
 end note
 @enduml

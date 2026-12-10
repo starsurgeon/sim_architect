@@ -4,19 +4,35 @@ find_package(sen 0.7.1 EXACT CONFIG REQUIRED)
 add_library(sim_sen_demo_api INTERFACE)
 target_include_directories(sim_sen_demo_api INTERFACE libs/sim_sen_demo_adapter/include)
 target_link_libraries(sim_sen_demo_api INTERFACE sim_entities)
-add_library(sim_sen_demo_adapter STATIC libs/sim_sen_demo_adapter/src/Fixture.cpp)
-set_target_properties(sim_sen_demo_adapter PROPERTIES AUTOMOC OFF POSITION_INDEPENDENT_CODE ON)
-target_link_libraries(sim_sen_demo_adapter PUBLIC sim_sen_demo_api PRIVATE sen::kernel)
-sen_generate_cpp(TARGET sim_sen_demo_adapter
+# Das instabile Testprotokoll ist ein gemeinsames privates Detail von Reader und
+# Testquelle. Es wird nicht durch öffentliche Fachbibliotheken weitergereicht.
+add_library(sim_sen_demo_model STATIC)
+set_target_properties(sim_sen_demo_model PROPERTIES AUTOMOC OFF POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(sim_sen_demo_model PRIVATE sen::kernel)
+sen_generate_cpp(TARGET sim_sen_demo_model
     BASE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/libs/sim_sen_demo_adapter/model"
     STL_FILES "${CMAKE_CURRENT_SOURCE_DIR}/libs/sim_sen_demo_adapter/model/demo_motion.stl")
-# Upstream macht generierte Header standardmäßig PUBLIC. Für unseren Adapter
-# sind sie ein privates Implementierungsdetail und werden nicht weitergereicht.
-set_property(TARGET sim_sen_demo_adapter PROPERTY INTERFACE_INCLUDE_DIRECTORIES "")
+sim_project_options(sim_sen_demo_model)
+
+# Der Reader beobachtet SEN ausschließlich. Er enthält weder Testsimulation
+# noch TestKernel und hängt von keiner Test-/Pluginbibliothek ab.
+add_library(sim_sen_demo_adapter STATIC libs/sim_sen_demo_adapter/src/MotionReader.cpp)
+set_target_properties(sim_sen_demo_adapter PROPERTIES AUTOMOC OFF POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(sim_sen_demo_adapter PUBLIC sim_sen_demo_api PRIVATE sim_sen_demo_model sen::kernel)
 sim_project_options(sim_sen_demo_adapter)
 
+# Nur die Fixture setzt Reader, erzeugende Testquelle und endlichen TestKernel
+# zusammen. Diese Testbibliothek ist kein installierter Produktadapter.
+add_library(sim_sen_demo_fixture STATIC tests/support/sen_motion/Fixture.cpp
+    tests/support/sen_motion/ScenarioProducer.cpp)
+set_target_properties(sim_sen_demo_fixture PROPERTIES AUTOMOC OFF POSITION_INDEPENDENT_CODE ON)
+target_include_directories(sim_sen_demo_fixture PRIVATE libs/sim_sen_demo_adapter/src)
+target_link_libraries(sim_sen_demo_fixture PUBLIC sim_sen_demo_api
+    PRIVATE sim_sen_demo_adapter sim_sen_demo_model sen::kernel)
+sim_project_options(sim_sen_demo_fixture)
+
 add_library(sim_sen_demo_plugin MODULE plugins/sen_demo/Plugin.cpp)
-target_link_libraries(sim_sen_demo_plugin PRIVATE sim_sen_demo_adapter Qt6::Core)
+target_link_libraries(sim_sen_demo_plugin PRIVATE sim_sen_demo_fixture Qt6::Core)
 set_target_properties(sim_sen_demo_plugin PROPERTIES AUTOMOC ON
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/plugins")
 sim_project_options(sim_sen_demo_plugin)

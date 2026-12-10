@@ -3,21 +3,22 @@
   "implementation_version": "0.6.1",
   "target_model_version": "1.3",
   "date": "2026-12-10",
-  "pdf_pages": 63,
+  "pdf_pages": 64,
   "uml_diagrams": 22,
   "plantuml_version": "1.2025.10",
   "checks": [
     "22 PlantUML sources syntax-checked and rendered as SVG",
     "19 Markdown sources and target model rendered into common HTML/PDF",
-    "21 full native CTest suites without real SEN passed; sen-motion-integration pending compatible target run",
+    "21 full native CTest suites passed again; user confirms real 4b SEN baseline; new 4c SEN target run pending",
     "Official SEN codegen, static adapter compile, Qt plugin object/MOC and Qt-only host link checked",
-    "All 63 PDF pages text-checked, rendered by Poppler and visually inspected",
+    "All 64 PDF pages text-checked, rendered by Poppler and visually inspected",
     "Implemented observation/planning pipeline, contracts, catalog parsing and schema extension explained",
     "B-01/B-02 passed; remaining 20 acceptance scenarios explicitly marked as future design",
     "Exact requested technical event-flow explanation retained in extracted PDF text",
     "Local links, obsolete terminology, source/output digests and standalone HTML checked",
-    "2026-12-10: GNU make provisioning fix, 6 SEN setup tests and Compose configuration passed; full image rebuild still pending",
-    "2026-12-10: SEN shutdown release(false) fix API-compiled; format/tidy, scripted positive/negative Qt host probes and 4 targeted suites passed; corrected real SEN rerun pending"
+    "2026-12-10: GNU make provisioning fix, 6 SEN setup tests and Compose configuration passed; subsequent 4b target success user-confirmed",
+    "2026-12-10: SEN shutdown release(false) fix API-compiled; format/tidy, scripted positive/negative Qt host probes and 4 targeted suites passed; corrected 4b target run user-confirmed",
+    "Step 4c: separate model/reader/fixture libraries API-compiled; format/tidy and updated architecture boundary checks passed; diagram 22 and execution explanation updated"
   ],
   "decided": [
     "OD-03: Qt plugins with own C++ interfaces and compatible SDK (ADR 0002)",
@@ -40,10 +41,10 @@
   "limitations": [
     "No Debian/WSL/Docker execution from this agent session",
     "Motion core and technical Qt backend are independent executable test slices; domain runtime/GUI bridge is a later step",
-    "Local JSON catalog and planning view implemented; no actual SEN adapter or write commands",
+    "Local JSON catalog, planning view and SEN test-model reader implemented; no product SE adapter or write commands",
     "No framework release approval implied",
-    "Only B-01/B-02 of the use-case acceptance scenarios implemented; step 4/5 deferred until SEN/SE information is supplied",
-    "Embedded SEN reference code is API-compiled; user target run reaches plugin execution but fails lifecycle assertion; corrected real SEN runtime test remains pending",
+    "Only B-01/B-02 of the use-case acceptance scenarios implemented; product-specific part of step 4 and step 5 require missing SE/FOM information",
+    "Embedded SEN reference code is API-compiled; 4b real SEN baseline user-confirmed after shutdown fix; new 4c two-component SEN target run pending",
     "Qt test-plugin port is a finite fixture, not the product BackendSessionController contract"
   ]
 }

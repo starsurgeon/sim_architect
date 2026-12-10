@@ -2,11 +2,11 @@
 
 Stand 0.6.1: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern. 0.5.0 reduziert den Pflegeaufwand durch eigene Feldschemas und gemeinsame Zustandsmechanik mit gezielter Projektion.
 
-Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die neue Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. SEN-Anbindung, fachlicher Runtime-Transport, Produkt-/FOM-Abbildung und GUI folgen schrittweise.
+Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. Die optionale SEN-Referenzintegration liefert eigene Bewegungswerte an den Datenkern. Produkt-/FOM-Abbildung, produktiver Runtime-Vertrag und GUI folgen schrittweise.
 
 Der aktuelle Fortschritt der beauftragten Schritte steht in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md). Die Gesamtbeschreibung unterscheidet den fachlichen Entwurf und den umgesetzten Beobachtungs-/Planungsschnitt 0.6.0.
 
-Die [SEN-Vorbereitung](docs/SEN_INTEGRATION.md) beschreibt den zusätzlichen Container mit einer aus dem festgelegten Quellstand gebauten SEN-0.7.1-SDK. Der normale Qt-/Kernbuild bleibt unabhängig davon verfügbar. Die optionale eingebettete Qt-Plugin-Referenzprobe und ihr noch offener vollständiger SEN-Ziellauf sind dort ebenfalls beschrieben.
+Die [SEN-Integration](docs/SEN_INTEGRATION.md) beschreibt den zusätzlichen Container mit einer aus dem festgelegten Quellstand gebauten SEN-0.7.1-SDK. Der Benutzer hat den Basistest nach der Shutdown-Korrektur bestätigt. Teilschritt 4c trennt nun lesenden Adapter, erzeugende Testquelle und generiertes Testmodell in eigene Bibliotheken; dieser erweiterte Ablauf benötigt einen erneuten SEN-Ziellauf. Der normale Qt-/Kernbuild bleibt unabhängig davon verfügbar.
 
 ## Fachliche Ausrichtung
 
@@ -26,6 +26,10 @@ Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](do
 | sim::catalog_adapter | Begrenzter JSON-Dateiimport in eigene Planwerte | entities; QtCore ausschließlich privat |
 | sim::qt_runtime | PluginCatalog, BackendSessionController, Threads und QueuedEventChannel für begrenzte Zustellung | Eigene Verträge, QtCore |
 | sim_backend_test | Ladbares Test-Plugin mit eigenem Datenquellen-Thread | Eigene Verträge, QtCore, Threads |
+| sim_sen_demo_model | Optionales, generiertes SEN-Testprotokoll | Private Abhängigkeit von Reader und Testquelle |
+| sim_sen_demo_adapter | Ausschließlich lesende SEN-Komponente, Abbildung in eigene Werte | Eigener Fachport; SEN und Testprotokoll privat |
+| sim_sen_demo_fixture | Endliche Testsimulation und Zusammensetzen zweier SEN-Komponenten | Reader und Testprotokoll; unter tests/support |
+| sim_sen_demo_plugin | Ladbares Qt-Testplugin für die SEN-Fixture | Fixture und QtCore; keine produktive Factory |
 
 Die Probe ist nicht gegen ein konkretes Plugin gelinkt. Die Anwendung lädt es über seinen Dateipfad. Die eigenen Quellenverträge kennen weder Qt noch SEN.
 

@@ -215,7 +215,8 @@ int main(int argc, char** argv)
       throw std::runtime_error("SEN-Probe wurde nicht vollständig zugestellt.");
     }
     receiver.verify();
-    std::cout << "PASS: embedded SEN discovery/update/removal; own values delivered in Qt thread; planning separate\n";
+    std::cout << "PASS: embedded SEN discovery/update/removal; separate SEN producer/reader; "
+                 "own values delivered in Qt thread; planning separate\n";
     return 0;
   }
   catch (const std::exception& error)

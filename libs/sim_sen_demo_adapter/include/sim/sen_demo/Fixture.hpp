@@ -20,7 +20,8 @@ public:
 };
 
 // Endlicher Integrationstest, kein Produktadapter: startet einen eingebetteten
-// SEN-TestKernel, erzeugt/ändert/entfernt echte Objekte und wartet auf Shutdown.
+// SEN-TestKernel mit getrennter Testquelle und lesendem Adapter. Erzeugt,
+// ändert und entfernt echte Testobjekte und wartet auf den vollständigen Shutdown.
 // Im Worker aufrufen. Der Sink muss Übergaben aus SEN-Threads unterstützen.
 // Nur eigene Werte verlassen diese Bibliothek; SEN-Header bleiben privat.
 void run_motion_fixture(const std::shared_ptr<entities::IMotionFeedSink>& sink);

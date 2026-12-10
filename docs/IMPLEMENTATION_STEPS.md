@@ -1,6 +1,6 @@
 # Umsetzung der fachlichen Schritte
 
-Arbeitsstand 09.12.2026. Auftrag: Schritte in Reihenfolge, ein separater Commit je Schritt. Schritte 1–3 sind abgeschlossen. Nach Bereitstellung des öffentlichen SEN-Repositories hat der Benutzer die nächsten technischen Teilschritte freigegeben. Die konkrete SE-/Produktabbildung folgt mit den dafür benötigten Unterlagen. Für spätere Steuerungsverträge sind Kurs über Grund, Geschwindigkeit über Grund und Höhe über MSL vereinbart.
+Arbeitsstand 10.12.2026. Auftrag: Schritte in Reihenfolge, ein separater Commit je Schritt. Schritte 1–3 sind abgeschlossen. Nach Bereitstellung des öffentlichen SEN-Repositories hat der Benutzer die nächsten technischen Teilschritte freigegeben und den Basistest aus 4b nach der Shutdown-Korrektur bestätigt. Produkt-/FOM-Bindings liegen laut Benutzer weiterhin nicht vor. Für spätere Steuerungsverträge sind Kurs über Grund, Geschwindigkeit über Grund und Höhe über MSL vereinbart.
 
 ## Schritt 1 Fachliche Verträge
 
@@ -41,8 +41,14 @@ Das Paket hat Version 0.6.0. Beobachtungsansichten tragen nun selbst ihre Laufke
 | sim::catalog_adapter | Begrenzter JSON-Dateiimport in eigene Planwerte | QtCore ausschließlich privat |
 | sim::presentation_api | Beobachtung und Planung in einer eigenen Ansicht | Kein Quellenobjektschlüssel oder Backend-Zugriff |
 
-Der Katalogimport ersetzt keine fachliche Autoritätsprüfung aller künftigen Quellen. Geprüft sind B-01/B-02 und die vereinbarten Demo-Größen. Weitere UC-01-Regeln sowie Erzeugen, beide Steueraktionen, SEN und QML folgen nach den jeweiligen offenen Entscheidungen.
+Der Katalogimport ersetzt keine fachliche Autoritätsprüfung aller künftigen Quellen. Geprüft sind B-01/B-02 und die vereinbarten Demo-Größen. Weitere UC-01-Regeln sowie Erzeugen, beide Steueraktionen, produktive SE-Abbildung und QML folgen nach den jeweiligen offenen Entscheidungen.
+
+## Schritt 4 Technische SEN-Integration
+
+Teilschritt 4a stellt die optionale SEN-SDK bereit. 4b ergänzt eine endliche eingebettete Qt-Plugin-Referenzprobe; der Benutzer bestätigt den erfolgreichen Basistest nach caa1f94. Der Nachweis betrifft ein eigenes Testmodell und einen lokalen Bus innerhalb eines Prozesses.
+
+Teilschritt 4c trennt nun Verantwortlichkeiten auch in den Buildzielen: sim_sen_demo_adapter enthält ausschließlich MotionReader. sim_sen_demo_fixture unter tests/support enthält ScenarioProducer und den endlichen TestKernel-Ablauf. Das generierte Testprotokoll liegt in sim_sen_demo_model und ist für beide eine private Abhängigkeit. Zwei SEN-Komponenten kommunizieren über eigene Teilnehmer am selben lokalen Bus; sie teilen keine Flugzeugzeiger miteinander. Reader-Gruppe 3 wird vor Producer-Gruppe 2 heruntergefahren. Die bestehende Prüfung von Discovery, Änderung, echter Entfernung, Quellenverlust und Planung bleibt bestehen. [SEN_INTEGRATION.md](SEN_INTEGRATION.md) beschreibt Konfiguration, Lebensdauer und Wiederholungsbefehle. Der neue Ziellauf muss gesondert bestätigt werden; der erfolgreiche 4b-Test beweist diese Änderung nicht automatisch.
 
 ## Danach
 
-Teilschritt 4a stellt die optionale SEN-SDK bereit; 4b ergänzt eine endliche eingebettete Qt-Plugin-Referenzprobe. [SEN_INTEGRATION.md](SEN_INTEGRATION.md) beschreibt Ablauf und die noch offene Zielausführung. Der Produktteil von Schritt 4 und Schritt 5 benötigen weiterhin die SE-Unterlagen. Die vereinbarten beiden Bewegungsaktionen bleiben getrennte Operationen. Die bestehenden technischen Runtime-Nachweise sind keine Nachweise einer echten SEN-Verbindung oder der neuen Auftragsfälle.
+Der Produktteil von Schritt 4 und Schritt 5 benötigen weiterhin die SE-Unterlagen und die jeweiligen fachlichen Entscheidungen zu Zuständigkeit und Auftragsbestätigung. Die vereinbarten beiden Bewegungsaktionen bleiben getrennte Operationen. Der technische SEN-Nachweis bestätigt weder eine Verbindung zur fremdverantworteten SE noch die neuen Auftragsfälle. Mehrere Busse, Netzwerktransport und Produkt-Mapping werden nicht aus dem lokalen Test abgeleitet.

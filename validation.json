@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-09",
-  "stage": "0.6.1: user target run reaches embedded SEN integration; subscription shutdown fix prepared; successful target rerun pending",
+  "date": "2026-12-10",
+  "stage": "0.6.1 step 4c: separate SEN model, read-only adapter and producer/fixture libraries; 4b baseline user-confirmed; new target run pending",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
   "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "native_tests": "21/21 full suites without SEN runtime passed; includes motion channel thread/order/overflow/close and SEN setup; 22nd suite sen-motion-integration requires actual compatible SEN SDK and is pending",
+  "native_tests": "21/21 full native CTest suites without real SEN passed again on 2026-12-10, including updated architecture and actual Qt pretty-printers; 4b real SEN baseline user-confirmed, new 4c target run pending",
   "sanitizers": "Historical 0.6.0 core-only ASan + UBSan: 13/13 passed. New typed Qt channel and SEN code not sanitizer-tested in 0.6.1",
   "cmake_package_consumer": "0.6.1 core-only build/install and independent find_package(SimBackend 0.6) consumer with Qt discovery disabled passed; full application/catalog consumer evidence from 0.6.0 is historical",
   "tooling": {
     "llvm_major": 23,
     "format": "passed; original configuration unchanged",
-    "tidy": "passed: 12 production TUs across normal and SEN/API configurations; no visible project diagnostics; SEN override signatures have local explained NOLINT",
-    "clangd": "passed: 12 production TUs, 0 errors",
+    "tidy": "passed with user rules for 4 changed SEN/probe TUs in step 4c; unchanged TUs retain prior baseline evidence",
+    "clangd": "Historical baseline 12 production TUs passed; new 4c files compiler- and clang-tidy-checked, no fresh clangd run",
     "additional_contract_tests": "RoleContracts, MotionWorkspaceTests, CatalogTests and CatalogExtensionTests checked with project configuration; historical FieldTests and SchemaExtensionTests clean; deliberate invalid enum value has a local explained NOLINT",
     "large_scaling_test_analysis": "additional clang-tidy run timed out at 120 seconds; not claimed as a complete lint pass; compiler/runtime/ASan/UBSan tests passed"
   },
@@ -25,8 +25,8 @@
     "source_commit": "076df0d2b59369423b357a2d504850962b1320df",
     "sdk_builder": "Upstream Conan recipe and gcc12/C++17/libstdc++11 profile; user target run now reaches actual SEN plugin execution; no agent Linux build",
     "windows_sdk_sha256": "fa7444b3a12817c7934843cf0d0f165bf6094164cb20acf78e690405a9826480",
-    "api_check": "Official SEN Windows codegen; CMake generated-source/static-adapter build, Qt MOC and plugin object compilation; native Qt-only host linked. No incompatible MSVC/MinGW plugin link/runtime attempted",
-    "runtime_test": "sen-motion-integration passed according to user confirmation after caa1f94 shutdown fix; embedded local test model only",
+    "api_check": "Official SEN codegen; CMake built separate model/reader/fixture static libraries, Qt MOC and plugin object; SEN-free Qt host linked; no incompatible MSVC/MinGW plugin link/runtime attempted",
+    "runtime_test": "4b local SEN baseline passed according to user after caa1f94; new 4c producer/reader split awaits real SEN target rerun",
     "product_mapping": "pending real FOM/bindings, bus configuration and SE contract; fixture uses private test model and local bus only"
   },
   "qt_source_builder": "passed natively with existing official source/archive cache; pinned SHA-256 verified",
@@ -47,7 +47,7 @@
   },
   "documentation": {
     "uml_sources": 22,
-    "pdf_pages": 63,
+    "pdf_pages": 64,
     "plantuml_version": "1.2025.10",
     "checks": [
       "local links",
@@ -173,7 +173,7 @@
   },
   "domain_design": {
     "date": "2026-12-08",
-    "status": "steps 1-3 implemented; 4a/4b code prepared and API-compiled; user target run reaches SEN test, shutdown correction awaits target rerun; product mapping pending",
+    "status": "steps 1-3 implemented; 4b real SEN baseline user-confirmed; 4c reader/fixture split API-compiled with 21 native suites passed; new target run and actual product mapping pending",
     "user_confirmed": "Target requests and direct state setting are separate operations; future first quantities: course over ground, ground speed, altitude MSL",
     "use_cases": [
       "Observe existing object",
@@ -185,7 +185,7 @@
       "create": 6,
       "motion": 10
     },
-    "next_slice": "Rerun corrected sen-motion-integration on Debian/GCC12; then map actual SE FOMs and bus configuration",
+    "next_slice": "Run split producer/reader integration on Debian/GCC12; actual product mapping and write operations require missing SE/FOM contracts",
     "open_decisions": [
       "F-02",
       "F-03",
@@ -195,10 +195,10 @@
     ],
     "checks": [
       "22 PlantUML views syntax-checked and rendered",
-      "63 PDF pages rendered, text-checked and visually inspected",
+      "64 PDF pages rendered, text-checked and visually inspected",
       "21 native full CTest suites without SEN runtime passed",
       "Official SEN SDK/codegen and static adapter/plugin object build checked; Qt-only host linked",
-      "Full Debian/GCC12 SEN build, plugin link and runtime test pending"
+      "4b real SEN target baseline user-confirmed; new 4c producer/reader target run pending"
     ],
     "implementation_version": "0.6.1",
     "step_commits": {
@@ -247,5 +247,26 @@
       "write operations"
     ],
     "agent_execution": false
+  },
+  "sen_reader_split": {
+    "date": "2026-12-10",
+    "targets": {
+      "sim_sen_demo_model": "private generated test protocol",
+      "sim_sen_demo_adapter": "read-only MotionReader, subscriptions and own value mapping",
+      "sim_sen_demo_fixture": "ScenarioProducer and finite TestKernel orchestration under tests/support"
+    },
+    "bus_scope": "two SEN components with distinct participants, one local bus and one process",
+    "reader_config": "private bus address, own source id, epoch and run; no new public backend contract",
+    "shutdown": "SEN group 3 reader releases subscription(false) before group 2 producer; source lost published only after full kernel shutdown",
+    "checks": [
+      "Actual SEN codegen and three static libraries built",
+      "Qt MOC/plugin object built and SEN-free host linked",
+      "clang-format and clang-tidy passed for changed C++",
+      "21/21 native CTest suites passed",
+      "Scripted Qt host positive/negative delivery probes passed",
+      "UML and HTML/PDF updated"
+    ],
+    "runtime": "new real SEN target run pending; successful 4b baseline not reused as new execution evidence",
+    "product_fom_bindings": "user confirmed still unavailable"
   }
 }

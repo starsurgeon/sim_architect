@@ -55,7 +55,8 @@ def main():
     # echte SDK-Konfiguration enthält. Der Qt-/Kernbuild bleibt SEN-unabhängig.
     compiled = {Path(row['file']).resolve() for row in json.loads(
         (build / 'compile_commands.json').read_text(encoding='utf-8'))}
-    production += [path for path in [ROOT / 'libs/sim_sen_demo_adapter/src/Fixture.cpp',
+    production += [path for path in [ROOT / 'libs/sim_sen_demo_adapter/src/MotionReader.cpp',
+                   ROOT / 'tests/support/sen_motion/Fixture.cpp', ROOT / 'tests/support/sen_motion/ScenarioProducer.cpp',
                    ROOT / 'plugins/sen_demo/Plugin.cpp', ROOT / 'tools/sen_motion_probe/main.cpp']
                    if path.resolve() in compiled]
     # Fehler-Fixtures verletzen absichtlich den Plugin-Vertrag. Sie werden durch

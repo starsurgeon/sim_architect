@@ -61,6 +61,21 @@ assert 'MotionObservation' not in api
 # Sie darf auch über die Build-Abhängigkeiten nicht an SEN gekoppelt werden.
 sen_cmake = (root / 'cmake/SenIntegration.cmake').read_text(encoding='utf-8')
 host_links = re.search(r'target_link_libraries\(sim-sen-motion-probe\s+([^)]*)\)', sen_cmake).group(1)
-assert not any(item.startswith(('sen::', 'sim_sen_demo_adapter', 'sim_sen_demo_plugin'))
+assert not any(item.startswith(('sen::', 'sim_sen_demo_adapter', 'sim_sen_demo_model',
+                                'sim_sen_demo_fixture', 'sim_sen_demo_plugin'))
                for item in host_links.split()), host_links
+# Testsimulation und lesender Adapter sind verschiedene Bibliotheken. Die
+# Abhängigkeit zeigt von der Fixture zum Reader, niemals in die Gegenrichtung.
+reader_links = re.search(r'target_link_libraries\(sim_sen_demo_adapter\s+([^)]*)\)', sen_cmake).group(1)
+assert not any(item.startswith(('Qt', 'sim_sen_demo_fixture', 'sim_sen_demo_plugin'))
+               for item in reader_links.split()), reader_links
+reader_sources = re.search(r'add_library\(sim_sen_demo_adapter\s+([^)]*)\)', sen_cmake).group(1)
+assert 'tests/' not in reader_sources, reader_sources
+for path in (root / 'libs/sim_sen_demo_adapter/src').glob('*'):
+    if path.suffix not in {'.cpp', '.hpp'}:
+        continue
+    # Erklärende Kommentare dürfen die ausgeschlossenen Mechanismen benennen.
+    text = re.sub(r'//[^\n]*|/\*.*?\*/', '', path.read_text(encoding='utf-8'), flags=re.S)
+    assert not re.search(r'\b(?:TestKernel|AircraftBase|setNext\w*)\b', text), path
+    assert not re.search(r'#include\s*[<"][^>"]*(?:ScenarioProducer|Fixture)', text), path
 print('PASS: Qt/SEN-free motion core and contracts; isolated Qt runtime; dynamic backend loading; separate domain feed.')
