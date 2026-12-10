@@ -1,0 +1,30 @@
+@startuml
+!include style.iuml
+title SE Studio 0.9: Fensterschließen während des Demo-Laufs
+actor Benutzer
+participant "QML-Fenster" as UI
+participant "DemoSession\nGUI-Thread" as App
+participant "MotionSessionController" as Session
+participant "Backend / Produzent" as Backend
+participant "Eigener Fachkern" as Core
+participant "MotionWorkspaceModel" as Model
+Benutzer -> UI : Schließen
+UI -> UI : ersten Versuch abfangen
+UI -> App : request_close
+App -> Session : stop
+Session -> Backend : Stopp anfordern
+Backend -> Backend : Wartephase unterbrechen\nProduzent beenden / join
+Backend --> Session : Quellenverlust und Abschluss
+Session -> App : eigene Bewegungsereignisse
+App -> Core : Quelle trennen
+Core -> Model : letzte eigene Ansicht einreihen
+Session --> App : finished
+App -> Model : finish
+Model -> Model : letzte Ansichten zustellen\nEingang abgeschlossen
+Model --> App : finished
+App --> UI : close_ready / Anwendung beenden
+note over Core, Model
+  Modellabschluss bestätigt den Datenstand,
+  keine physische Bildausgabe.
+end note
+@enduml

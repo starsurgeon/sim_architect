@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tarfile
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -76,6 +77,35 @@ class QtSetupTests(unittest.TestCase):
                 self.assertNotIn("toolchainFile", installed)
                 self.assertIn("conan_toolchain.cmake", conan["toolchainFile"])
                 self.assertNotEqual(installed["binaryDir"], conan["binaryDir"])
+
+    def test_quick_archive_uses_its_own_pin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / builder.DECLARATIVE_ARCHIVE
+            archive.write_bytes(b"not QtDeclarative")
+            with self.assertRaises(RuntimeError):
+                builder.fetch_archive(archive, builder.DECLARATIVE_URL, builder.DECLARATIVE_SHA256)
+
+    def test_quick_configuration_installs_base_before_declarative(self):
+        args = SimpleNamespace(work_dir=Path('/build/qt'), prefix=Path('/sdk/qt'),
+                               cmake='cmake', ninja='ninja', cc='gcc-12', cxx='g++-12', jobs=2, modules='quick')
+        commands = builder.commands(args, windows=False)
+        self.assertEqual(len(commands), 9)
+        self.assertIn('-DFEATURE_gui=ON', commands[0])
+        self.assertIn('-DINPUT_opengl=no', commands[0])
+        self.assertIn('-DFEATURE_xcb=ON', commands[0])
+        self.assertIn('-DFEATURE_fontconfig=ON', commands[0])
+        self.assertEqual(commands[2][1], '--install')
+        self.assertIn(str(args.work_dir / builder.SHADER_NAME), commands[3])
+        self.assertIn('-DCMAKE_PREFIX_PATH=' + str(args.prefix), commands[3])
+        self.assertEqual(commands[5][1], '--install')
+        self.assertIn(str(args.work_dir / builder.DECLARATIVE_NAME), commands[6])
+        self.assertIn('-DFEATURE_qml_jit=OFF', commands[6])
+        args.modules = 'core'
+        core = builder.commands(args, windows=False)
+        self.assertEqual(len(core), 3)
+        self.assertNotEqual(commands[0][commands[0].index('-B') + 1], core[0][core[0].index('-B') + 1])
+        self.assertIn('-DFEATURE_gui=OFF', core[0])
+        self.assertNotIn('-DFEATURE_xcb=ON', core[0])
 
 
 if __name__ == "__main__":

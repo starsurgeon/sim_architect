@@ -1,14 +1,12 @@
 # Architektur: quellenunabhängige Anwendung, explizite Session-Steuerung
 
-Implementierungsstand 0.8.0; Dokumentation 10.12.2026. Der [Fachkern](MOTION_CORE.md), die [Motion-Runtime](MOTION_RUNTIME.md) und der [Qt-Präsentationsadapter](QT_PRESENTATION.md) bilden getrennte Bibliotheken. Das [Zielbild](architecture/README.md) beschreibt darüber hinaus Produktintegration, weitere Fachfamilien und GUI-Aktionen.
+Implementierungsstand 0.9.0; Dokumentation 10.12.2026. Der [Fachkern](MOTION_CORE.md), die [Motion-Runtime](MOTION_RUNTIME.md) und der [Qt-Präsentationsadapter](QT_PRESENTATION.md) bilden getrennte Bibliotheken. Das [Zielbild](architecture/README.md) beschreibt darüber hinaus Produktintegration, weitere Fachfamilien und GUI-Aktionen.
 
 ## Fachliche Ausrichtung der nächsten Schritte
 
 [DOMAIN_MODEL.md](DOMAIN_MODEL.md) und [USE_CASES.md](USE_CASES.md) bilden den fachlichen Arbeitsentwurf. Die Modellierung beginnt bei Beobachtung, Erzeugungsanforderung und den getrennten Bewegungsaktionen Zielvorgabe sowie direkte Zustandssetzung. Daraus werden eigene Verträge und Adapteranforderungen abgeleitet. Quellenlesestand, Planung, Benutzerabsicht und beobachtete Wirkung haben unterschiedliche Rollen.
 
-Der vorhandene Code ist die technische Grundlage und ein Projektionsprototyp. Die neuen Auftragsfälle und fachlichen Abnahmeszenarien sind noch nicht implementiert. [ADR 0006](adr/0006-domain-driven-contracts.md) ordnet die Weiterverwendung der Infrastruktur und die gezielte Überarbeitung der Modelle ein.
-
-Der Beobachtungs-/Planungsschnitt B-01/B-02 ist seit 0.6.0 implementiert. [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md) beschreibt MotionWorkspace, JSON-Katalogadapter, eigene Fachwerte und den Nachweis einer Feldaddition ohne Parser-/Storeänderung. Weitere Auftragsfälle bleiben Entwurf.
+Der Code implementiert den Beobachtungs-/Planungsschnitt B-01/B-02. Weitere Auftragsfälle bleiben Entwurf. [ADR 0006](adr/0006-domain-driven-contracts.md) begründet die Modellableitung; [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md) verzeichnet Fachwerte, Workspace, Katalog und Feldaddition ohne Parser-/Storeänderung.
 
 ## Ausgangslage und Anforderungen
 
@@ -29,6 +27,8 @@ Die Anforderungen mit Begründung, Umsetzungsstand und Prüfnachweis stehen in [
 | `sim::motion_runtime` | Typisierter Bewegungsport, Zustellung und Datenabschluss an einer regulären Session | `sim::qt_runtime`, `sim::entities`; keine SEN-Abhängigkeit |
 | `sim::qt_support` | Gemeinsame fachneutrale Kanalmechanik | QtCore |
 | `sim::qt_presentation` | Eigene Workspace-Ansichten auf Qt-Modellrollen abbilden | Eigene Präsentationsverträge, QtCore; keine Backend-/Application-Abhängigkeit |
+| `sim::qml_ui` | Lesendes QML-Modul Sim.Ui | QtQuick; keine Fachkern-/Backend-/SEN-Abhängigkeit |
+| `sim-studio` | Private Anwendungsverdrahtung und Lebensdauer | Eigene Fachbibliotheken, Qt-Modell, Runtime und UI |
 | `sim_backend_test` | Ladbare Testquelle mit eigener Session und einem Datenquellen-Thread | Eigene Verträge, QtCore, C++-Threads |
 | `sim-backend-probe` | Headless-Anwendung zur Beobachtung des Ablaufs | `sim::qt_runtime`; kein Link gegen die konkrete Testquelle |
 
@@ -44,7 +44,7 @@ Seit 0.7.0 verbindet [sim::motion_runtime](MOTION_RUNTIME.md) den fachlichen Por
 
 ## Gemeinsame Zustandsmechanik seit 0.5.0
 
-Eigene Feldschemas erzeugen normale C++17-Verträge und Standardprojektionen. Quellenlebensdauer und Änderungsverarbeitung sind gemeinsam implementiert; Einzelupdates betreffen nur die zugeordnete Entität. Eine zweite Familie mit Lichtern, Fahrwerk, Text und Zahlen prüft die Erweiterbarkeit. Die Quellen-/Präsentationsgrenze bleibt erhalten. [SCALING.md](SCALING.md) erklärt Autorenworkflow, Ablauf, Kosten und SDK-Umstellung; [ADR 0005](adr/0005-schema-scaling.md) begründet die Entscheidung.
+Eigene Feldschemas erzeugen C++17-Verträge und Standardprojektionen. Die gemeinsame Änderungsverarbeitung betrifft nur die zugeordnete Entität. Eine zweite Familie mit Lichtern, Fahrwerk, Text und Zahlen prüft die Erweiterbarkeit. [SCALING.md](SCALING.md) erklärt Ablauf und Kosten; [ADR 0005](adr/0005-schema-scaling.md) begründet die Entscheidung.
 
 ## Drei Aufgaben, drei klar benannte Bausteine
 
@@ -74,22 +74,20 @@ Der Catalog hält geladene Plugins nach kanonischem Dateipfad. Jeder Controller 
 
 Das ist eine Lebensdauergarantie, keine Zusage für Hot-Replacement oder tatsächliches Entladen: Qt setzt standardmäßig `PreventUnloadHint`. Ein separates Verfahren für Updates laufender Bibliotheken gehört nicht zum aktuellen Umfang.
 
-## Grenze zum Datenkern und zur späteren GUI
+## Grenze zum Datenkern und zur GUI
 
 SEN-Proxies, FOM-Klassen und geliehene Busreferenzen bleiben im Integrationsadapter. Er liest sie im erlaubten Backend-Kontext und übersetzt sie in eigene fachliche Werte. Der Bewegungsdatenkern ordnet Beiträge bereits ausdrücklich eigenen EntityIds zu und aggregiert Felder. Allgemeine Korrelation und weitere Fachbereiche folgen später.
 
 Der eigene Präsentationsvertrag bietet bereits aufbereitete Bewegungsansichten und Änderungsbenachrichtigungen an. Benutzerabsichten folgen später. Der Qt-Präsentationsadapter überträgt diese in GUI-Modelle im GUI-Thread. QML bekommt weder Backend-Sessions noch SEN-Objekte. Benutzerbefehle durchlaufen dieselben architektonischen Grenzen in Gegenrichtung, mit eigenen typisierten Auftrags- und Ergebnisverträgen.
 
-Der lokale Katalog, Beobachtungs-/Planungsansichten und SEN-Testmodell-Discovery sind implementiert; die SEN-Basis ist bis 4e bestätigt. Die Qt-Präsentationsprobe verbindet Testbackend und Katalog über den Fachkern mit dem eigenen Modell. Weitere Fachpfade, Produkt-FOM-Discovery und sichtbares QML bleiben geplant.
+Der lokale Katalog, Beobachtungs-/Planungsansichten und SEN-Testmodell-Discovery sind implementiert; die SEN-Basis ist bis 4e bestätigt. Die Qt-Präsentationsprobe verbindet Testbackend und Katalog über den Fachkern mit dem eigenen Modell. Die optionale [QML-Anwendung](QML_STUDIO.md) ergänzt eine lesende Oberfläche über diesem Modell. Weitere Fachpfade und Produkt-FOM-Discovery bleiben geplant.
 
 ## Technische Referenzen
 
-- [Qt 6.11: QThread und Worker-Objekte](https://doc.qt.io/qt-6.11/qthread.html)
-- [Qt 6.11: Threads und QObjects](https://doc.qt.io/qt-6.11/threads-qobject.html)
-- [Qt 6.11: QPluginLoader](https://doc.qt.io/qt-6.11/qpluginloader.html)
+[QThread und Worker-Objekte](https://doc.qt.io/qt-6.11/qthread.html), [Threads und QObjects](https://doc.qt.io/qt-6.11/threads-qobject.html), [QPluginLoader](https://doc.qt.io/qt-6.11/qpluginloader.html).
 
 Die Online-Dokumentation der Versionslinie kann einen neueren Patchstand anzeigen. Gebaut und geprüft wird weiterhin gegen Qt 6.11.2. Die projektspezifischen Verträge ergeben sich aus unserem Code und den folgenden Ablaufbeschreibungen.
 
 ## Eingebettete SEN-Referenzintegration seit 0.6.1
 
-[SEN_INTEGRATION.md](SEN_INTEGRATION.md), [SEN_MULTIBUS.md](SEN_MULTIBUS.md) und [MOTION_RUNTIME.md](MOTION_RUNTIME.md) beschreiben die vom Benutzer bestätigte SEN-Testmodellbasis bis 4e. [QT_PRESENTATION.md](QT_PRESENTATION.md) ergänzt seit 0.8.0 das eigene Qt-Modell. Die gemeinsame Kanalmechanik liegt in sim::qt_support; keine Fachbibliothek hängt dadurch von Qt ab. Produkt-FOM-Abbildung und Steuerung benötigen weiterhin die fehlenden SE-Unterlagen.
+[SEN_INTEGRATION.md](SEN_INTEGRATION.md), [SEN_MULTIBUS.md](SEN_MULTIBUS.md) und [MOTION_RUNTIME.md](MOTION_RUNTIME.md) beschreiben die vom Benutzer bestätigte SEN-Testmodellbasis bis 4e. [QT_PRESENTATION.md](QT_PRESENTATION.md) ergänzt seit 0.8.0 das eigene Qt-Modell. Seit 0.9.0 zeichnet sim::qml_ui die eigene Qt-Ansicht; sim-studio enthält die private Anwendungsverdrahtung. Die gemeinsame Kanalmechanik liegt in sim::qt_support; keine Fachbibliothek hängt dadurch von Qt ab. Produkt-FOM-Abbildung und Steuerung benötigen weiterhin die fehlenden SE-Unterlagen.

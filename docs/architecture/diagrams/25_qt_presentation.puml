@@ -21,6 +21,6 @@ support --> core
 note bottom of qt
   Kein Link gegen Application, State oder Backend-Runtime.
   Keine SEN-/FOM-Typen. Kein eigener Thread.
-  QML-Oberfläche und Steuerung folgen separat.
+  QML seit 0.9.0 in Sichten 27/28; Steuerung folgt separat.
 end note
 @enduml

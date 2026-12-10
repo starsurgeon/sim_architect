@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "catalog": "local-training",
+  "revision": 1,
+  "run": "run-demo",
+  "entries": [
+    {"id": "flight-21", "entity": "entity-01", "label": "Falcon 21",
+     "motion": {"altitude_msl_m": 1200, "course_over_ground_deg": 80, "ground_speed_mps": 180}},
+    {"id": "flight-34", "entity": "entity-02", "label": "Falcon 34",
+     "motion": {"altitude_msl_m": 1750, "course_over_ground_deg": 110, "ground_speed_mps": 190}},
+    {"id": "survey-07", "entity": "entity-03", "label": "Survey 07",
+     "motion": {"altitude_msl_m": 2400, "course_over_ground_deg": 240, "ground_speed_mps": 95}}
+  ]
+}

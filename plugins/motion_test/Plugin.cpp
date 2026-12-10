@@ -1,5 +1,7 @@
 #include <QObject>
 #include <atomic>
+#include <charconv>
+#include <chrono>
 #include <condition_variable>
 #include <mutex>
 #include <sim/entities/MotionFeedSource.hpp>
@@ -9,11 +11,33 @@
 
 namespace
 {
+std::chrono::milliseconds configured_interval(const sim::source::BackendConfig& config)
+{
+  const auto found = config.options.find("interval_ms");
+  if (found == config.options.end())
+  {
+    return std::chrono::milliseconds{0};
+  }
+  unsigned value{};
+  const auto& text = found->second;
+  // from_chars erwartet ein halboffenes Zeigerintervall. Die Grenze bleibt
+  // innerhalb derselben zusammenhängenden std::string-Speicherung.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+  const auto* end = text.data() + text.size();
+  const auto result = std::from_chars(text.data(), end, value);
+  if (result.ec != std::errc{} || result.ptr != end || value > 1000)
+  {
+    throw sim::source::BackendError("Testintervall muss zwischen 0 und 1000 ms liegen.");
+  }
+  return std::chrono::milliseconds{value};
+}
+
 class MotionTestSession final : public sim::source::IBackendSession, public sim::entities::IMotionFeedSource
 {
 public:
   explicit MotionTestSession(sim::source::BackendConfig config)
     : config_(std::move(config))
+    , delay(configured_interval(config_))
   {}
 
   ~MotionTestSession() override
@@ -133,6 +157,18 @@ private:
       {
         return;
       }
+      if (delay.count() != 0)
+      {
+        // Nur die Demo wird zeitlich sichtbar gemacht. Auch während dieser
+        // Pause weckt stop() die Quelle sofort; kein Warten auf die GUI.
+        std::unique_lock<std::mutex> lock(mutex_);
+        if (condition_.wait_for(lock, delay, [this] {
+              return stopping_.load();
+            }))
+        {
+          break;
+        }
+      }
     }
     if (config_.options.count("hold") != 0)
     {
@@ -154,6 +190,7 @@ private:
   }
 
   sim::source::BackendConfig config_;
+  const std::chrono::milliseconds delay;
   const std::thread::id owner = std::this_thread::get_id();
   std::shared_ptr<sim::source::IBackendEventSink> status_sink_;
   std::shared_ptr<sim::entities::IMotionFeedSink> motion_sink_;
@@ -182,7 +219,7 @@ public:
     for (const auto& option : config.options)
     {
       if (option.first != "hold" && option.first != "fail_start" && option.first != "omit_lost" &&
-          option.first != "run")
+          option.first != "run" && option.first != "interval_ms")
       {
         throw sim::source::BackendError("Unbekannte Bewegungs-Testoption.");
       }

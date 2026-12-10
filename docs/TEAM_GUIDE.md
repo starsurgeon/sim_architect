@@ -42,6 +42,6 @@ Die Review-Fragen stehen in [REVIEW.md](REVIEW.md). [VALIDATION.md](../VALIDATIO
 
 ## Vor einer Freigabe als Framework
 
-Gemeinsam mit den nutzenden Teams müssen API, Toolchain, Fehler-/Stop-Verträge und Änderungsregeln vereinbart werden. [QT_PRESENTATION.md](QT_PRESENTATION.md) ergänzt den Lesepfad um Rollen, Feldbesucher und Modellabschluss. SEN-Testmodellproben bis 4e sind vom Benutzer bestätigt. Produkt-SE, QML-Oberfläche und Schreibverträge bleiben offen.
+Gemeinsam mit den nutzenden Teams müssen API, Toolchain, Fehler-/Stop-Verträge und Änderungsregeln vereinbart werden. [QT_PRESENTATION.md](QT_PRESENTATION.md) ergänzt den Lesepfad um Rollen, Feldbesucher und Modellabschluss. SEN-Testmodellproben bis 4e sind vom Benutzer bestätigt. Der [QML-Einstieg](QML_STUDIO.md) erklärt die lesende Anwendung, ihre private Verdrahtung und den Quick-Container. Produkt-SE und Schreibverträge bleiben offen.
 
 Die vorliegenden Texte machen diese Grenzen sichtbar. Sie behaupten keine bereits abgeschlossene Freigabe und keinen Nachweis aller zukünftigen Fachpfade.

@@ -104,6 +104,24 @@
       "environment": {
         "LD_LIBRARY_PATH": "$env{SIM_SEN_PREFIX}/lib:$penv{LD_LIBRARY_PATH}"
       }
+    },
+    {
+      "name": "gcc12-qml-debug",
+      "displayName": "Debian 12 / GCC 12 / Qt Quick 6.11.2",
+      "inherits": "gcc12-debug",
+      "binaryDir": "${sourceDir}/build/gcc12-qml-debug",
+      "cacheVariables": {
+        "SIM_BUILD_QML_APP": "ON"
+      }
+    },
+    {
+      "name": "gcc12-sen-qml-debug",
+      "displayName": "Debian 12 / GCC 12 / Qt Quick + SEN",
+      "inherits": "gcc12-sen-debug",
+      "binaryDir": "${sourceDir}/build/gcc12-sen-qml-debug",
+      "cacheVariables": {
+        "SIM_BUILD_QML_APP": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -134,6 +152,16 @@
     {
       "name": "gcc12-sen-debug",
       "configurePreset": "gcc12-sen-debug",
+      "jobs": 2
+    },
+    {
+      "name": "gcc12-qml-debug",
+      "configurePreset": "gcc12-qml-debug",
+      "jobs": 2
+    },
+    {
+      "name": "gcc12-sen-qml-debug",
+      "configurePreset": "gcc12-sen-qml-debug",
       "jobs": 2
     }
   ],
@@ -183,6 +211,20 @@
     {
       "name": "gcc12-sen-debug",
       "configurePreset": "gcc12-sen-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc12-qml-debug",
+      "configurePreset": "gcc12-qml-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "gcc12-sen-qml-debug",
+      "configurePreset": "gcc12-sen-qml-debug",
       "output": {
         "outputOnFailure": true
       }

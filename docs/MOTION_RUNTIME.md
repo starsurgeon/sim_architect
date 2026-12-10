@@ -24,7 +24,7 @@ Die generische Steuerung bietet dafür einen optionalen SessionSetup-Aufruf. Er 
 
 Das ist eine C++-SDK-Grenze: Compiler, Standardbibliothek und Qt-Konfiguration müssen zusammenpassen; RTTI ist für diese Fähigkeitsprüfung erforderlich. Die Interface-Typinformation bleibt bei ELF-Plugins auch mit ansonsten versteckten Symbolen sichtbar. Es wird keine compilerunabhängige ABI zugesagt. Die Factory-IID und Vertragsversion bleiben 1; inkompatible Änderungen eines Fachinterfaces benötigen eine ausdrückliche SDK-/Vertragsmigration.
 
-Das aktuelle SDK hat Version 0.8.0. Verbraucher und Plugins neu bauen und find_package(SimBackend 0.8 CONFIG REQUIRED) verwenden. Der zweiparametrige start-Aufruf bleibt verfügbar. Qt bleibt 6.11.2, SEN bleibt 0.7.1. Die Kerninstallation ohne Qt exportiert die Fachwerte, aber keine Qt-Runtimes oder Qt-Modelle.
+Das aktuelle SDK hat Version 0.9.0. Verbraucher und Plugins neu bauen und find_package(SimBackend 0.9 CONFIG REQUIRED) verwenden. Der zweiparametrige start-Aufruf bleibt verfügbar. Qt bleibt 6.11.2, SEN bleibt 0.7.1. Die Kerninstallation ohne Qt exportiert die Fachwerte, aber keine Qt-Runtimes oder Qt-Modelle.
 
 ## Ablauf, Datenbesitz und Abschluss
 

@@ -77,7 +77,9 @@ SDK-Builds verwenden build/gcc12-debug usw.; Conan-Builds verwenden build/gcc12-
 
 SIM_QT_PREFIX dient der SDK-Suche. Conan-Presets unterdrücken diesen SDK-Suchpfad und verwenden ihre explizite Toolchain. Die Test-/Probe-Skripte aktivieren conanrun.sh nur bei den Conan-Presets. Die SDK-Binaries finden Qt über den von CMake gesetzten Build-RPATH.
 
-Eine spätere QML-Oberfläche benötigt zusätzlich passende Qt-GUI-/Declarative-Module. Die jetzige minimale SDK deckt gezielt die Backend-Stufe ab.
+configure.sh legt zusätzlich die echte Compile-Datenbank des zuletzt gewählten Presets unter build/ide ab. Dies ist der feste Suchpfad von .clangd; Compiler-/Formatregeln bleiben erhalten. Wer CMake direkt statt über das Skript konfiguriert, kopiert dessen compile_commands.json anschließend dorthin. Die jeweiligen Buildcaches bleiben getrennt.
+
+Die [QML-Oberfläche SE Studio](QML_STUDIO.md) verwendet seit 0.9.0 einen zusätzlichen Quick-Container und gcc12-qml-debug. Der minimale Core-SDK-Build bleibt die Backend-Variante. Für einen direkten Quellbuild kann scripts/build_qt.py mit --modules quick aufgerufen werden; unter Linux werden zusätzlich die im Dockerfile genannten XCB-/Fontconfig-Entwicklungspakete benötigt. Dabei wird QtDeclarative 6.11.2 über ein eigenes geprüftes Archiv ergänzt.
 
 ## Quellen
 

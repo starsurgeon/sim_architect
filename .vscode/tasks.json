@@ -85,6 +85,18 @@
       ],
       "dependsOn": "backend: configure",
       "problemMatcher": []
+    },
+    {
+      "label": "studio: build",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "scripts/build.sh",
+        "gcc12-qml-debug"
+      ],
+      "problemMatcher": [
+        "$gcc"
+      ]
     }
   ]
 }

@@ -32,7 +32,7 @@ def main():
     if args.write and args.action != 'format':
         parser.error('--write ist nur mit format zulässig')
     if args.action == 'format':
-        files = sorted(p for directory in ['libs', 'plugins', 'tests', 'tools']
+        files = sorted(p for directory in ['libs', 'plugins', 'tests', 'tools', 'apps']
                        for p in (ROOT / directory).rglob('*')
                        if p.suffix in {'.cpp', '.hpp', '.h', '.c'})
         cmd = [tool('CLANG_FORMAT', 'clang-format-23'), '--style=file']
@@ -66,6 +66,7 @@ def main():
                    ROOT / 'plugins/sen_session/Plugin.cpp', ROOT / 'tools/sen_session_probe/main.cpp',
                    ROOT / 'tools/sen_motion_probe/main.cpp', ROOT / 'tests/SenProbeTests.cpp']
                    if path.resolve() in compiled]
+    production += [path for path in (ROOT / 'apps/sim_studio').glob('*.cpp') if path.resolve() in compiled]
     # Fehler-Fixtures verletzen absichtlich den Plugin-Vertrag. Sie werden durch
     # Vertragstests geprüft und nicht als Produktionscode lint-bereinigt.
     if args.action == 'tidy':

@@ -20,12 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/architecture"
 SOURCES = [
     "docs/DOMAIN_MODEL.md", "docs/USE_CASES.md", "docs/adr/0006-domain-driven-contracts.md",
-    "docs/ARCHITECTURE.md", "docs/IMPLEMENTATION_STEPS.md", "docs/SEN_INTEGRATION.md", "docs/SEN_MULTIBUS.md", "docs/MOTION_RUNTIME.md", "docs/QT_PRESENTATION.md", "docs/GLOSSARY.md", "docs/MOTION_CORE.md", "docs/SCALING.md", "docs/WORKFLOWS.md",
+    "docs/ARCHITECTURE.md", "docs/IMPLEMENTATION_STEPS.md", "docs/SEN_INTEGRATION.md", "docs/SEN_MULTIBUS.md", "docs/MOTION_RUNTIME.md", "docs/QT_PRESENTATION.md", "docs/QML_STUDIO.md", "docs/GLOSSARY.md", "docs/MOTION_CORE.md", "docs/SCALING.md", "docs/WORKFLOWS.md",
     "docs/THREADING.md", "docs/REQUIREMENTS.md", "docs/TEAM_GUIDE.md",
     "docs/REVIEW.md", "docs/adr/0002-qt-plugins-events.md",
     "docs/adr/0003-session-control-event-channels.md", "docs/adr/0004-motion-core.md", "docs/adr/0005-schema-scaling.md", "docs/MIGRATION-0.3.md",
 ]
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 DATE = "10.12.2026"
 
 
@@ -180,7 +180,8 @@ def main():
         "code": ParagraphStyle("code", fontName="Courier", fontSize=9, leading=12,
                                backColor=pale, spaceAfter=10),
         "quote": ParagraphStyle("quote", fontName="DocItalic", fontSize=12, leading=17,
-                                leftIndent=16, rightIndent=16, spaceAfter=12),
+                              leftIndent=16, rightIndent=16, spaceAfter=12,
+                              allowWidows=False, allowOrphans=False),
     }
     for key in ["title", "heading", "sub", "body", "cell", "quote"]:
         styles[key].textColor = navy

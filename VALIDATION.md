@@ -1,6 +1,27 @@
-# Validierung von Backend, Fachkern und Qt-Präsentation 0.8.0
+# Validierung von SE Studio, Backend und Fachkern 0.9.0
 
-## Aktueller Nachweis: Qt-Präsentationsadapter (4f)
+## Aktueller Nachweis: QML-Oberfläche (4g / 0.9.0)
+
+Stand 10.12.2026. Die bisherige Qt-/SEN-Basis ist durch den Benutzer für c803aef bestätigt. Dieser Schritt ergänzt die lesende Anwendung SE Studio mit dem vorhandenen Qt-Testbackend und lokalem Katalog. [QML_STUDIO.md](docs/QML_STUDIO.md) erklärt Bedienung, Grenzen, Startumgebung und Lebensdauer.
+
+| Prüfung | Tatsächlich ausgeführtes Ergebnis |
+|---|---|
+| Nativer Qt-/GUI-Build | C++17 mit Clang 23.1.6/LLVM-MinGW unter Windows; echte Qt-6.11.2-Shared-Libraries aus geprüften QtBase-, ShaderTools- und Declarative-Quellen gebaut und installiert |
+| Voller CTest-Lauf | 29/29 Suiten erfolgreich; bestehende Kern-, Plugin-, Kanal-, Modell-, Schema- und GDB-Pretty-Printer-Tests eingeschlossen |
+| Qt-freier Kernbuild | 15/15 Suiten erfolgreich bei deaktivierter Qt-Suche |
+| qml-normal | Echte QML-Bindungen für drei Objekte; Beobachtung und Planung getrennt; reine Planung, zwei Fenstergrößen, veralteter Endstand, Neustart und vorzeitiger Stop über QML-Schaltflächen |
+| qml-close / qml-failure | Fensterschluss während des Betriebs mit finalem Modellabschluss; fehlendes Plugin mit sichtbarer Fehlermeldung und weiterhin vorhandener Planung |
+| Darstellung | Sieben echte Fenster-Screenshots geprüft. Test prüft auch Schriftverfügbarkeit und deutsche Zeichen; Windows-Offscreen-Systemschriftpfad ausdrücklich gesetzt |
+| Statische Prüfung | qmllint-Ziel ohne Warnungen; QML mit Qt-6.11.2-qmlformat formatiert; clang-tidy für alle drei neuen C++-Dateien und geändertes Bewegungs-Testplugin ohne Projektbefunde; .clang-format/.clang-tidy unverändert; .clangd erhält die echte Datenbank des gewählten Presets über build/ide |
+| clangd / VS Code | Neuer fester Editorpfad mit echter GUI-Compile-Datenbank; main.cpp einschließlich seiner App-Header geprüft, 0 Fehler |
+| SDK-Verbrauch | Frische 0.9-Kern-/Qt-Installationen und unabhängige Verbraucher gebaut/ausgeführt. Der Qt-Modellverbraucher benötigt weder Gui, Qml, Quick noch Backend-Runtime |
+| Installierte Anwendung | sim-studio aus neuem Installationspräfix mit installiertem Plugin und Beispielkatalog über seine Standardpfade erfolgreich im Normalmodus ausgeführt |
+| Build-Konfiguration | Acht Qt-Setup-Prüfungen einschließlich gepinnter Archive und Reihenfolge Base → ShaderTools → Declarative; GUI-/WSLg-Compose-Konfiguration akzeptiert |
+| Dokumentation | 23 gemeinsame Markdown-Quellen, 28 geprüfte UML-Sichten, 77 PDF-Seiten. Alle gerendert; 23 geänderte Seiten visuell geprüft, 54 Seitenkörper identisch zu zuvor geprüften Seiten. Ursprüngliche Ablaufserklärung unverändert erhalten |
+
+Die GUI-Läufe verwenden die Windows-Offscreen-Plattform und Software-Rendering. Debian 12/GCC 12, der neue Docker-Quick-Build, WSLg und MobaXterm wurden von dieser Agentensitzung nicht ausgeführt. Die bisherigen Benutzerbestätigungen werden nicht auf die neue Oberfläche übertragen. Produkt-FOM-Abbildung und beide fachlichen Steueraktionen bleiben offen. Für den Zieltest den Quick-Container neu bauen und gcc12-qml-debug beziehungsweise die kombinierte SEN-/Quick-Variante aus der Startanleitung verwenden. Die folgenden Abschnitte halten historische Nachweise fest.
+
+## Historischer Nachweis: Qt-Präsentationsadapter (4f / 0.8.0)
 
 Stand 10.12.2026. Der Benutzer bestätigt alle SEN-Tests bis einschließlich sen-session-integration für 1359bf7. Der neue Qt-Präsentationsadapter wird gegen eigene Workspace-Ansichten geprüft. [QT_PRESENTATION.md](docs/QT_PRESENTATION.md) erklärt Rollen, Feldbesucher, Thread-/Lebensdauerregeln und den zusätzlichen Modellabschluss.
 
@@ -133,7 +154,7 @@ bash scripts/container-check.sh
 
 Nur der ausdrücklich gewählte Conan-Buildweg benötigt ein passendes Remote. Der öffentliche ConanCenter-Endpunkt für qt/6.11.2 lieferte beim Check HTTP 404; qt/6.11.3 lieferte HTTP 200. Der Standardbuild verwendet weiterhin exakt Qt 6.11.2.
 
-## Umfang
+## Historischer Umfang vor der QML-Oberfläche
 
 Implementiert sind technischer Qt-Backend-Unterbau, Qt-/SEN-freier Fachkern, getrennte Beobachtung/Planung und JSON-Katalogadapter. Die Motion-Runtime verbindet eigene Bewegungswerte mit regulären Sessions; SEN-Testmodellproben bis 4d sind vom Benutzer bestätigt. Produkt-FOMs, dauerhafte SE-Anbindung, Produkt-Discovery, Schreibaufträge und GUI bleiben nachfolgende Schritte.
 

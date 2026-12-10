@@ -50,6 +50,31 @@
           "ignoreFailures": false
         }
       ]
+    },
+    {
+      "name": "SE Studio (QML / Linux)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/gcc12-qml-debug/bin/sim-studio",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "preLaunchTask": "studio: build",
+      "setupCommands": [
+        {
+          "description": "Qt-Pretty-Printer laden",
+          "text": "-interpreter-exec console \"source ${workspaceFolder}/tools/gdb/load_qt_printers.py\"",
+          "ignoreFailures": false
+        },
+        {
+          "description": "Qt-/STL-Pretty-Printing für GDB/MI aktivieren",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": false
+        }
+      ]
     }
   ]
 }

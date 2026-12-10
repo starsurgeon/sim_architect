@@ -30,7 +30,7 @@ Die erzeugte Funktion visit_values führt den Katalogadapter über die typisiert
 
 schema-role-field-addition erweitert eine Kopie des Bewegungsschemas um vertical_speed_mps und den eigenen Ansichtsnamen climb_rate_mps. Derselbe Katalogparser liest einen Planwert 7 m/s, dieselbe Anwendung verarbeitet eine Beobachtung 3 m/s. Die Ansicht zeigt beide Rollen getrennt; die zusätzliche Bereichsregel wird auch für Planung geprüft. Store, Projektionsmotor, Workspace und Parser erhalten für diese Feldaddition keine feldspezifische Codeänderung.
 
-Dieser Meilenstein führte Paketversion 0.6.0 ein. Beobachtungsansichten tragen ihre Laufkennung; der Workspace prüft den verbundenen Kontext. Der aktuelle SDK-Stand ist 0.8.0; Verbraucher neu bauen und find_package(SimBackend 0.8 CONFIG REQUIRED) verwenden.
+Dieser Meilenstein führte Paketversion 0.6.0 ein. Beobachtungsansichten tragen ihre Laufkennung; der Workspace prüft den verbundenen Kontext. Der aktuelle SDK-Stand ist 0.9.0; Verbraucher neu bauen und find_package(SimBackend 0.9 CONFIG REQUIRED) verwenden.
 
 ![Implementierter Beobachtungs- und Planungspfad](architecture/diagrams/21_observation_planning.svg)
 
@@ -41,22 +41,22 @@ Dieser Meilenstein führte Paketversion 0.6.0 ein. Beobachtungsansichten tragen 
 | sim::catalog_adapter | Begrenzter JSON-Dateiimport in eigene Planwerte | QtCore ausschließlich privat |
 | sim::presentation_api | Beobachtung und Planung in einer eigenen Ansicht | Kein Quellenobjektschlüssel oder Backend-Zugriff |
 
-Der Katalogimport ersetzt keine fachliche Autoritätsprüfung aller künftigen Quellen. Geprüft sind B-01/B-02 und die vereinbarten Demo-Größen. Weitere UC-01-Regeln sowie Erzeugen, beide Steueraktionen, produktive SE-Abbildung und QML folgen nach den jeweiligen offenen Entscheidungen.
+Der Katalogimport ersetzt keine fachliche Autoritätsprüfung aller künftigen Quellen. Geprüft sind B-01/B-02 und die vereinbarten Demo-Größen. Weitere UC-01-Regeln sowie Erzeugen, beide Steueraktionen, produktive SE-Abbildung folgen nach den jeweiligen offenen Entscheidungen. Lesendes QML ist in 4g ergänzt.
 
 ## Schritt 4 Technische SEN-Integration
 
-Teilschritt 4a stellt die optionale SEN-SDK bereit. 4b ergänzt eine endliche eingebettete Qt-Plugin-Referenzprobe; der Benutzer bestätigt den erfolgreichen Basistest nach caa1f94. Der Nachweis betrifft ein eigenes Testmodell und einen lokalen Bus innerhalb eines Prozesses.
+4a stellt das optionale SEN-SDK bereit. 4b ergänzt eine endliche eingebettete Qt-Plugin-Probe mit eigenem Testmodell und lokalem Bus. 4c trennt Reader, Fixture und private generierte Modellbibliothek; der Benutzer bestätigt den Stand 87387f7. [SEN_INTEGRATION.md](SEN_INTEGRATION.md) erklärt Konfiguration und Lebensdauer.
 
-Teilschritt 4c trennt Verantwortlichkeiten auch in den Buildzielen: sim_sen_demo_adapter enthält ausschließlich MotionReader. sim_sen_demo_fixture unter tests/support enthält ScenarioProducer und den endlichen TestKernel-Ablauf. Das generierte Testprotokoll liegt in sim_sen_demo_model und ist für beide eine private Abhängigkeit. Zwei SEN-Komponenten kommunizieren über eigene Teilnehmer am selben lokalen Bus; sie teilen keine Flugzeugzeiger miteinander. Reader-Gruppe 3 wird vor Producer-Gruppe 2 heruntergefahren. Der Benutzer hat alle Tests dieses Stands (87387f7) bestätigt. [SEN_INTEGRATION.md](SEN_INTEGRATION.md) beschreibt Konfiguration, Lebensdauer und Wiederholungsbefehle.
+4d ergänzt zwei unabhängige Busse mit gezieltem Ende der ersten Versorgung bei weiterlaufender zweiter Quelle; bestätigt für 1b1aab6. [SEN_MULTIBUS.md](SEN_MULTIBUS.md) beschreibt Korrelation und Grenzen. 4e verbindet den Bewegungsport über IMotionFeedSource und SessionSetup mit regulären Sessions; alle Tests einschließlich sen-session-integration sind für 1359bf7 bestätigt. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) erklärt Zustellung und Abschluss.
 
-Teilschritt 4d ergänzt eine eigenständige Mehrbus-Fixture mit zwei Readern und zwei Produzenten. Die erste Datenversorgung endet gezielt, während die zweite weitere Objekte und Werte liefert. sen-probe-contract prüft eigene Wertnachrichten ohne Qt/SEN, darunter gleiche Objektkennungen und absichtliche Wertevermischung. Der Benutzer hat alle Tests dieses Stands (1b1aab6) bestätigt. [SEN_MULTIBUS.md](SEN_MULTIBUS.md) erklärt Zuordnung, Stoppsignal und Grenzen.
+Das aktuelle SDK hat Version 0.9.0. Verbraucher und Plugins neu bauen und find_package(SimBackend 0.9 CONFIG REQUIRED) verwenden. Die Grund-Factory-IID und ihre virtuellen Methoden bleiben unverändert. Neue Fachports werden gruppenweise ergänzt; zusätzliche Bewegungsfelder erfordern keine Runtime-Schnittstelle pro Feld.
 
-Teilschritt 4e verbindet den Bewegungsport mit regulären Sessions über IMotionFeedSource und SessionSetup. sim::motion_runtime puffert eigene Werte und schließt offene Datenversorgungen vor finished. Der Benutzer bestätigt alle Tests einschließlich sen-session-integration für 1359bf7. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) erklärt Portbindung und Abschluss.
+## 4f: Lesendes Qt-Modell
 
-Das aktuelle SDK hat Version 0.8.0. Verbraucher und Plugins neu bauen und find_package(SimBackend 0.8 CONFIG REQUIRED) verwenden. Die Grund-Factory-IID und ihre virtuellen Methoden bleiben unverändert. Neue Fachports werden gruppenweise ergänzt; zusätzliche Bewegungsfelder erfordern keine Runtime-Schnittstelle pro Feld.
-
-## Danach
-
-Teilschritt 4f ergänzt unabhängig von fehlenden Produkt-FOMs den lesenden Qt-Präsentationsadapter. MotionWorkspaceModel konsumiert nur eigene Workspace-Ansichten und liefert Qt-Rollen. Die gemeinsame Kanalmechanik wurde ohne Verhaltensänderung nach sim::qt_support verschoben. Die End-to-End-Probe verbindet geladenes Qt-Testbackend, echten JSON-Katalog, Fachkern und Modell. Eine Schema-Erweiterungsprobe trägt ein zusätzliches Feld mit eigenem Ansichtsnamen bis in beobachtete und geplante Qt-Rollen. [QT_PRESENTATION.md](QT_PRESENTATION.md) beschreibt Grenzen und den zusätzlichen Modellabschluss. QML-Oberfläche und Schreibaktionen bleiben weitere Schritte.
+Teilschritt 4f ergänzt das lesende Qt-Modell ausschließlich über eigene Workspace-Ansichten. sim::qt_support enthält die gemeinsame Kanalmechanik. End-to-End-Probe und Schema-Feldaddition prüfen den Weg vom geladenen Qt-Testbackend und Katalog über den Fachkern bis zu den Modellrollen. [QT_PRESENTATION.md](QT_PRESENTATION.md) erklärt Feldabbildung und Modellabschluss. Die Basis ist für c803aef vom Benutzer bestätigt.
 
 Der Produktteil von Schritt 4 und Schritt 5 benötigen weiterhin die SE-Unterlagen und die jeweiligen fachlichen Entscheidungen zu Zuständigkeit und Auftragsbestätigung. Die vereinbarten beiden Bewegungsaktionen bleiben getrennte Operationen. Die lokalen SEN-Proben bestätigen weder eine Verbindung zur fremdverantworteten SE noch die neuen Auftragsfälle. Netzwerktransport und Produkt-Mapping werden nicht aus dem lokalen Mehrbustest abgeleitet.
+
+## 4g: Lesende QML-Anwendung
+
+Version 0.9.0 ergänzt das backendunabhängige QML-Modul sim::qml_ui und die private Verdrahtung in sim-studio. [QML_STUDIO.md](QML_STUDIO.md) erklärt Beobachtung/Planung, Quellenende, Neustart, Stop, Fehler und geordnetes Schließen. Die drei echten UI-Tests erzeugen Screenshots. Quick-Container und gcc12-qml-debug erweitern den Core-Build; gcc12-sen-qml-debug erhält die SEN-Regressionen. Produkt-FOMs und beide Steueraktionen bleiben nachfolgende Schritte.

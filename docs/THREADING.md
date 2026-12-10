@@ -1,6 +1,6 @@
 # Thread-Vertrag, Reihenfolge und Shutdown
 
-Stand 0.8.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
+Stand 0.9.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
 
 ## Zuständigkeiten
 
@@ -9,7 +9,7 @@ Stand 0.8.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKF
 | Thread der Backend-Steuerung | `PluginCatalog`, Plugin-Wurzelobjekt, öffentliche `BackendSessionController`-Aufrufe und dessen Signale |
 | Session-Ausführungsthread je Controller | Session erzeugen, starten, stoppen und zerstören; Eingangsereignisse prüfen |
 | Adaptereigene Datenquellen-Threads | Fremde Daten im erlaubten Kontext empfangen, in eigene Werte kopieren und `publish()` aufrufen |
-| Qt-Modellthread (später GUI) | Implementiertes Präsentationsmodell ändern; sichtbares QML folgt separat |
+| Qt-Modell-/GUI-Thread | Präsentationsmodell ändern; SE Studio führt hier auch die private Anwendungsverdrahtung aus |
 
 In der Probe sind Hauptthread, Qt-Core-Eventloop und Thread der Backend-Steuerung identisch. `QueuedEventChannel` besitzt keinen Thread. Das `QThread`-Objekt selbst lebt bei der Steuerung; sein `session_context` wird dem verwalteten Ausführungsthread zugeordnet.
 
@@ -78,3 +78,5 @@ Die optionale [SEN-Referenzprobe](SEN_INTEGRATION.md) benutzt einen eigenen Test
 Seit 0.8.0 ergänzt [QT_PRESENTATION.md](QT_PRESENTATION.md) eine zweite Abschlussgrenze: Erst nach allen Kern-Callbacks wird MotionWorkspaceModel.finish angefordert. Sein eigenes finished bestätigt den letzten Qt-Modellstand. Die Präsentationssenke nimmt eigene Kopien aus dem Kernthread an, während Modellmethoden ausschließlich im Modellthread laufen. Sie erzeugt keinen weiteren Thread.
 
 [MOTION_RUNTIME.md](MOTION_RUNTIME.md) erklärt den getrennten Bewegungskanal und die optionale Session-Fähigkeit. Der generische finished-Nachweis bestätigt gestoppte/gejointe Schreiber und zerstörte Session; der Session-Ausführungsthread bleibt bis zur Controller-Zerstörung bestehen. MotionSessionController übernimmt danach noch wartende Bewegungswerte, beendet offene Datenversorgungen und meldet erst dann sein eigenes finished. Bereits gemeldete Quellenenden werden nicht doppelt erzeugt. Nach diesem Signal folgen keine eigenen Daten-/Statussignale. Ein zerstörter Empfänger bekommt keine Abschlusszustellung. Normales Budget und abschließender Drain werden dort ausdrücklich unterschieden.
+
+Die optionale QML-Anwendung ergänzt keinen eigenen Arbeitsthread. Software-Rendering und Qt-interne Threads sind vom fachlichen Zustellpfad getrennt. [QML_STUDIO.md](QML_STUDIO.md) und Sicht 28 erklären den asynchronen Fensterschluss bis zum finalen Modellstand.

@@ -71,6 +71,17 @@ assert not any(item.startswith(('sen', 'sim_qt_runtime', 'sim_motion_runtime', '
                for item in links.split()), links
 ui_probe_links = re.search(r'target_link_libraries\(sim-qt-presentation-probe\s+([^)]*)\)', cmake).group(1)
 assert 'sim_motion_test' not in ui_probe_links and 'sen::' not in ui_probe_links, ui_probe_links
+# Das UI-Modul zeichnet nur. Die bewusste Verdrahtung bleibt in der Anwendung;
+# kein Import darf QML an ein Backend oder einen Fachkern-Header koppeln.
+qml_cmake = (root / 'cmake/QmlApplication.cmake').read_text(encoding='utf-8')
+qml_links = re.search(r'target_link_libraries\(sim_qml_ui\s+([^)]*)\)', qml_cmake).group(1)
+assert not any(item.startswith(('sim_', 'sen::')) for item in qml_links.split()), qml_links
+for path in (root / 'libs/sim_qml_ui/qml').glob('*'):
+    if path.suffix in {'.qml', '.js'}:
+        assert not re.search(r'^\s*import\s+.*(?:Backend|Sen|Application|MotionRuntime)',
+                             path.read_text(encoding='utf-8'), re.M), path
+app_links = re.search(r'target_link_libraries\(sim-studio\s+([^)]*)\)', qml_cmake).group(1)
+assert 'sim_motion_test' not in app_links and 'sen::' not in app_links, app_links
 runtime = (root / 'libs/sim_qt_runtime/include/sim/qt_runtime/BackendSessionController.hpp').read_text(encoding='utf-8')
 assert 'sim/entities/' not in runtime  # Der generische Controller bleibt fachneutral.
 motion_links = re.search(r'target_link_libraries\(sim-motion-session-probe\s+([^)]*)\)', cmake).group(1)

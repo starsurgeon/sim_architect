@@ -1,0 +1,39 @@
+@startuml
+!include style.iuml
+title SE Studio 0.9: QML-Modul und private Anwendungsverdrahtung
+package "sim::qml_ui / Sim.Ui" {
+  [Fenster und Anzeigen] as ui
+}
+package "sim-studio / Composition Root" {
+  [DemoSession\nLauf / Status / Lebensdauer] as app
+}
+package "sim::qt_presentation / QtCore" {
+  [MotionWorkspaceModel] as model
+}
+package "Eigene Fachbibliotheken / ohne Qt und SEN" {
+  [MotionWorkspace / MotionApplication] as core
+  [MotionWorkspaceView] as view
+}
+package "Quellenintegration" {
+  [MotionSessionController] as runtime
+  [Dynamisches Qt-Testbackend] as backend
+  [Lokaler JSON-Katalog] as catalog
+}
+ui --> model : lesende Rollen
+ui --> app : Start / Stop / Schließen
+app --> runtime : private Verdrahtung
+app --> core : eigene Werte
+app --> model : Erzeugen / finish
+app --> catalog : Planung
+runtime --> backend : typisierter Bewegungsport
+core --> view : vollständige Fachansicht
+view --> model : Präsentationssenke\nQueuedEventChannel
+note bottom of ui
+  Keine Backend- oder SEN-Typen.
+  QtQuick rendert das eigene Qt-Modell.
+end note
+note bottom of app
+  Testobjekt wird nur dem ersten Katalogeintrag zugeordnet.
+  Zwei weitere Zeilen bleiben reine Planung.
+end note
+@enduml

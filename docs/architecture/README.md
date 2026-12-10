@@ -1,6 +1,6 @@
 # Architekturunterlagen: Implementierung und Zielbild
 
-Implementierungsstand 0.8.0; Dokumentation 10.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
+Implementierungsstand 0.9.0; Dokumentation 10.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
 
 ## Gemeinsame Gesamtbeschreibung
 
@@ -9,6 +9,7 @@ Implementierungsstand 0.8.0; Dokumentation 10.12.2026. Einstieg: [Teameinstieg](
 - Sicht 22: [SEN-Referenzintegration](../SEN_INTEGRATION.md), vom Benutzer bestätigte Einbus-Basis mit getrennter Testquelle, Reader und privater Modellbibliothek (4c).
 - Sicht 23: [SEN-Mehrbusbasis](../SEN_MULTIBUS.md), unabhängige Quellenlebensdauer (4d; vom Benutzer bestätigt).
 - Sicht 24: [Session und Bewegungsport](../MOTION_RUNTIME.md), bis 4e vom Benutzer bestätigt.
+- Sichten 27/28: [QML-Anwendung](../QML_STUDIO.md), Modulgrenze, private Verdrahtung und asynchrones Schließen.
 - Sichten 25/26: [Qt-Präsentationsadapter](../QT_PRESENTATION.md), Bibliotheksgrenzen, Feldabbildung und eigener Modellabschluss.
 - Sichten 18 und 20: fachlicher Arbeitsentwurf zur Vertragsableitung und Auftragswirkung.
 - Sichten 19 und 21: implementierter Beobachtungs-/Planungsschnitt B-01/B-02; [Umsetzung](../IMPLEMENTATION_STEPS.md).

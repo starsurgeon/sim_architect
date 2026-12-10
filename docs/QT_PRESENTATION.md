@@ -18,7 +18,7 @@ Die GUI soll aufbereitete eigene Ansichten anzeigen und von Backend, Quellenkorr
 
 Die vorhandene TypedQueuedEventChannel-Implementierung liegt jetzt unverändert in sim::qt_support. Technische Runtime, Bewegungsruntime und Präsentation verwenden dieselbe Mechanik über deklarierte Bibliotheksabhängigkeiten. Die Präsentation schließt keine privaten Backend-Header ein. Der detail-Vertrag ist Infrastruktur, keine fachliche SDK-Schnittstelle für Anwendungen.
 
-Das Modell verwendet [QAbstractListModel](https://doc.qt.io/qt-6.11/qabstractlistmodel.html) und dessen [Modellprotokoll](https://doc.qt.io/qt-6.11/qabstractitemmodel.html) aus QtCore. Es benötigt weder Widgets noch QtQuick. Eine sichtbare QML-Oberfläche, Typregistrierung und Eingabeaktionen folgen separat. Die neue Probe prüft echte Qt-Modellsignale in einer QCoreApplication; sie ist kein visueller QML-Test.
+Das Modell verwendet [QAbstractListModel](https://doc.qt.io/qt-6.11/qabstractlistmodel.html) und dessen [Modellprotokoll](https://doc.qt.io/qt-6.11/qabstractitemmodel.html) aus QtCore. Es benötigt weder Widgets noch QtQuick. Die sichtbare [QML-Oberfläche](QML_STUDIO.md) ist seit 0.9.0 als gesonderte optionale Bibliothek ergänzt. Fachliche Eingabeaktionen bleiben separat. Die neue Probe prüft echte Qt-Modellsignale in einer QCoreApplication; sie ist kein visueller QML-Test.
 
 ## Zustellung und Lebensdauer
 
@@ -53,13 +53,13 @@ Revisionen, Zeitstempel in Millisekunden und int64-Fachwerte werden als dezimale
 
 Die erzeugte MotionViewFields besucht beobachtete Ansichtsfelder und reine Planwerte mit demselben deklarierten Ansichtsnamen. Die Konvertierung im Qt-Adapter ist pro Werttyp implementiert. Ein zusätzliches Standardfeld durchläuft daher Schema, Fachkern und Qt-Map ohne Feldliste im Modell. Die Erweiterungsprobe ergänzt vertical_speed_mps mit dem Ansichtsnamen climb_rate_mps: beobachtet 3 m/s, nach Quellenende stale, geplant 7 m/s. Sie übersetzt den unveränderten Produktionsadapter gegen diese erweiterten Typen.
 
-Das ist eine ausgewählte Qt-Darstellung eigener typisierter C++-Verträge. QVariantMaps werden nicht zum Datenmodell des Fachkerns. Ein neues Feld wird transportiert; seine sinnvolle Platzierung in einer konkreten Oberfläche bleibt eine UI-Entscheidung.
+Das ist eine ausgewählte Qt-Darstellung eigener typisierter C++-Verträge. QVariantMaps werden nicht zum Datenmodell des Fachkerns. Ein neues Feld wird transportiert; die QML-Feldertabelle zeigt es automatisch. Seine hervorgehobene Platzierung bleibt eine UI-Entscheidung.
 
 ## Grenzen und Überlast
 
 Die Kapazität begrenzt wartende vollständige Ansichten, nicht Bytes, Zeilenanzahl oder Gesamtarbeit im GUI-Thread. Normal werden höchstens 64 Ansichten pro Zustellung verarbeitet. Der finale Drain ist vom Budget ausgenommen. Es gibt noch kein zeitliches Coalescing und keine Bildratenbegrenzung. Rollen-Maps werden beim Update aufgebaut und beim Lesen implizit geteilt; Kopier-/Konvertierungskosten bleiben proportional zur Feldzahl. Die Modellzeilen wachsen bis zur Modellzerstörung; Entity-Löschung und Laufwechsel sind noch eigene Schritte.
 
-Bei Überlast verwirft der gemeinsame Kanal seinen Puffer und schließt. deliveryFailed wird dauerhaft sichtbar gesetzt; das Modell behält nur den zuletzt angezeigten Stand. Die darin gespeicherten fachlichen Feldstatus werden nicht künstlich verändert. Eine spätere Oberfläche muss deliveryFailed als gestörte Anzeige behandeln. Die Anwendung kann daraufhin ihr Backend stoppen; der Präsentationsadapter selbst kennt dieses nicht. finished bedeutet abgeschlossener Transport, nicht automatisch Erfolg; deliveryFailed ist zusätzlich auszuwerten.
+Bei Überlast verwirft der gemeinsame Kanal seinen Puffer und schließt. deliveryFailed wird dauerhaft sichtbar gesetzt; das Modell behält nur den zuletzt angezeigten Stand. Die darin gespeicherten fachlichen Feldstatus werden nicht künstlich verändert. SE Studio behandelt deliveryFailed als gestörte Anzeige; andere Oberflächen müssen dies ebenfalls auswerten. Die Anwendung kann daraufhin ihr Backend stoppen; der Präsentationsadapter selbst kennt dieses nicht. finished bedeutet abgeschlossener Transport, nicht automatisch Erfolg; deliveryFailed ist zusätzlich auszuwerten.
 
 Ein atomarer Ablehnungsmerker bewahrt den Fehler auch dann, wenn finish den eingereihten Überlast-Callback überholt. Die verbleibenden Queued Connections sind keine Bestätigung beliebiger nachgelagerter Verarbeitung. Persistenz, verlustfreie Historie, Echtzeit und unbegrenzte Skalierbarkeit werden nicht zugesagt.
 
@@ -77,4 +77,4 @@ Die Probe liest den echten JSON-Katalog, lädt das reguläre Qt-Testbackend und 
 
 qt-presentation-contract prüft Zeilensignale, Rollen, fremden Lieferthread, vollständigen Abschluss, alte/fremde Ansichten, Präzision, Überlast sowie eine Senke nach Modellzerstörung. qt-presentation-probe prüft die End-to-End-Verdrahtung. schema-qt-field-addition prüft die echte Feldaddition ohne Modell-/Adapteränderung.
 
-SDK-Verbrauch: find_package(SimBackend 0.8 CONFIG REQUIRED) und sim::qt_presentation; Verbraucher und Plugins neu bauen. Qt bleibt 6.11.2, SEN bleibt 0.7.1; ein SEN-SDK-Neubau ist nicht nötig.
+SDK-Verbrauch: find_package(SimBackend 0.9 CONFIG REQUIRED) und sim::qt_presentation; Verbraucher und Plugins neu bauen. Qt bleibt 6.11.2, SEN bleibt 0.7.1; ein SEN-SDK-Neubau ist nicht nötig.

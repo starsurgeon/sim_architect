@@ -19,7 +19,7 @@ cmake --preset gcc12-debug
 | Datei | Übernahme und Anpassung |
 |---|---|
 | .clang-format | Der bereitgestellte Formatstil wird unverändert verwendet: zwei Leerzeichen, eigene BraceWrapping-Regeln und 120 Spalten. Standard: Latest betrifft das Formatwerkzeug, nicht den Build-Sprachstandard. |
-| .clangd | Die GCC-Modulflags werden wie in der Vorlage entfernt. Die Datenbank liegt relativ zum Projekt unter build/gcc12-debug. Reflection-Flags und feste GCC-16-Pfade entfallen; GCC-12-Includes und Zielparameter ermittelt clangd über den freigegebenen Query-Driver. |
+| .clangd | Die GCC-Modulflags werden wie in der Vorlage entfernt. configure.sh kopiert die echte Datenbank des gewählten Presets nach build/ide; dadurch erhält auch die QML-Anwendung ihre QtQuick-Includes. Reflection-Flags und feste GCC-16-Pfade entfallen; GCC-12-Includes und Zielparameter ermittelt clangd über den freigegebenen Query-Driver. |
 | .clang-tidy | Checkfamilien, Fehlerpolitik und Naming-Regeln bleiben erhalten. Der Header-Filter berücksichtigt absolute Pfade und unsere Ordner libs, plugins, tests und tools. Der Eintrag clang-diagnostic-unused-variable unter CheckOptions wurde entfernt: Er ist kein Check-Parameter; Compilerwarnungen kommen bereits aus der Compile-Datenbank. |
 
 Die Konfigurationen ändern keine ursprünglichen Dateien in anderen Projekten. Projektbezogene Anpassungen werden hier gepflegt. Die Regeln gelten auch für neue öffentliche Header und Umbenennungen. Qt lädt unsere C++-Plugin-Factory; eine eigene binäre C-Plugin-Tabelle gibt es seit 0.2 nicht mehr.
@@ -55,3 +55,15 @@ Für eine Analyse der gesamten Produktionsauswahl wird die Compile-Datenbank des
 - [clangd-Konfiguration](https://clangd.llvm.org/config)
 - [Systemheader und Query-Driver](https://clangd.llvm.org/guides/system-headers)
 - [clang-tidy](https://clang.llvm.org/extra/clang-tidy/)
+
+## QML-Anwendung analysieren
+
+Nach bash scripts/build.sh gcc12-qml-debug verwendet clangd automatisch dessen echte Compile-Datenbank über build/ide. Die C++-Analyse der neuen Anwendung wird ausdrücklich gegen diesen Build aufgerufen:
+
+~~~bash
+python3 scripts/quality.py tidy --build-dir build/gcc12-qml-debug
+python3 scripts/quality.py clangd-check --build-dir build/gcc12-qml-debug
+cmake --build --preset gcc12-qml-debug --target sim_qml_ui_qmllint
+~~~
+
+Für die kombinierte SEN-/GUI-Variante entsprechend gcc12-sen-qml-debug verwenden. Die Auswahl der Datenbank ändert keine Prüf- oder Formatregeln.

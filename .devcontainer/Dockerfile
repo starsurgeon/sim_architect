@@ -88,3 +88,40 @@ ENV LD_LIBRARY_PATH=/opt/sen/0.7.1/lib
 # Der Kopiertest läuft ohne den privaten Conan-Cache der Build-Stufe.
 RUN LD_LIBRARY_PATH=/opt/sen/0.7.1/lib /opt/sen/0.7.1/bin/sen --version
 USER developer
+
+# Eigenes GUI-Ziel: der schnelle QtCore-Container bleibt unverändert wählbar.
+FROM qt-builder AS qt-quick-builder
+ARG DEBIAN_FRONTEND=noninteractive
+ARG QT_BUILD_JOBS=2
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libfontconfig1-dev libx11-xcb-dev libxkbcommon-x11-dev \
+    libxcb1-dev libxcb-util-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xinput-dev \
+    libxcb-cursor-dev libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev \
+    libxcb-randr0-dev libxcb-render-util0-dev libxcb-shape0-dev \
+    libxcb-xfixes0-dev libxcb-xinerama0-dev libxcb-xkb-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY scripts/build_qt.py /tmp/build_qt.py
+RUN python3 /tmp/build_qt.py --modules quick --prefix /opt/qt/6.11.2 \
+    --work-dir /tmp/qt-source --jobs ${QT_BUILD_JOBS} \
+    --cc /usr/bin/gcc-12 --cxx /usr/bin/g++-12
+
+FROM development AS development-qml
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libfontconfig1 fonts-dejavu-core libx11-xcb1 libxkbcommon-x11-0 \
+    libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+    libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1 libxcb-randr0 \
+    libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-xinput0 libxcb-util1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=qt-quick-builder /opt/qt/6.11.2 /opt/qt/6.11.2
+ENV QT_QUICK_BACKEND=software
+USER developer
+
+FROM development-qml AS development-sen-qml
+USER root
+COPY --from=sen-builder /opt/sen/0.7.1 /opt/sen/0.7.1
+ENV SIM_SEN_PREFIX=/opt/sen/0.7.1
+ENV PATH="/opt/sen/0.7.1/bin:${PATH}"
+ENV LD_LIBRARY_PATH=/opt/sen/0.7.1/lib
+RUN LD_LIBRARY_PATH=/opt/sen/0.7.1/lib /opt/sen/0.7.1/bin/sen --version
+USER developer

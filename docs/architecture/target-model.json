@@ -1,8 +1,8 @@
 {
   "title": "UML Architektur einer quellenunabhängigen SE Anwendung",
-  "version": "Zielbild 1.3 / Implementierungsstand 0.8.0",
+  "version": "Zielbild 1.3 / Implementierungsstand 0.9.0",
   "date": "10.12.2026",
-  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Teil A konkretisiert Fachmodell und Anwendungsfälle. Teil B beschreibt Fachkern, Katalog, bestätigte SEN-Testmodellbasis bis 4e und Qt-Präsentationsmodell aus 4f. Produkt-SE, Schreiboperationen und sichtbare QML-Oberfläche bleiben offen.",
+  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Teil A konkretisiert Fachmodell und Anwendungsfälle. Teil B beschreibt Fachkern, Katalog, bestätigte SEN-Testmodellbasis bis 4e und Qt-Präsentationsmodell aus 4f. Eine lesende QML-Oberfläche über eigenen Ansichten ist in 4g ergänzt. Produkt-SE und Schreiboperationen bleiben offen.",
   "views": [
     {
       "id": "01_context",
@@ -10,7 +10,7 @@
       "intro": "Die Anwendung konsumiert und steuert eine fremde Synthetic Environment. Sie besitzt ihr eigenes fachliches Modell und ihre eigenen Schnittstellen. Entitäten, Umwelt und Kommunikation sind gleichberechtigte Fachbereiche.",
       "notes": [
         "Das SE-Projekt und seine SEN-Busse bleiben unter der Verantwortung des SE-Anbieters. Ein lokaler SEN-Client darf Bestandteil des eigenen Prozesses sein; die Simulation wird dadurch nicht Eigentum der Anwendung.",
-        "Die Pfeile zeigen das Gesamtziel. Der eigene Fachkern ist über typisierte Ports an reguläre Backend-Sessions und seit 0.8 an ein lesendes Qt-Modell angebunden. SEN-Testmodellproben bis 4e sind bestätigt; Produkt-SE, QML-Oberfläche und Steuerung folgen separat."
+        "Die Pfeile zeigen das Gesamtziel. Der eigene Fachkern ist über typisierte Ports an reguläre Backend-Sessions und seit 0.8 an ein lesendes Qt-Modell angebunden. Die technische Basis bis 4f ist bestätigt; 4g ergänzt die lesende QML-Anwendung. Produkt-SE und Steuerung folgen separat."
       ]
     },
     {
@@ -411,7 +411,7 @@
     [
       "6",
       "Qt-Anbindung und echte SE",
-      "Das lesende Qt-Präsentationsmodell ist seit 0.8.0 über eigene Ansichten angebunden. Sichtbare QML-Oberfläche und Produkt-SE folgen separat; Produkt-FOM-Bindings sowie Verbindungs-/Steuerverträge fehlen weiterhin."
+      "Das lesende Qt-Präsentationsmodell ist seit 0.8.0 über eigene Ansichten angebunden. Die lesende QML-Anwendung ist seit 0.9 ergänzt. Produkt-SE folgt separat; Produkt-FOM-Bindings sowie Verbindungs-/Steuerverträge fehlen weiterhin."
     ]
   ],
   "references": [
@@ -441,5 +441,5 @@
       "Fachliche Übersetzungsgrenze gegenüber fremden Modellen."
     ]
   ],
-  "implementation_version": "0.8.0"
+  "implementation_version": "0.9.0"
 }

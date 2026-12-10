@@ -1,12 +1,27 @@
 # SIM Backend – Qt-Plugins und Ereignisse
 
-Stand 0.8.0: C++17, Qt **6.11.2**, CMake und Debian 12/GCC 12 als Zielumgebung. Eigene Feldschemas und der Qt-/SEN-freie Fachkern bilden die Grundlage. 0.7 verbindet typisierte Bewegungsports mit regulären Backend-Sessions. 0.8 ergänzt das lesende Qt-Präsentationsmodell und erzeugte Feldabbildung bis zu dessen Rollen.
+Stand 0.9.0: C++17, Qt **6.11.2**, CMake und Debian 12/GCC 12 als Zielumgebung. Eigene Feldschemas und der Qt-/SEN-freie Fachkern bilden die Grundlage. 0.7 verbindet typisierte Bewegungsports mit regulären Backend-Sessions. 0.8 ergänzt das lesende Qt-Präsentationsmodell; 0.9 zeigt diese Rollen in der optionalen QML-Anwendung SE Studio.
 
 Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. Die optionale SEN-Referenzintegration liefert eigene Bewegungswerte an den Datenkern. Produkt-/FOM-Abbildung, dauerhafte SE-Verbindung und GUI folgen schrittweise.
 
 Der aktuelle Fortschritt der beauftragten Schritte steht in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md). Die Gesamtbeschreibung unterscheidet den fachlichen Entwurf und den umgesetzten Beobachtungs-/Planungsschnitt 0.6.0.
 
-Die [SEN-Integration](docs/SEN_INTEGRATION.md) ist bis einschließlich der regulären Session-Anbindung 4e vom Benutzer bestätigt (1359bf7). Der neue [Qt-Präsentationsadapter](docs/QT_PRESENTATION.md) konsumiert eigene Fachansichten; seine Probe verbindet Testbackend, JSON-Katalog, Fachkern und Qt-Modell. Eine sichtbare QML-Oberfläche und Produktsteuerung folgen separat. Der normale Qt-/Kernbuild bleibt ohne SEN nutzbar.
+Die [SEN-Integration](docs/SEN_INTEGRATION.md) ist bis einschließlich der regulären Session-Anbindung 4e vom Benutzer bestätigt (1359bf7). Der neue [Qt-Präsentationsadapter](docs/QT_PRESENTATION.md) konsumiert eigene Fachansichten; seine Probe verbindet Testbackend, JSON-Katalog, Fachkern und Qt-Modell. Die [QML-Oberfläche SE Studio](docs/QML_STUDIO.md) zeigt Beobachtung und Planung getrennt, einschließlich Quellenende, Neustart und Fehlern. Die Basis bis 4f ist für c803aef vom Benutzer bestätigt. Produktsteuerung bleibt offen. Der normale Qt-/Kernbuild bleibt ohne SEN nutzbar.
+
+![SE Studio mit getrennten Beobachtungs- und Planwerten](docs/images/studio-overview.png)
+
+## QML-Oberfläche starten
+
+Für WSLg im WSL-Projektverzeichnis den **Quick-Container neu bauen**:
+
+~~~bash
+docker compose -f compose.yaml -f compose.qml.yaml -f compose.wslg.yaml up -d --build
+docker compose -f compose.yaml -f compose.qml.yaml -f compose.wslg.yaml exec backend-dev bash
+bash scripts/build.sh gcc12-qml-debug
+./build/gcc12-qml-debug/bin/sim-studio
+~~~
+
+Die Demo zeigt drei Katalogobjekte, davon eines mit laufenden synthetischen Messwerten. Planung bleibt davon getrennt. [QML_STUDIO.md](docs/QML_STUDIO.md) erklärt Bedienung, Schichtengrenzen, Abschluss, MobaXterm, VS Code und die kombinierte SEN-/Quick-Variante. Für diese UI ist erstmals Qt Quick erforderlich; der bisherige Core-Container allein genügt nicht.
 
 ## Fachliche Ausrichtung
 
@@ -39,7 +54,7 @@ Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](do
 
 Die Probe ist nicht gegen ein konkretes Plugin gelinkt. Die Anwendung lädt es über seinen Dateipfad. Die eigenen Quellenverträge kennen weder Qt noch SEN.
 
-Verbraucher des aktuellen SDK verwenden find_package(SimBackend 0.8 CONFIG REQUIRED) und bauen Anwendung und Plugins neu. Die Factory-IID bleibt Version 1; IBackendFactory/IBackendSession erhalten keine neuen virtuellen Methoden. Die optionale Bewegungsfähigkeit wird ausdrücklich an der Session geprüft.
+Verbraucher des aktuellen SDK verwenden find_package(SimBackend 0.9 CONFIG REQUIRED) und bauen Anwendung und Plugins neu. Die Factory-IID bleibt Version 1; IBackendFactory/IBackendSession erhalten keine neuen virtuellen Methoden. Die optionale Bewegungsfähigkeit wird ausdrücklich an der Session geprüft.
 
 ## Bewegungsdatenkern ausführen
 
@@ -87,7 +102,7 @@ In VS Code **Dev Containers: Reopen in Container** wählen; nach Änderungen am 
 
 Der Dev Container baut **QtCore 6.11.2 als Shared Library** aus dem offiziellen Qt-Quellarchiv. Die SHA-256-Prüfsumme ist im Buildskript festgelegt. Die SDK liegt im Container unter **/opt/qt/6.11.2**. Auf dem WSL-Host muss dafür kein Qt-Conan-Paket vorhanden sein.
 
-Beim ersten Container-Neubau wird das etwa 48 MiB große Archiv heruntergeladen und QtCore kompiliert. Das dauert einige Minuten. Spätere Container-Builds verwenden die unveränderte Docker-Buildstufe aus dem Cache. GUI/QML-Module werden in dieser Backend-Stufe nicht benötigt.
+Beim ersten Container-Neubau wird das etwa 48 MiB große Archiv heruntergeladen und QtCore kompiliert. Das dauert einige Minuten. Spätere Container-Builds verwenden die unveränderte Docker-Buildstufe aus dem Cache. GUI/QML-Module werden in dieser Backend-Stufe nicht benötigt. Für die Oberfläche gibt es den zusätzlichen Quick-Container; siehe unten.
 
 Die normalen **gcc12-debug / gcc12-release / gcc12-sanitize**-Presets verwenden diese installierte SDK. Sie rufen Conan nicht auf. Conan ist im Container für weitere Pakete und die getrennten `gcc12-conan-*`-Presets weiterhin vorhanden.
 
@@ -156,6 +171,6 @@ Der Container installiert fest gepinnte KDevelop-Qt-Printer und lädt sie für G
 
 ## Umfang und nächste Schritte
 
-Der Bewegungsdatenkern bleibt ohne Qt/SEN baubar. sim::qt_presentation überträgt eigene Workspace-Ansichten in Qt-Rollen; QML benötigt später nur dieses Modell. Der Fachkern erhält keine QVariantMaps. Benutzerbefehle brauchen gesonderte Verträge. SourceStatus und Diagnostic bleiben technische Meldungen.
+Der Bewegungsdatenkern bleibt ohne Qt/SEN baubar. sim::qt_presentation überträgt eigene Workspace-Ansichten in Qt-Rollen; QML verwendet ausschließlich dieses Modell und den privaten Anwendungscontroller für Start, Stop und Schließen. Der Fachkern erhält keine QVariantMaps. Benutzerbefehle brauchen gesonderte Verträge. SourceStatus und Diagnostic bleiben technische Meldungen.
 
 Der PluginCatalog kann Metadaten ohne Instanziierung lesen. Automatische Auswahl anhand entdeckter SEN-Objekte, Suchpfade und produktbezogene FOM-Capabilities sind noch nicht implementiert. Die [Gesamtbeschreibung als HTML/PDF](docs/architecture/README.md) wurde vollständig aktualisiert: Teil A enthält den fachlichen Entwurf mit Sichten 18/20 und den bereits implementierten Beobachtungsablauf in Sicht 19. Teil B und Sichten 13-17, 19 und 21 beschreiben die implementierte Grundlage; Teil C und Sichten 01-12 das geplante Gesamtzielbild.

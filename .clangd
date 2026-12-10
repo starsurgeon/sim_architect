@@ -1,8 +1,9 @@
-# Die echte CMake-Datenbank liefert Includes, Defines und Sprachstandard.
+# Die zuletzt per configure.sh gewählte CMake-Datenbank liefert Includes,
+# Defines und Sprachstandard, auch für den getrennten QML-Build.
 # GCC 12 bleibt der Build-Compiler. clangd fragt ihn über --query-driver ab;
 # wir tragen keine installationsabhängigen GCC-16-/Reflection-Pfade ein.
 CompileFlags:
-  CompilationDatabase: build/gcc12-debug
+  CompilationDatabase: build/ide
   Remove: [
     "-fmodules-ts",
     "-fmodule-mapper=*",

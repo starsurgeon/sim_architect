@@ -1,0 +1,9 @@
+services:
+  backend-dev:
+    image: sim-studio-dev:debian12-gcc12
+    build:
+      target: "${SIM_GUI_TARGET:-development-qml}"
+    environment:
+      DISPLAY: "${SIM_X11_DISPLAY:-:0}"
+      QT_QPA_PLATFORM: xcb
+      QT_QUICK_BACKEND: software

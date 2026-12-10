@@ -154,5 +154,17 @@
     "title": "Ansichtszustellung und Qt-Modellabschluss",
     "kind": "Sequenzdiagramm",
     "status": "implemented"
+  },
+  {
+    "id": "27_qml_studio",
+    "title": "QML-Modul und private Anwendungsverdrahtung",
+    "kind": "Komponentendiagramm",
+    "status": "implemented"
+  },
+  {
+    "id": "28_qml_close",
+    "title": "Fensterschließen und Abschlussgrenzen",
+    "kind": "Sequenzdiagramm",
+    "status": "implemented"
   }
 ]
