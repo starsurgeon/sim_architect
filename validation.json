@@ -26,7 +26,7 @@
     "sdk_builder": "Upstream Conan recipe and gcc12/C++17/libstdc++11 profile; user target run now reaches actual SEN plugin execution; no agent Linux build",
     "windows_sdk_sha256": "fa7444b3a12817c7934843cf0d0f165bf6094164cb20acf78e690405a9826480",
     "api_check": "Official SEN Windows codegen; CMake generated-source/static-adapter build, Qt MOC and plugin object compilation; native Qt-only host linked. No incompatible MSVC/MinGW plugin link/runtime attempted",
-    "runtime_test": "User reported sen-motion-integration lifecycle assertion failure on 2026-12-10; release(false) shutdown correction compiled; successful target rerun pending",
+    "runtime_test": "sen-motion-integration passed according to user confirmation after caa1f94 shutdown fix; embedded local test model only",
     "product_mapping": "pending real FOM/bindings, bus configuration and SE contract; fixture uses private test model and local bus only"
   },
   "qt_source_builder": "passed natively with existing official source/archive cache; pinned SHA-256 verified",
@@ -230,6 +230,22 @@
       "Scripted native Qt host: valid source-loss trace accepted; additional shutdown removal rejected with expected count 2 diagnostic",
       "4/4 existing motion-contract, motion-probe, workspace-contract and motion-channel suites passed"
     ],
-    "target_runtime": "pending corrected real SEN rerun; scripted host check is not a SEN runtime test"
+    "target_runtime": "passed according to user confirmation on 2026-12-10, baseline caa1f94; not executed by agent"
+  },
+  "sen_target_confirmation": {
+    "date": "2026-12-10",
+    "reported_by": "user",
+    "baseline_commit": "caa1f94",
+    "test": "sen-motion-integration",
+    "result": "passed according to user confirmation after shutdown fix",
+    "scope": "embedded test kernel, local single bus, own test model, Qt plugin, discovery/update/removal/source loss and separate planning",
+    "not_proven": [
+      "external SE",
+      "network transport",
+      "multiple buses",
+      "product FOM mapping",
+      "write operations"
+    ],
+    "agent_execution": false
   }
 }

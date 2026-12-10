@@ -10,6 +10,8 @@ Laufzeitkorrektur 10.12.2026: Der anschließende Benutzerlauf erreicht sen-motio
 
 Nachweise für diese Korrektur: Adapter mit echten SEN-0.7.1-Headern übersetzt, Qt-Host gelinkt; Formatierung und clang-tidy der beiden geänderten C++-Dateien bestehen. Eine isolierte Qt-Hostprobe mit zwei temporären Testplugins akzeptiert die passende Quellenverlustfolge und weist eine zusätzliche Shutdown-Entfernung mit dem erwarteten Zählerfehler ab. Die vier vorhandenen Suiten motion-contract, motion-probe, workspace-contract und motion-channel bestehen. Diese Hostprobe verwendet eigene Wertnachrichten und ersetzt keinen SEN-Laufzeitnachweis.
 
+Benutzerbestätigung 10.12.2026: Nach der Shutdown-Korrektur caa1f94 funktioniert sen-motion-integration im Zielcontainer. Das bestätigt den endlichen eingebetteten SEN-Test mit lokalem Bus, echtem Qt-Plugin sowie Discovery, Änderung, Entfernung, Quellenverlust und getrennter Planung. Der Agent hat diesen Zieltest nicht selbst ausgeführt. Eine Verbindung zur fremdverantworteten SE, Netzwerktransport, mehrere Busse, Produkt-FOMs und Steueroperationen sind damit nicht nachgewiesen. Produkt-/FOM-Bindings liegen laut Benutzer weiterhin nicht vor.
+
 ## Fachliche Umsetzung vom 08.12.2026
 
 Die beauftragten Schritte 1–3 sind umgesetzt. Schritt 1 definiert eigene Identität mit Laufkontext, Planung und Ansicht; Schritt 2 verbindet eine Live-Testquelle mit dem echten lokalen JSON-Katalog; Schritt 3 trennt wiederverwendbare Fachwerte vom Quellenumschlag und erzeugt die typisierte Feldabbildung. Details stehen in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md).
