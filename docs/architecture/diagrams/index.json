@@ -133,7 +133,13 @@
   },
   {
     "id": "23_sen_multibus",
-    "title": "SEN-Mehrbusprobe: getrennte Quellenlebensdauer, neuer Ziellauf offen",
+    "title": "SEN-Mehrbusbasis 4d: getrennte Quellenlebensdauer, vom Benutzer bestätigt",
+    "kind": "Sequenzdiagramm",
+    "status": "implemented"
+  },
+  {
+    "id": "24_motion_session",
+    "title": "Gemeinsame Session-Steuerung und typisierter Bewegungsport",
     "kind": "Sequenzdiagramm",
     "status": "implemented"
   }

@@ -3,6 +3,7 @@
 #include <sim/entities/Motion.hpp>
 #include <string>
 #include <variant>
+#include <vector>
 
 namespace sim::entities
 {
@@ -33,6 +34,7 @@ struct MotionSourceLost
 
 using MotionFeedEvent =
   std::variant<MotionSourceReady, MotionObjectDiscovered, MotionObservation, MotionObjectRemoved, MotionSourceLost>;
+using MotionFeedBatch = std::vector<MotionFeedEvent>;
 
 class IMotionFeedSink
 {

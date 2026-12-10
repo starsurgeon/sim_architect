@@ -42,6 +42,6 @@ Die Review-Fragen stehen in [REVIEW.md](REVIEW.md). [VALIDATION.md](../VALIDATIO
 
 ## Vor einer Freigabe als Framework
 
-Gemeinsam mit den nutzenden Teams müssen mindestens die öffentliche API, unterstützte Toolchain-/Qt-Kombinationen, Fehler-/Stop-Verträge und Änderungsregeln vereinbart werden. Ein erster lesender Bewegungsport ist implementiert. Dessen Runtime-/GUI-Anbindung, ein echter SEN-Adapter, Schreibverträge und die Debian-/Containerprüfung stehen noch aus.
+Gemeinsam mit den nutzenden Teams müssen öffentliche API, Toolchain-/Qt-Kombinationen, Fehler-/Stop-Verträge und Änderungsregeln vereinbart werden. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) erklärt den jetzt angebundenen lesenden Bewegungsport. Die SEN-Testmodellbasis bis 4d ist vom Benutzer bestätigt; der neue Session-Test benötigt einen Ziellauf. Produkt-SE, GUI und Schreibverträge bleiben offen.
 
 Die vorliegenden Texte machen diese Grenzen sichtbar. Sie behaupten keine bereits abgeschlossene Freigabe und keinen Nachweis aller zukünftigen Fachpfade.

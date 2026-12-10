@@ -4,7 +4,7 @@ Stand 0.6.0, 08.12.2026. Dieser Schritt reduziert die wiederholte Handarbeit bei
 
 Der [fachliche Arbeitsentwurf](DOMAIN_MODEL.md) ordnet diesen implementierten Prototyp ein. Neue Anwendungsfälle und ihre Regeln werden vor weiterer Generierung aus der Fachlichkeit abgeleitet. Die bisherigen Quellen-/Auswahlregeln sind dadurch keine allgemeine Produktpolitik.
 
-Seit 0.6.0 liegen Fachwerte und Beobachtungsumschlag in getrennten Headern. Ein typisierter erzeugter Visitor trägt Standardfelder auch durch den Katalogadapter. Der vollständige Nachweis steht in [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md). Wegen der ergänzten Laufkennung in Beobachtungsansichten alle SDK-Verbraucher gegen 0.6 neu bauen.
+Seit 0.6.0 liegen Fachwerte und Beobachtungsumschlag in getrennten Headern. Ein typisierter erzeugter Visitor trägt Standardfelder auch durch den Katalogadapter. Der vollständige Nachweis steht in [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md). Für den aktuellen Stand alle SDK-Verbraucher gegen 0.7 neu bauen; fachliche Skalierungsregeln bleiben unverändert.
 
 ## Problem und Entscheidung
 
@@ -108,6 +108,6 @@ Die Ausgabe enthält Feldzahl, Entitäten, Bindungen, Updates, Mikrosekunden und
 
 ## Umstellung von 0.4 auf 0.5
 
-Öffentliche Fachheader und benannte Motion-Methoden bleiben für die vorhandenen Aufrufer nutzbar. `MotionStore` ist nun ein Alias auf die gemeinsame Template-Implementierung statt einer separat kompilierten Klasse. `ObservationResult` und `GeoPosition` liegen gemeinsam in `sim::types`; die bisherigen Namen in `sim::entities` bleiben als Aliase erhalten. `ValueOrigin` wird unveränderlich geteilt statt als optionaler Wert gespeichert. Das ist eine C++-SDK-/ABI-Änderung: alle Kernverbraucher neu bauen und `find_package(SimBackend 0.6 CONFIG REQUIRED)` verwenden.
+Öffentliche Fachheader und benannte Motion-Methoden bleiben für die vorhandenen Aufrufer nutzbar. `MotionStore` ist nun ein Alias auf die gemeinsame Template-Implementierung statt einer separat kompilierten Klasse. `ObservationResult` und `GeoPosition` liegen gemeinsam in `sim::types`; die bisherigen Namen in `sim::entities` bleiben als Aliase erhalten. `ValueOrigin` wird unveränderlich geteilt statt als optionaler Wert gespeichert. Das ist eine C++-SDK-/ABI-Änderung: alle Kernverbraucher neu bauen und `find_package(SimBackend 0.7 CONFIG REQUIRED)` verwenden.
 
-Qt-Plugin-IID und der technische Backend-Vertrag ändern sich nicht. Beide ausführbaren Prüfschnitte bleiben getrennt. Der nächste Integrationsschritt kann den typisierten Fachport an den gepufferten Runtime-Transport anbinden, gestützt auf die jetzt gemeinsame Zustandsmechanik.
+Qt-Plugin-IID und der technische Backend-Vertrag ändern sich nicht. Seit 0.7.0 verbindet [sim::motion_runtime](MOTION_RUNTIME.md) den typisierten Fachport mit regulären Backend-Sessions. Fachwerte und gemeinsamer Zustandskern bleiben dabei ohne Qt baubar.

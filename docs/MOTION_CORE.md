@@ -12,7 +12,7 @@ Der [fachliche Arbeitsentwurf](DOMAIN_MODEL.md) ordnet diesen implementierten Pr
 
 ![Fachlicher Bewegungsdatenpfad](architecture/diagrams/16_motion_core.svg)
 
-Die Probe `sim-motion-probe` verwendet diese Bibliotheken ohne Qt. Die vorhandene `sim-backend-probe` prüft weiterhin den technischen Qt-Plugin-/Threadpfad. Die Verbindung des fachlichen Ports mit der Qt-Backend-Runtime ist ein nachfolgender Integrationsschritt. Die technischen `BackendEvent`-Meldungen wurden um keine Fachdaten erweitert.
+Die Probe `sim-motion-probe` verwendet diese Bibliotheken ohne Qt. `sim-backend-probe` prüft weiterhin den technischen Qt-Plugin-/Threadpfad. Seit 0.7.0 verbindet die [Motion-Runtime](MOTION_RUNTIME.md) den Fachport mit regulären Backend-Sessions. Die technischen `BackendEvent`-Meldungen wurden um keine Fachdaten erweitert.
 
 ## Bibliotheken und erlaubte Abhängigkeiten
 
@@ -86,7 +86,7 @@ Beide Quellen sind skriptgesteuerte Testquellen. Es handelt sich noch nicht um d
 
 `Available` bedeutet: Die gewählte Quelle ist verfügbar und besitzt einen gültigen Feldbeitrag. Es ist keine Garantie für ein maximales Datenalter. `Stale` kennzeichnet einen erhaltenen Wert einer getrennten Quelle. `Unavailable` besitzt weder Wert noch Herkunft.
 
-Die Anwendung besitzt keinen eigenen Thread. Alle fachlichen Operationen einschließlich `snapshot()` laufen im erzeugenden Anwendungsthread und werden dort geprüft. Die Zerstörung setzt voraus, dass keine weiteren Aufrufer aktiv sind. Benachrichtigungen sind synchron im selben Thread; vor dem Callback sind die Ansichten aktualisiert. Der Handler darf lesen, aber keine reentranten Änderungen auslösen. Er ist `noexcept` und darf keine Exceptions entweichen lassen. Eine langsame Senke blockiert diesen Anwendungsthread; Transport und Backpressure werden bei der späteren Runtime-/GUI-Anbindung ergänzt.
+Die Anwendung besitzt keinen eigenen Thread. Alle fachlichen Operationen einschließlich `snapshot()` laufen im erzeugenden Anwendungsthread und werden dort geprüft. Die Zerstörung setzt voraus, dass keine weiteren Aufrufer aktiv sind. Benachrichtigungen sind synchron im selben Thread; vor dem Callback sind die Ansichten aktualisiert. Der Handler darf lesen, aber keine reentranten Änderungen auslösen. Er ist `noexcept` und darf keine Exceptions entweichen lassen. Eine langsame Senke blockiert diesen Anwendungsthread. Die Motion-Runtime begrenzt den vorgelagerten Transport; GUI-Frequenzbegrenzung folgt separat.
 
 Die feste Senke wird bei Konstruktion als `shared_ptr` übernommen. Es gibt noch keine dynamischen Abonnements. Anwendung und Senke dürfen sich nicht gegenseitig besitzend referenzieren. Ein späterer Qt-Adapter muss eigene Ansichten gepuffert in den GUI-Thread überführen; Queued Connections entstehen durch diese Interfaces nicht automatisch.
 
@@ -108,12 +108,12 @@ ctest --test-dir build/core-debug --output-on-failure
 ./build/core-debug/bin/sim-motion-probe
 ~~~
 
-Die normalen Qt-Presets bleiben verfügbar. Der Kernexport kann mit `find_package(SimBackend 0.6 CONFIG REQUIRED)` und `sim::application` konsumiert werden. Bei einer Kerninstallation ohne Qt bleiben die Qt-Targets ausgeschlossen.
+Die normalen Qt-Presets bleiben verfügbar. Der Kernexport kann mit `find_package(SimBackend 0.7 CONFIG REQUIRED)` und `sim::application` konsumiert werden. Bei einer Kerninstallation ohne Qt bleiben die Qt-Targets ausgeschlossen.
 
 ## Grenzen und nächste Integration
 
 Dieser Schritt liefert aktuelle Bewegungsansichten und synchrone Änderungsbenachrichtigungen. Persistenz, Ereignisreplay, Laufwechsel im bestehenden Application-Objekt, Entity-Löschung und eine GUI-Befehlsseite gehören zu späteren Schritten. Für einen neuen Simulationslauf wird ein neuer Anwendungskern erzeugt.
 
-Seit 0.5.0 projiziert ein Einzelupdate nur die betroffene Entität und liest über einen Index deren Quellenbindungen. Quellenverlust und Epochwechsel betreffen die Entitäten mit tatsächlichen Beiträgen der Quelle. [SCALING.md](SCALING.md) beschreibt den gemeinsamen Store, die Projektionsmechanik und die 10-/100-/1.000-Felder-Prüfungen. Vollständige Lesestände und Ansichten verursachen weiterhin feldzahlabhängige Kosten. Kapazitäts-/Byte-Limits und Backpressure des Fachfeeds werden bei seiner Runtime-Anbindung konkretisiert. Tombstones wachsen innerhalb einer Sitzung mit den gesehenen Objektkennungen.
+Seit 0.5.0 projiziert ein Einzelupdate nur die betroffene Entität und liest über einen Index deren Quellenbindungen. Quellenverlust und Epochwechsel betreffen die Entitäten mit tatsächlichen Beiträgen der Quelle. [SCALING.md](SCALING.md) beschreibt den gemeinsamen Store und die 10-/100-/1.000-Felder-Prüfungen. Vollständige Lesestände und Ansichten verursachen weiterhin feldzahlabhängige Kosten. Die Motion-Runtime begrenzt Nachrichtenanzahl und bricht bei Überlast sichtbar ab; Byte-Limits bleiben offen. Tombstones wachsen innerhalb einer Sitzung mit den gesehenen Objektkennungen.
 
-Der nächste Integrationsschritt verbindet den typisierten Bewegungsport mit der Backend-Ausführung und dem gepufferten Transport. Danach kann der Qt-Präsentationsadapter die vorhandenen Ansichten konsumieren. Fachliche Steueraufträge bekommen eigene Absichts-/Ergebnisverträge; sie werden nicht als beobachtete Bewegungswerte ausgegeben.
+Der typisierte Bewegungsport ist seit 0.7.0 an die gemeinsame Session-Steuerung angebunden. Ein späterer Qt-Präsentationsadapter kann die vorhandenen Ansichten konsumieren. Fachliche Steueraufträge bekommen eigene Absichts-/Ergebnisverträge; sie werden nicht als beobachtete Bewegungswerte ausgegeben.

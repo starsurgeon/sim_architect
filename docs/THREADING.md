@@ -1,6 +1,6 @@
 # Thread-Vertrag, Reihenfolge und Shutdown
 
-Stand 0.6.1. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
+Stand 0.7.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
 
 ## Zuständigkeiten
 
@@ -16,6 +16,8 @@ In der Probe sind Hauptthread, Qt-Core-Eventloop und Thread der Backend-Steuerun
 Catalog und Controller benötigen denselben QObject-Thread. Gewöhnliche direkte Methodenaufrufe wechseln den Thread nicht. Ein Aufruf aus einem anderen Thread meldet `BackendError`. Zerstörung im falschen Thread ist ein Programmierfehler und beendet den Prozess. Ein fremder Qt-Aufrufer muss den Auftrag zunächst per Queued Connection in den Thread der Steuerung überführen.
 
 `IBackendFactory::create()` ist die ausdrücklich reentrante Ausnahme: Sie läuft im Session-Ausführungsthread und darf keinen veränderlichen QObject-Zustand der Factory verwenden. Alle veränderlichen Backend-Zustände gehören einer Session.
+
+Das optionale SessionSetup läuft nach create und vor start im selben Session-Ausführungsthread. Es darf eigene threadfähige Fachports binden, aber keine GUI-/Factory-QObject-Zustände lesen. Die Session muss stop auch vor start und nach einem fehlgeschlagenen Setup vertragen. Die neue MotionSessionController enthält genau eine generische Steuerung und erzeugt keinen weiteren Session-Thread.
 
 ![Threadrollen und Zustellziele](architecture/diagrams/15_thread_contexts.svg)
 
@@ -70,3 +72,7 @@ Laden und Metadatenprüfung melden Fehler synchron. Fehler beim Erzeugen/Starten
 SEN-Adapter lesen und kopieren Daten im erlaubten SEN-Kontext; Busobjekte bleiben dort. Spätere GUI-Befehle werden als eigene Werte eingereiht. Der technische Status-/Diagnosekanal wird kein universeller Fachdatenkanal.
 
 Die optionale [SEN-Referenzprobe](SEN_INTEGRATION.md) benutzt einen eigenen Testworker zum Fortschalten virtueller SEN-Zeit. SEN-Callbacks bleiben im SEN-Ausführungskontext. Eigene MotionFeedEvent-Werte werden durch dieselbe typisierte Kanalmechanik im Qt-Anwendungsthread zugestellt. Der Loader bleibt bis nach Worker-Join erhalten. Der Kanal wird vor seinem QObject-Ziel geschlossen. Diese Testtaktung legt keine Threadzahl oder Produktionsausführung der späteren SE fest.
+
+## Bewegungsdaten und stärkerer Abschluss seit 0.7.0
+
+[MOTION_RUNTIME.md](MOTION_RUNTIME.md) erklärt den getrennten Bewegungskanal und die optionale Session-Fähigkeit. Der generische finished-Nachweis bestätigt gestoppte/gejointe Schreiber und zerstörte Session; der Session-Ausführungsthread bleibt bis zur Controller-Zerstörung bestehen. MotionSessionController übernimmt danach noch wartende Bewegungswerte, beendet offene Datenversorgungen und meldet erst dann sein eigenes finished. Bereits gemeldete Quellenenden werden nicht doppelt erzeugt. Nach diesem Signal folgen keine eigenen Daten-/Statussignale. Ein zerstörter Empfänger bekommt keine Abschlusszustellung. Normales Budget und abschließender Drain werden dort ausdrücklich unterschieden.

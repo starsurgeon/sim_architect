@@ -1,0 +1,6 @@
+{
+  "pluginId": "sim.backend.motion-test",
+  "backendKind": "motion-test",
+  "contractVersion": 1,
+  "capabilities": ["source.lifecycle", "motion.feed.v1"]
+}

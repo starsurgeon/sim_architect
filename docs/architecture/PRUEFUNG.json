@@ -1,17 +1,17 @@
 {
   "document": "SE-Anwendung: Architektur und Abläufe",
-  "implementation_version": "0.6.1",
+  "implementation_version": "0.7.0",
   "target_model_version": "1.3",
   "date": "2026-12-10",
-  "pdf_pages": 66,
-  "uml_diagrams": 23,
+  "pdf_pages": 70,
+  "uml_diagrams": 24,
   "plantuml_version": "1.2025.10",
   "checks": [
-    "23 PlantUML sources syntax-checked and rendered as SVG",
-    "20 Markdown sources and target model rendered into common HTML/PDF",
-    "22 full native CTest suites passed; user confirms 4b/4c SEN baselines; current single/multibus SEN target runs pending",
-    "Official SEN codegen, static adapter compile, Qt plugin object/MOC and Qt-only host link checked",
-    "All 66 PDF pages text-checked, rendered by Poppler and visually inspected",
+    "24 PlantUML sources syntax-checked and rendered as SVG",
+    "21 Markdown sources and target model rendered into common HTML/PDF",
+    "23 full native and 15 Qt-free core CTest suites passed; user confirms SEN baselines through 4d; additional 4e SEN session target run pending",
+    "Official SEN fixture/reader/model static libraries and new session plugin object/MOC built; new Qt-only host linked",
+    "All 70 PDF pages text-checked and rendered by Poppler; changed pages visually inspected, unchanged bodies pixel-matched to reviewed prior pages",
     "Implemented observation/planning pipeline, contracts, catalog parsing and schema extension explained",
     "B-01/B-02 passed; remaining 20 acceptance scenarios explicitly marked as future design",
     "Exact requested technical event-flow explanation retained in extracted PDF text",
@@ -19,7 +19,10 @@
     "2026-12-10: GNU make provisioning fix, 6 SEN setup tests and Compose configuration passed; subsequent 4b target success user-confirmed",
     "2026-12-10: SEN shutdown release(false) fix API-compiled; format/tidy, scripted positive/negative Qt host probes and 4 targeted suites passed; corrected 4b target run user-confirmed",
     "Step 4c: separate model/reader/fixture libraries API-compiled; format/tidy and updated architecture boundary checks passed; diagram 22 and execution explanation updated",
-    "Step 4d: native receiver contracts and scripted Qt host cases passed; both SEN plugin objects compiled; new multibus sequence diagram and source-lifetime explanation reviewed"
+    "Step 4d: native receiver contracts and scripted Qt host cases passed; both SEN plugin objects compiled; new multibus sequence diagram and source-lifetime explanation reviewed",
+    "Step 4e: typed motion session integration checked with actual dynamic Qt plugin and 8 lifecycle/error scenarios",
+    "Fresh installed SimBackend 0.7 core/full consumers built and executed, including installed dynamic motion plugin",
+    "Current runtime scope/version and former future-runtime statements reconciled across source documentation and target model"
   ],
   "decided": [
     "OD-03: Qt plugins with own C++ interfaces and compatible SDK (ADR 0002)",
@@ -40,12 +43,11 @@
     "F-06"
   ],
   "limitations": [
-    "No Debian/WSL/Docker execution from this agent session",
-    "Motion core and technical Qt backend are independent executable test slices; domain runtime/GUI bridge is a later step",
-    "Local JSON catalog, planning view and SEN test-model reader implemented; no product SE adapter or write commands",
+    "No Debian/WSL/Docker execution from this agent session; SEN target baselines through 4d user-confirmed",
+    "New regular SEN session test requires target execution; finite fixture is not a live external SE implementation",
+    "No actual product FOM mapping, network connection or write commands",
+    "No Qt/QML presentation adapter yet; core publishes own views and synchronous notifications",
     "No framework release approval implied",
-    "Only B-01/B-02 of the use-case acceptance scenarios implemented; product-specific part of step 4 and step 5 require missing SE/FOM information",
-    "Embedded SEN reference code is API-compiled; 4b/4c real SEN baselines user-confirmed; new 4d single/multibus SEN target runs pending",
-    "Qt test-plugin port is a finite fixture, not the product BackendSessionController contract"
+    "Only B-01/B-02 of use-case acceptance scenarios implemented; other scenarios require domain/product decisions"
   ]
 }

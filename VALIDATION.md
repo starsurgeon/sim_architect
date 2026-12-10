@@ -1,4 +1,29 @@
-# Validierung von Backend und Datenkern 0.6.1
+# Validierung von Backend und Datenkern 0.7.0
+
+## Aktueller Nachweis: reguläre Sessions und Bewegungsport (4e)
+
+Stand 10.12.2026. Die vom Benutzer bestätigte SEN-Mehrbusbasis 1b1aab6 ist als eigener Nachweis festgehalten. Der neue Schritt verbindet einen eigenen typisierten Bewegungsport mit dem vorhandenen Factory-/Session-Lebenszyklus. [MOTION_RUNTIME.md](docs/MOTION_RUNTIME.md) erklärt Portbindung, Zustellkontext und Abschlussreihenfolge.
+
+| Prüfung | Tatsächlich ausgeführtes Ergebnis |
+|---|---|
+| Nativer Qt-Build | 23/23 CTest-Suiten erfolgreich, einschließlich tatsächlichem Qt-Plugin-Laden, Backend-Regressionsprüfungen und Qt-Pretty-Printern |
+| Qt-freier Kernbuild | 15/15 CTest-Suiten erfolgreich; Qt-Suche ausdrücklich deaktiviert |
+| Neue Session-Probe | motion-session-contract prüft normales Ende, Rückstau über 64 Nachrichten, fehlendes Quellenende, frühen Stop, partiellen Startfehler, Überlast, fehlende Fähigkeit und Zerstörung im letzten Callback |
+| Fachliche Rollen | 70 Beobachtungen vor finished; zuletzt 1.570 m als veraltet erhalten, Planung unabhängig bei 1.200 m |
+| SDK-Installation | Frische Installationen 0.7.0; unabhängige find_package(SimBackend 0.7)-Verbraucher für Kern und volle Qt-Runtime gebaut/ausgeführt. Der zweite lädt das installierte Testplugin und erhält alle 70 Werte vor finished |
+| Codequalität | Alle C++-Dateien mit originaler clang-format-Konfiguration geprüft. clang-tidy mit Benutzerregeln für vier geänderte normale TUs und zwei neue SEN-TUs sauber; Konfigurationsdateien unverändert |
+| SEN-API | Offizielle SEN-Fixture-/Reader-/Modellbibliotheken sowie neue Plugin-MOC-/Objektdatei gebaut; neuer SEN-freier Qt-Host vollständig gelinkt. Keine inkompatible MSVC-/MinGW-Verknüpfung und kein SEN-Lauf behauptet |
+| Architektur und Dokumentation | Bibliotheksgrenzen geprüft; 21 Markdown-Quellen und 24 UML-Sichten exportiert; alle 70 PDF-Seiten gerendert, Text und Darstellung geprüft. Die ursprüngliche Ablaufserklärung bleibt wörtlich erhalten |
+
+Ausgeführt wurde mit Windows/LLVM-MinGW/Clang 23.1.6 und echtem QtCore 6.11.2. Die bestehende SEN-Basis bis 4d ist durch Benutzerläufe bestätigt. Der zusätzliche sen-session-integration-Test aus 4e benötigt einen neuen Lauf im bestehenden SEN-Dev-Container:
+
+~~~bash
+bash scripts/build.sh gcc12-sen-debug
+~~~
+
+Die SEN-SDK muss dafür nicht neu gebaut werden. Die Agentensitzung hat weder diesen neuen SEN-Lauf noch einen Debian-/Docker-Build ausgeführt. Produkt-FOM-Abbildung, dauerhafte SE-Verbindung, kooperativer Live-Stop, Schreiboperationen und GUI gehören nicht zum Nachweis dieses Schritts. Die nachfolgenden Abschnitte halten die historischen Entwicklungs- und Prüfnachweise fest.
+
+## Historische Basis und Fortschreibungen
 
 Stand: 08.12.2026. Basis ist der vom Benutzer gepushte Pretty-Printer-Fix 07860384bbaa3b19cbd41faebbb30ea3f9b547da. 0.6.0 ergänzt getrennte Fachverträge für Beobachtung und Planung, den lokalen JSON-Katalog und erzeugte typisierte Feldabbildung. Store, Projektionsmotor und technischer Qt-Backend-Vertrag bleiben erhalten. Die C-ABI-/C11-Tests aus 0.1 wurden mit dem entfernten Mechanismus abgelöst; die 54 Qt-Vertragsprüfungen bleiben erhalten.
 
@@ -92,4 +117,4 @@ Nur der ausdrücklich gewählte Conan-Buildweg benötigt ein passendes Remote. D
 
 ## Umfang
 
-Implementiert sind technischer Qt-Backend-Unterbau, separat prüfbarer Qt-/SEN-freier Datenkern mit Quellenbeiträgen und Projektion sowie getrennte Beobachtungs-/Planungsansicht und eigener JSON-Katalogadapter. Der Katalog verwendet QtCore intern und liefert ausschließlich eigene Werte. Fachlicher Runtime-Transport, SEN 0.7.1, Produkt-FOMs, automatische Objektdiscovery, Schreibaufträge und GUI bleiben nachfolgende Integrationsschritte.
+Implementiert sind technischer Qt-Backend-Unterbau, Qt-/SEN-freier Fachkern, getrennte Beobachtung/Planung und JSON-Katalogadapter. Die Motion-Runtime verbindet eigene Bewegungswerte mit regulären Sessions; SEN-Testmodellproben bis 4d sind vom Benutzer bestätigt. Produkt-FOMs, dauerhafte SE-Anbindung, Produkt-Discovery, Schreibaufträge und GUI bleiben nachfolgende Schritte.

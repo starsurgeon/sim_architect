@@ -74,7 +74,7 @@ Jeder Kanal besitzt standardmäßig Platz für 4096 wartende Nachrichten. Ist se
 
 Die Steuerung beendet die Session mit `Failed`. Der Abschlussauftrag nutzt einen eigenen Weg, sodass eine volle Datenqueue den terminalen Fehler nicht verschluckt. Der letzte Datensatz allein ist daher keine vollständige Historie aller veröffentlichten Nachrichten.
 
-Das ist ein sichtbarer Abbruchvertrag für technische Status-/Diagnosemeldungen. Es ist keine verlustfreie Zustellung, keine Persistenz und keine allgemeine Strategie für Positionsdaten, Funksprüche oder Befehlsresultate. Solche fachlichen Feeds benötigen später eigene Regeln.
+Das ist ein sichtbarer Abbruchvertrag für technische Status-/Diagnosemeldungen. Er garantiert weder verlustfreie Zustellung noch Persistenz. Der typisierte Bewegungsfeed besitzt seit 0.7.0 einen eigenen [Session- und Abschlussvertrag](MOTION_RUNTIME.md). Funksprüche und Befehlsresultate benötigen gesonderte Regeln.
 
 ## 8. Controller zerstören
 

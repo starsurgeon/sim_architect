@@ -1,0 +1,38 @@
+@startuml
+!include style.iuml
+title Session und typisierter Bewegungsport 4e: Qt-Testbackend geprüft, SEN-Ziellauf offen
+actor "Aufrufer\nAnwendungsthread" as Caller
+participant "MotionSessionController\nOwner-Thread" as Motion
+participant "BackendSessionController\nSession-Ausführung" as Backend
+participant "Plugin-Session\nQuelle mit eigenen Threads" as Session
+queue "Bewegungskanal\nkein eigener Thread" as Channel
+participant "MotionApplication / Workspace\nAnwendungsthread" as App
+Caller -> Motion : start(Plugin, Konfiguration)
+Motion -> Backend : regulärer Start mit SessionSetup
+Backend -> Session : Factory.create()
+Backend -> Session : Fähigkeit prüfen; bind_motion_sink()
+Backend -> Session : start(Status-Sink)
+Session --> Backend : Status / Diagnosen
+Session -> Channel : eigene MotionFeedEvent-Werte
+Channel -> Motion : Batches im Owner-Thread
+Motion -> App : Zuordnung / Prüfung / eigene Ansicht
+note over Backend,Session
+  Portbindung vor dem Start, kein Zugriff auf GUI-/Factory-QObject-Zustand.
+  Die tatsächliche Fähigkeit wird an der Session geprüft, nicht nur in Metadaten.
+end note
+Session --> Backend : terminaler Status / Stop angefordert
+Backend -> Session : stop(); alle Schreiber joinen
+Backend -> Backend : Session zerstören
+Backend --> Motion : generisches finished
+Motion -> Channel : schließen; akzeptierte Restwerte übernehmen
+Motion -> App : Restwerte, danach offene Quellen als verloren melden
+note over Motion,App
+  Beobachtung bleibt veraltet erhalten; Planung bleibt unabhängig.
+  Bereits geschlossene Quellen enden nicht doppelt.
+end note
+Motion --> Caller : terminaler Backendstatus, dann eigenes finished
+note over Caller,Channel
+  Kein Datensignal nach eigenem finished. Überlast bleibt Failed.
+  Zerstörung ist Abbruch; Restdaten werden dann nicht zugestellt.
+end note
+@enduml

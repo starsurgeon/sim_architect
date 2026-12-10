@@ -20,12 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/architecture"
 SOURCES = [
     "docs/DOMAIN_MODEL.md", "docs/USE_CASES.md", "docs/adr/0006-domain-driven-contracts.md",
-    "docs/ARCHITECTURE.md", "docs/IMPLEMENTATION_STEPS.md", "docs/SEN_INTEGRATION.md", "docs/SEN_MULTIBUS.md", "docs/GLOSSARY.md", "docs/MOTION_CORE.md", "docs/SCALING.md", "docs/WORKFLOWS.md",
+    "docs/ARCHITECTURE.md", "docs/IMPLEMENTATION_STEPS.md", "docs/SEN_INTEGRATION.md", "docs/SEN_MULTIBUS.md", "docs/MOTION_RUNTIME.md", "docs/GLOSSARY.md", "docs/MOTION_CORE.md", "docs/SCALING.md", "docs/WORKFLOWS.md",
     "docs/THREADING.md", "docs/REQUIREMENTS.md", "docs/TEAM_GUIDE.md",
     "docs/REVIEW.md", "docs/adr/0002-qt-plugins-events.md",
     "docs/adr/0003-session-control-event-channels.md", "docs/adr/0004-motion-core.md", "docs/adr/0005-schema-scaling.md", "docs/MIGRATION-0.3.md",
 ]
-VERSION = "0.6.1"
+VERSION = "0.7.0"
 DATE = "10.12.2026"
 
 
@@ -244,7 +244,7 @@ def main():
     story.append(paragraph("Architektur und Abläufe einer quellenunabhängigen SE-Anwendung","title"))
     story.append(paragraph("Implementierungsstand " + VERSION + " | Zielbild 1.3 | " + DATE))
     story.append(paragraph("Teil A enthält den Fachentwurf: B-01/B-02 sind umgesetzt, weitere Anwendungsfälle bleiben geplant. "
-                           "Teil B beschreibt die implementierte technische Grundlage 0.6.0. "
+                           "Teil B beschreibt die implementierte technische Grundlage " + VERSION + ". "
                            "Teil C beschreibt geplante Fachbibliotheken, Quellenaggregation und Präsentation. "
                            "Anforderungen und offene Nachweise werden ausdrücklich gekennzeichnet."))
     story.append(paragraph("Lesepfad: Fachmodell, Anwendungsfälle, Architektur, Glossar, Ablauf, Thread-Vertrag, Anforderungen, "
@@ -259,8 +259,8 @@ def main():
     story.append(paragraph("Teil A: Fachlicher Arbeitsentwurf", "title"))
     for name in SOURCES:
         if name == "docs/ARCHITECTURE.md":
-            story.append(paragraph("Teil B: Implementierte Grundlage 0.6.1", "title"))
-            html_parts.append("<h1>Teil B: Implementierte Grundlage 0.6.1</h1>")
+            story.append(paragraph("Teil B: Implementierte Grundlage " + VERSION, "title"))
+            html_parts.append("<h1>Teil B: Implementierte Grundlage " + VERSION + "</h1>")
         source = ROOT / name
         consumed.add(source)
         html_parts.append('<section id="' + section_id(name) + '">')
@@ -353,10 +353,14 @@ def main():
                 self.canv.addOutlineEntry(flowable.getPlainText(),bookmark,0,False)
 
     pdf_path = OUT / "SIM_Architektur_UML.pdf"
-    Document(str(pdf_path),pagesize=(width,height),leftMargin=margin,rightMargin=margin,
-             topMargin=36,bottomMargin=33,title="SE-Anwendung: Architektur und Abläufe 0.6.0",
+    # Erst vollständig bauen, dann ersetzen: ein fehlgeschlagener Export darf
+    # die letzte lesbare PDF nicht teilweise überschreiben.
+    pending_pdf = pdf_path.with_suffix(".tmp.pdf")
+    Document(str(pending_pdf),pagesize=(width,height),leftMargin=margin,rightMargin=margin,
+             topMargin=36,bottomMargin=33,title="SE-Anwendung: Architektur und Abläufe " + VERSION,
              author="",subject="Implementierte Backend-Steuerung und geplantes fachliches Zielbild").build(
                  story,onFirstPage=footer,onLaterPages=footer)
+    pending_pdf.replace(pdf_path)
     css = """body{margin:0;background:#edf2f6;color:#193b55;font:16px/1.6 system-ui,Arial,sans-serif}
 main{max-width:1450px;margin:auto;padding:32px}section{background:white;margin:24px 0;padding:32px;border-radius:8px}
 nav{display:flex;flex-wrap:wrap;gap:14px}a{color:#1f628a}table{border-collapse:collapse;width:100%;font-size:14px}
@@ -368,7 +372,7 @@ blockquote{border-left:4px solid #1f628a;margin:16px 0;padding:12px 20px;backgro
     html_path = OUT / "SIM_Architektur_UML.html"
     html_path.write_text('<!doctype html><html lang="de"><head><meta charset="utf-8">'
                          '<meta name="viewport" content="width=device-width, initial-scale=1">'
-                         '<title>SE-Anwendung: Architektur und Abläufe 0.6.0</title><style>'
+                         '<title>SE-Anwendung: Architektur und Abläufe ' + VERSION + '</title><style>'
                          + css + "</style></head><body><main>\n" + "\n".join(html_parts)
                          + "\n</main></body></html>\n",encoding="utf-8",newline="\n")
     consumed.update([ROOT / "scripts/build_architecture_docs.py", ROOT / "scripts/check_documentation.py",

@@ -1,12 +1,12 @@
 # SIM Backend – Qt-Plugins und Ereignisse
 
-Stand 0.6.1: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern. 0.5.0 reduziert den Pflegeaufwand durch eigene Feldschemas und gemeinsame Zustandsmechanik mit gezielter Projektion.
+Stand 0.7.0: C++17, Qt **6.11.2**, CMake, Debian 12/GCC 12 als Zielumgebung. Seit 0.2 verwenden wir Qt-Plugins und ereignisgesteuerte Zustellung. 0.4.0 ergänzt einen unabhängig baubaren Bewegungsdatenkern. 0.5.0 reduziert den Pflegeaufwand durch eigene Feldschemas und gemeinsame Zustandsmechanik. 0.7.0 verbindet typisierte Bewegungsports mit dem regulären Backend-Lebenszyklus.
 
-Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. Die optionale SEN-Referenzintegration liefert eigene Bewegungswerte an den Datenkern. Produkt-/FOM-Abbildung, produktiver Runtime-Vertrag und GUI folgen schrittweise.
+Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, einen Datenquellen-Thread, eine Konsolenprobe und Vertragstests. Die Qt-Probe verarbeitet Quellenstatus und Diagnosen. Die Motion-Probe zeigt feldweise Aggregation aus zwei Testquellen. Die optionale SEN-Referenzintegration liefert eigene Bewegungswerte an den Datenkern. Produkt-/FOM-Abbildung, dauerhafte SE-Verbindung und GUI folgen schrittweise.
 
 Der aktuelle Fortschritt der beauftragten Schritte steht in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md). Die Gesamtbeschreibung unterscheidet den fachlichen Entwurf und den umgesetzten Beobachtungs-/Planungsschnitt 0.6.0.
 
-Die [SEN-Integration](docs/SEN_INTEGRATION.md) beschreibt den zusätzlichen Container mit einer aus dem festgelegten Quellstand gebauten SEN-0.7.1-SDK. Der Benutzer hat die Einbus-Tests einschließlich der Bibliothekstrennung aus 4c bestätigt. Die neue [Mehrbusprobe aus 4d](docs/SEN_MULTIBUS.md) ergänzt zwei getrennte Quellenkontexte und das gezielte Ende nur eines Readers; ihr SEN-Ziellauf steht noch aus. Der normale Qt-/Kernbuild bleibt unabhängig davon verfügbar.
+Die [SEN-Integration](docs/SEN_INTEGRATION.md) und die [Mehrbusprobe](docs/SEN_MULTIBUS.md) sind einschließlich 4d vom Benutzer bestätigt. Die neue [Motion-Runtime aus 4e](docs/MOTION_RUNTIME.md) bindet Bewegungsdaten an normale Backend-Sessions und beendet deren Datenversorgung vor finished. Das SEN-freie Testbackend ist nativ geprüft; die zusätzliche reguläre SEN-Testsession benötigt einen neuen Ziellauf. Der normale Qt-/Kernbuild bleibt unabhängig von SEN verfügbar.
 
 ## Fachliche Ausrichtung
 
@@ -25,14 +25,19 @@ Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](do
 | sim::application | Zuordnung, Feldauswahl, Projektion und getrennte Planungsansicht | Eigene Verträge, State und C++-Threadprüfung |
 | sim::catalog_adapter | Begrenzter JSON-Dateiimport in eigene Planwerte | entities; QtCore ausschließlich privat |
 | sim::qt_runtime | PluginCatalog, BackendSessionController, Threads und QueuedEventChannel für begrenzte Zustellung | Eigene Verträge, QtCore |
+| sim::motion_runtime | MotionSessionController, typisierte Portbindung und Datenabschluss vor finished | qt_runtime, entities; keine SEN-/Plugin-Abhängigkeit |
 | sim_backend_test | Ladbares Test-Plugin mit eigenem Datenquellen-Thread | Eigene Verträge, QtCore, Threads |
+| sim_motion_test | Reguläres Qt-Testbackend mit optionalem Bewegungsport | Eigene Factory-/Fachverträge, QtCore, Threads |
 | sim_sen_demo_model | Optionales, generiertes SEN-Testprotokoll | Private Abhängigkeit von Reader und Testquelle |
 | sim_sen_demo_adapter | Ausschließlich lesende SEN-Komponente, Abbildung in eigene Werte | Eigener Fachport; SEN und Testprotokoll privat |
 | sim_sen_demo_fixture | Endliche Testsimulation und Zusammensetzen zweier SEN-Komponenten | Reader und Testprotokoll; unter tests/support |
 | sim_sen_demo_plugin | Ladbares Qt-Testplugin für die SEN-Fixture | Fixture und QtCore; keine produktive Factory |
 | sim_sen_multibus_plugin | Zusätzliche Testvariante mit zwei Bussen | Derselbe endliche Testport, Fixture und QtCore |
+| sim_sen_session_plugin | Endliche SEN-Fixture als reguläre Backend-Session | Reguläre Factory plus Bewegungsfähigkeit; Fixture/SEN privat |
 
 Die Probe ist nicht gegen ein konkretes Plugin gelinkt. Die Anwendung lädt es über seinen Dateipfad. Die eigenen Quellenverträge kennen weder Qt noch SEN.
+
+Verbraucher des aktuellen SDK verwenden find_package(SimBackend 0.7 CONFIG REQUIRED) und bauen Anwendung und Plugins neu. Die Factory-IID bleibt Version 1; IBackendFactory/IBackendSession erhalten keine neuen virtuellen Methoden. Die optionale Bewegungsfähigkeit wird ausdrücklich an der Session geprüft.
 
 ## Bewegungsdatenkern ausführen
 

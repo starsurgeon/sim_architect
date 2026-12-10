@@ -1,6 +1,6 @@
 # Review-Leitfaden für Backend und Erweiterungen
 
-Stand 0.6.1. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgeführte Nachweise stehen in [VALIDATION.md](../VALIDATION.md).
+Stand 0.7.0. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgeführte Nachweise stehen in [VALIDATION.md](../VALIDATION.md).
 
 | Prüffrage | Erwartung |
 |---|---|
@@ -18,4 +18,4 @@ Stand 0.6.1. Die Liste unterstützt die gemeinsame Prüfung; tatsächlich ausgef
 | Bleibt der Pflegeaufwand beherrschbar? | Standardfelder im eigenen Schema; getrennte Ansicht; erzeugte Ausgaben konsistent. Fachregeln und Adaptertests bleiben sichtbar. Kein Welt-Scan im Einzelupdate. |
 | Sind Erklärung und Nachweise aktuell? | Codekommentare, Abläufe, ADR, UML, HTML/PDF und lokale Links entsprechen dem neuen Stand. Ausgeführte Tests und offene Prüfungen sind benannt. |
 
-Der erste Bewegungsdatenkern ist implementiert und separat ohne Qt prüfbar. Automatische Objektdiscovery, SEN 0.7.1 und fachlicher Runtime-Transport bleiben geplante Erweiterungen. Ein Review des technischen Unterbaus nimmt deren spätere Abnahme nicht vorweg.
+Der Bewegungsdatenkern ist separat ohne Qt prüfbar. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) beschreibt seine reguläre Session-Anbindung und den geprüften Qt-Testbackend-Pfad. SEN-Testmodell-Discovery ist bis 4d bestätigt; die zusätzliche SEN-Session-Probe benötigt einen Ziellauf. Produkt-FOM-Abbildung und GUI bleiben offen.

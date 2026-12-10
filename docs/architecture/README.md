@@ -1,13 +1,14 @@
 # Architekturunterlagen: Implementierung und Zielbild
 
-Implementierungsstand 0.6.1; Dokumentation 09.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
+Implementierungsstand 0.7.0; Dokumentation 10.12.2026. Einstieg: [Teameinstieg](../TEAM_GUIDE.md), [Architektur](../ARCHITECTURE.md), [Ablauf](../WORKFLOWS.md), [Thread-Vertrag](../THREADING.md).
 
 ## Gemeinsame Gesamtbeschreibung
 
 [Offline-HTML](SIM_Architektur_UML.html) und [PDF](SIM_Architektur_UML.pdf) enthalten dieselben fachlichen Quellen. Teil A enthält den fachlichen Arbeitsentwurf mit [Fachmodell](../DOMAIN_MODEL.md), [Anwendungsfällen](../USE_CASES.md) und ADR 0006. Teil B beschreibt den implementierten Backend-Unterbau und Bewegungsdatenkern einschließlich Glossar, Ablauf, Anforderungen, Entscheidungen und Migration. Teil C beschreibt das geplante fachliche Gesamtzielbild.
 
 - Sicht 22: [SEN-Referenzintegration](../SEN_INTEGRATION.md), vom Benutzer bestätigte Einbus-Basis mit getrennter Testquelle, Reader und privater Modellbibliothek (4c).
-- Sicht 23: [SEN-Mehrbusprobe](../SEN_MULTIBUS.md), unabhängige Quellenlebensdauer und weitere Lieferung nach dem Ende eines Readers (4d; neuer SEN-Ziellauf offen).
+- Sicht 23: [SEN-Mehrbusbasis](../SEN_MULTIBUS.md), unabhängige Quellenlebensdauer (4d; vom Benutzer bestätigt).
+- Sicht 24: [Session und typisierter Bewegungsport](../MOTION_RUNTIME.md), gemeinsame Session-Steuerung und Drain vor finished (4e; Qt-Testbackend geprüft, neue SEN-Session noch offen).
 - Sichten 18 und 20: fachlicher Arbeitsentwurf zur Vertragsableitung und Auftragswirkung.
 - Sichten 19 und 21: implementierter Beobachtungs-/Planungsschnitt B-01/B-02; [Umsetzung](../IMPLEMENTATION_STEPS.md).
 - Sichten 01-12: geplante Fachbibliotheken, Datenmodelle, Discovery, Aggregation und GUI.

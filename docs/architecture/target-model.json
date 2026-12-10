@@ -1,8 +1,8 @@
 {
   "title": "UML Architektur einer quellenunabhängigen SE Anwendung",
-  "version": "Zielbild 1.3 / Implementierungsstand 0.6.0",
-  "date": "07.12.2026",
-  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Der fachliche Arbeitsentwurf vom 08.12.2026 konkretisiert Begriffe und Anwendungsfälle in Teil A und Sichten 18-20. Die technische Grundlage 0.6.0 steht in Teil B und Sichten 13-17 sowie 19 und 21.",
+  "version": "Zielbild 1.3 / Implementierungsstand 0.7.0",
+  "date": "10.12.2026",
+  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Teil A und Sichten 18-20 konkretisieren Fachmodell und Anwendungsfälle. Teil B beschreibt die technische Grundlage bis 0.7.0: Fachkern, Katalog, SEN-Testmodell und reguläre Sessions mit typisiertem Bewegungsport. Produkt-SE, Schreiboperationen und GUI bleiben offen.",
   "views": [
     {
       "id": "01_context",
@@ -10,7 +10,7 @@
       "intro": "Die Anwendung konsumiert und steuert eine fremde Synthetic Environment. Sie besitzt ihr eigenes fachliches Modell und ihre eigenen Schnittstellen. Entitäten, Umwelt und Kommunikation sind gleichberechtigte Fachbereiche.",
       "notes": [
         "Das SE-Projekt und seine SEN-Busse bleiben unter der Verantwortung des SE-Anbieters. Ein lokaler SEN-Client darf Bestandteil des eigenen Prozesses sein; die Simulation wird dadurch nicht Eigentum der Anwendung.",
-        "Die Pfeile zeigen das fachliche Gesamtziel. Der heutige Unterbau besitzt eine technische Qt-Plugin-Probe und einen davon getrennten Qt-freien Bewegungsdatenkern. Runtime-Verbindung, SEN-Adapter und GUI folgen später."
+        "Die Pfeile zeigen das fachliche Gesamtziel. Der Qt-freie Bewegungsdatenkern ist seit 0.7.0 über einen typisierten Port an reguläre Backend-Sessions angebunden. SEN-Testmodellproben bis 4d sind bestätigt; die zusätzliche SEN-Session-Anbindung benötigt einen Ziellauf. Produkt-SE und GUI folgen später."
       ]
     },
     {
@@ -28,7 +28,7 @@
       "intro": "Die Interfaces beschreiben fachliche Verträge, keine C++-ABI. Schnittstellen sind in Hoheit der Anwendung. Adapter implementieren angebotene Fähigkeiten; die Anwendung implementiert die jeweiligen Beobachtungssenken. Die Nachrichten sind im Vertragskatalog beschrieben.",
       "notes": [
         "Die Composition Root verbindet angebotene Fachports mit den passenden Senken und Anwendungsfällen. Ein Backend darf ausschließlich lesende Fähigkeiten anbieten. Verfügbarkeit, Berechtigung und Zuständigkeit werden zusätzlich pro Objekt und Fähigkeit bewertet.",
-        "Alle Aufträge und Rückmeldungen über Threadgrenzen sind asynchron. Subscriptions besitzen eine explizite Lebensdauer und Abmeldegarantie; der Besitzer hält Senke und Bibliothek bis zum Ende aller zugehörigen Callbacks gültig. Die technische Plugin-Grundlage ist seit ADR 0002 entschieden: Qt-Plugins mit eigenen C++-Interfaces und kompatiblem SDK. Die fachlichen Ports dieser Sicht sind noch nicht implementiert."
+        "Alle Aufträge und Rückmeldungen über Threadgrenzen sind asynchron. Subscriptions benötigen eine explizite Lebensdauer; Senke und Bibliothek bleiben bis zum Callback-Ende gültig. Qt-Plugins mit eigenen C++-Interfaces und kompatiblem SDK sind seit ADR 0002 entschieden. Ein lesender Bewegungsport ist implementiert; die übrigen Ports dieser Sicht bleiben Entwurf."
       ]
     },
     {
@@ -396,12 +396,12 @@
     [
       "3",
       "Headless-Anwendung mit Testquelle",
-      "B-01/B-02 sind mit getrennten Live-Beobachtungen und JSON-Katalogplanung in 0.6.0 implementiert. Der Benutzer hat die aktuelle Umsetzung auf Schritte 1-3 begrenzt; SEN-Unterlagen folgen für Schritt 4."
+      "B-01/B-02 mit getrennten Live-Beobachtungen und JSON-Katalogplanung sind implementiert. Seit 0.7.0 verbindet die Headless-Probe den Fachkern mit einem regulär geladenen Qt-Testbackend und typisiertem Bewegungsport."
     ],
     [
       "4",
       "Plugin- und SEN-Machbarkeit",
-      "Später OD-01 mit einem kleinen typisierten Mapping und dem vereinbarten Plugin-SDK absichern."
+      "SEN-Testmodellproben bis 4d sind vom Benutzer bestätigt. Die neue reguläre SEN-Testsession aus 4e benötigt einen Ziellauf. OD-01 und Produkt-Mappings erfordern weiterhin gesonderte Proben und SE-Unterlagen."
     ],
     [
       "5",
@@ -411,7 +411,7 @@
     [
       "6",
       "Qt-Anbindung und echte SE",
-      "Später dieselben eigenen Verträge an Qt und den Produktadapter anschließen; gemeinsame Vertragstests ausführen."
+      "Die Qt-Runtime bindet bereits den lesenden Bewegungsport. Als nächste Grenzen folgen Qt-Präsentation und Produkt-SE; Produkt-FOM-Bindings sowie Verbindungs-/Steuerverträge fehlen weiterhin."
     ]
   ],
   "references": [
@@ -441,5 +441,5 @@
       "Fachliche Übersetzungsgrenze gegenüber fremden Modellen."
     ]
   ],
-  "implementation_version": "0.6.1"
+  "implementation_version": "0.7.0"
 }

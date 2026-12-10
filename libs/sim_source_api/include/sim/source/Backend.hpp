@@ -94,7 +94,8 @@ public:
   // publish() meldet Datenverfügbarkeit; der Anwender benötigt kein poll().
   virtual void start(std::shared_ptr<IBackendEventSink> sink) = 0;
   // Stoppt alle Datenquellen-Threads und wartet auf deren Ende, bevor der Aufruf zurückkehrt. Darf
-  // nicht auf den GUI-Thread warten. Wiederholtes stop() ist zulässig.
+  // nicht auf den GUI-Thread warten. Auch vor start(), nach Startfehlern und
+  // wiederholt zulässig: optionale Portverdrahtung kann vor dem Start scheitern.
   virtual void stop() noexcept = 0;
 };
 

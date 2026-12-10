@@ -1,0 +1,6 @@
+{
+  "pluginId": "sim.sen.session-fixture",
+  "backendKind": "sen-test-session",
+  "contractVersion": 1,
+  "capabilities": ["source.lifecycle", "motion.feed.v1"]
+}

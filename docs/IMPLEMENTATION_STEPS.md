@@ -30,7 +30,7 @@ Die erzeugte Funktion visit_values führt den Katalogadapter über die typisiert
 
 schema-role-field-addition erweitert eine Kopie des Bewegungsschemas um vertical_speed_mps und den eigenen Ansichtsnamen climb_rate_mps. Derselbe Katalogparser liest einen Planwert 7 m/s, dieselbe Anwendung verarbeitet eine Beobachtung 3 m/s. Die Ansicht zeigt beide Rollen getrennt; die zusätzliche Bereichsregel wird auch für Planung geprüft. Store, Projektionsmotor, Workspace und Parser erhalten für diese Feldaddition keine feldspezifische Codeänderung.
 
-Das Paket hat Version 0.6.0. Beobachtungsansichten tragen nun selbst ihre Laufkennung; der Workspace prüft den verbundenen Kontext. Wegen dieses SDK-Layouts alle Verbraucher neu bauen und find_package(SimBackend 0.6 CONFIG REQUIRED) verwenden.
+Dieser Meilenstein führte Paketversion 0.6.0 ein. Beobachtungsansichten tragen ihre Laufkennung; der Workspace prüft den verbundenen Kontext. Der aktuelle SDK-Stand ist 0.7.0; Verbraucher neu bauen und find_package(SimBackend 0.7 CONFIG REQUIRED) verwenden.
 
 ![Implementierter Beobachtungs- und Planungspfad](architecture/diagrams/21_observation_planning.svg)
 
@@ -49,7 +49,11 @@ Teilschritt 4a stellt die optionale SEN-SDK bereit. 4b ergänzt eine endliche ei
 
 Teilschritt 4c trennt Verantwortlichkeiten auch in den Buildzielen: sim_sen_demo_adapter enthält ausschließlich MotionReader. sim_sen_demo_fixture unter tests/support enthält ScenarioProducer und den endlichen TestKernel-Ablauf. Das generierte Testprotokoll liegt in sim_sen_demo_model und ist für beide eine private Abhängigkeit. Zwei SEN-Komponenten kommunizieren über eigene Teilnehmer am selben lokalen Bus; sie teilen keine Flugzeugzeiger miteinander. Reader-Gruppe 3 wird vor Producer-Gruppe 2 heruntergefahren. Der Benutzer hat alle Tests dieses Stands (87387f7) bestätigt. [SEN_INTEGRATION.md](SEN_INTEGRATION.md) beschreibt Konfiguration, Lebensdauer und Wiederholungsbefehle.
 
-Teilschritt 4d ergänzt eine eigenständige Mehrbus-Fixture mit zwei Readern und zwei Produzenten. Jeder Reader besitzt einen eigenen Quellenkontext. Die erste Datenversorgung endet gezielt, während die zweite weitere Objekte und Werte liefert. Eine gemeinsame Probe verarbeitet beide Testvarianten; der zusätzliche sen-probe-contract prüft eigene Wertnachrichten ohne Qt/SEN, darunter gleiche Objektkennungen aus verschiedenen Quellen und eine absichtliche Wertevermischung. Der Einbus-Test bleibt als Regressionstest erhalten. [SEN_MULTIBUS.md](SEN_MULTIBUS.md) erklärt Stoppsignal, Quellenverlust, Zuordnung und Grenzen. Der neue echte SEN-Ziellauf steht aus; die frühere Einbus-Bestätigung wird dafür nicht wiederverwendet.
+Teilschritt 4d ergänzt eine eigenständige Mehrbus-Fixture mit zwei Readern und zwei Produzenten. Die erste Datenversorgung endet gezielt, während die zweite weitere Objekte und Werte liefert. sen-probe-contract prüft eigene Wertnachrichten ohne Qt/SEN, darunter gleiche Objektkennungen und absichtliche Wertevermischung. Der Benutzer hat alle Tests dieses Stands (1b1aab6) bestätigt. [SEN_MULTIBUS.md](SEN_MULTIBUS.md) erklärt Zuordnung, Stoppsignal und Grenzen.
+
+Teilschritt 4e verbindet den Bewegungsport mit dem regulären Factory-/Session-Lebenszyklus. Das optionale IMotionFeedSource-Interface gehört zur Session; SessionSetup bindet den Sink nach create und vor start. sim::motion_runtime puffert eigene Bewegungswerte, liefert sie im Anwendungsthread und schließt offene Datenversorgungen vor seinem finished ab. BackendEvent bleibt auf Status und Diagnose beschränkt. Ein reguläres Qt-Testbackend prüft diese Strecke ohne SEN. Die vorhandene endliche SEN-Fixture ist zusätzlich als reguläre Backend-Session vorbereitet; sen-session-integration benötigt einen neuen Zielnachweis. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) erläutert Portbindung und Abschlussreihenfolge.
+
+Das aktuelle SDK hat Version 0.7.0. Verbraucher und Plugins neu bauen und find_package(SimBackend 0.7 CONFIG REQUIRED) verwenden. Die Grund-Factory-IID und ihre virtuellen Methoden bleiben unverändert. Neue Fachports werden gruppenweise ergänzt; zusätzliche Bewegungsfelder erfordern keine Runtime-Schnittstelle pro Feld.
 
 ## Danach
 

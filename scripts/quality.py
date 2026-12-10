@@ -49,6 +49,9 @@ def main():
                   ROOT / 'libs/sim_application/src/MotionApplication.cpp',
                   ROOT / 'tools/motion_probe/main.cpp',
                   ROOT / 'libs/sim_qt_runtime/src/BackendSessionController.cpp',
+                  ROOT / 'libs/sim_motion_runtime/src/MotionSessionController.cpp',
+                  ROOT / 'plugins/motion_test/Plugin.cpp',
+                  ROOT / 'tools/motion_session_probe/main.cpp',
                   ROOT / 'plugins/test_backend/TestBackend.cpp',
                   ROOT / 'tools/backend_probe/main.cpp']
     # SEN-Quellen nur analysieren, wenn die gewählte Compile-Datenbank die
@@ -58,6 +61,7 @@ def main():
     production += [path for path in [ROOT / 'libs/sim_sen_demo_adapter/src/MotionReader.cpp',
                    ROOT / 'tests/support/sen_motion/Fixture.cpp', ROOT / 'tests/support/sen_motion/ScenarioProducer.cpp',
                    ROOT / 'plugins/sen_demo/Plugin.cpp', ROOT / 'plugins/sen_multibus/Plugin.cpp',
+                   ROOT / 'plugins/sen_session/Plugin.cpp', ROOT / 'tools/sen_session_probe/main.cpp',
                    ROOT / 'tools/sen_motion_probe/main.cpp', ROOT / 'tests/SenProbeTests.cpp']
                    if path.resolve() in compiled]
     # Fehler-Fixtures verletzen absichtlich den Plugin-Vertrag. Sie werden durch

@@ -154,6 +154,7 @@ struct BackendSessionController::Impl
   std::shared_ptr<detail::QueuedEventChannel> application_events; // Prüfung -> Anwendung.
   std::unique_ptr<source::IBackendSession> session;               // Nur Session-Ausführungsthread!
   source::BackendConfig config;
+  SessionSetup setup;
   types::SourceEpoch epoch = 0;
   types::SourceSequence sequence = 0;
   bool used = false;               // Nur Thread der Backend-Steuerung.
@@ -309,6 +310,10 @@ struct BackendSessionController::Impl
       {
         throw source::BackendError("Factory lieferte keine Session.");
       }
+      if (setup)
+      {
+        setup(*session); // Noch keine Datenquellen gestartet; keine erste Meldung verpassen.
+      }
       session->start(source_events);
     }
     catch (const std::exception& error)
@@ -380,6 +385,11 @@ BackendSessionController::~BackendSessionController()
 
 void BackendSessionController::start(const QString& file, const source::BackendConfig& config)
 {
+  start(file, config, {});
+}
+
+void BackendSessionController::start(const QString& file, const source::BackendConfig& config, SessionSetup setup)
+{
   require_owner(*this);
   if (impl_->used || !impl_->catalog || config.source.value.empty())
   {
@@ -387,6 +397,7 @@ void BackendSessionController::start(const QString& file, const source::BackendC
   }
   impl_->plugin = impl_->catalog->load(file);
   impl_->config = config;
+  impl_->setup = std::move(setup);
   impl_->used = true;
   // Die Impl bleibt während ihres Destruktor-Joins gültig. Nicht über den
   // bereits zurückgesetzten unique_ptr der Steuerung zurückgreifen.

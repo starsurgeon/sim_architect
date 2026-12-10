@@ -33,6 +33,6 @@ note bottom of application
 end note
 note bottom of presentation
   Kein Zugriff auf Store, Backend-Session oder SEN.
-  Runtime-Transport und Qt-GUI-Zustellung folgen später.
+  Session-Transport seit 0.7.0 in Sicht 24; Qt-GUI folgt später.
 end note
 @enduml

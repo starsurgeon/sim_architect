@@ -1,6 +1,6 @@
 @startuml
 !include style.iuml
-title SEN-Mehrbusprobe 4d: Quellenleben getrennt; neuer SEN-Ziellauf offen
+title Bestätigte SEN-Mehrbusbasis 4d: getrennte Quellenlebensdauer
 participant "Testworker / TestKernel\nvirtuelle Testzeit" as Driver
 participant "ReaderControl A\nnur atomare Signale" as Control
 participant "Reader A\nSEN-Kontext / Bus A" as A

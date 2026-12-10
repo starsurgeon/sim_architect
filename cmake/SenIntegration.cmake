@@ -44,6 +44,18 @@ set_target_properties(sim_sen_multibus_plugin PROPERTIES AUTOMOC ON
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/plugins")
 sim_project_options(sim_sen_multibus_plugin)
 
+# Derselbe endliche SEN-Test nun hinter der regulären Factory/Session-Grenze.
+add_library(sim_sen_session_plugin MODULE plugins/sen_session/Plugin.cpp)
+target_link_libraries(sim_sen_session_plugin PRIVATE sim_sen_demo_fixture sim_qt_plugin_api)
+set_target_properties(sim_sen_session_plugin PROPERTIES AUTOMOC ON
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/plugins")
+sim_project_options(sim_sen_session_plugin)
+add_executable(sim-sen-session-probe tools/sen_session_probe/main.cpp)
+target_include_directories(sim-sen-session-probe PRIVATE tools/sen_motion_probe)
+set_target_properties(sim-sen-session-probe PROPERTIES AUTOMOC OFF)
+target_link_libraries(sim-sen-session-probe PRIVATE sim_motion_runtime sim_application)
+sim_project_options(sim-sen-session-probe)
+
 add_executable(sim-sen-motion-probe tools/sen_motion_probe/main.cpp)
 set_target_properties(sim-sen-motion-probe PROPERTIES AUTOMOC OFF)
 target_include_directories(sim-sen-motion-probe PRIVATE libs/sim_qt_runtime/src
@@ -58,4 +70,7 @@ if(BUILD_TESTING)
         $<TARGET_FILE:sim_sen_multibus_plugin> --multibus)
     set_tests_properties(sen-multibus-integration PROPERTIES TIMEOUT 30
         PASS_REGULAR_EXPRESSION "PASS: embedded SEN multibus isolation/source loss")
+    add_test(NAME sen-session-integration COMMAND sim-sen-session-probe $<TARGET_FILE:sim_sen_session_plugin>)
+    set_tests_properties(sen-session-integration PROPERTIES TIMEOUT 30
+        PASS_REGULAR_EXPRESSION "PASS: SEN through regular backend session")
 endif()

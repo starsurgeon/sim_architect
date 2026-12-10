@@ -1,6 +1,6 @@
 # Architektur: quellenunabhängige Anwendung, explizite Session-Steuerung
 
-Implementierungsstand 0.6.1; Dokumentation 09.12.2026. Diese Seite beschreibt den implementierten Backend-Unterbau. Der neue [Bewegungsdatenkern](MOTION_CORE.md) ergänzt ihn um einen unabhängig geprüften fachlichen Pfad. Das [fachliche Zielbild](architecture/README.md) ergänzt ihn um spätere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
+Implementierungsstand 0.7.0; Dokumentation 10.12.2026. Diese Seite beschreibt den Backend-Unterbau. Der [Bewegungsdatenkern](MOTION_CORE.md) und die [Motion-Runtime](MOTION_RUNTIME.md) ergänzen Fachwerte und ihren Session-Transport. Das [fachliche Zielbild](architecture/README.md) beschreibt weitere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
 
 ## Fachliche Ausrichtung der nächsten Schritte
 
@@ -26,6 +26,7 @@ Die Anforderungen mit Begründung, Umsetzungsstand und Prüfnachweis stehen in [
 | `sim::source_api` | Eigene Werte und Interfaces für Ereignissenke, Session und Factory | `sim::types` |
 | `sim::qt_plugin_api` | Registrierung des eigenen Factory-Interfaces bei Qt | `sim::source_api`, QtCore |
 | `sim::qt_runtime` | `PluginCatalog`, `BackendSessionController` und interne `QueuedEventChannel`-Objekte | Eigene Verträge, QtCore; Qt-Plugin-Registrierung privat |
+| `sim::motion_runtime` | Typisierter Bewegungsport, Zustellung und Datenabschluss an einer regulären Session | `sim::qt_runtime`, `sim::entities`; keine SEN-Abhängigkeit |
 | `sim_backend_test` | Ladbare Testquelle mit eigener Session und einem Datenquellen-Thread | Eigene Verträge, QtCore, C++-Threads |
 | `sim-backend-probe` | Headless-Anwendung zur Beobachtung des Ablaufs | `sim::qt_runtime`; kein Link gegen die konkrete Testquelle |
 
@@ -37,7 +38,7 @@ Die Anwendung lädt ein konkretes Backend zur Laufzeit. `sim::qt_runtime` bleibt
 
 `sim::entities`, `sim::state`, `sim::application` und `sim::presentation_api` implementieren eigene Bewegungsbeobachtungen, Quellenbeiträge, feldweise Auswahl und eigene Ansichten. Zwei skriptgesteuerte Testquellen liefern an dieselbe Entität. Der Kern erzeugt keine Threads und ist ohne Qt-SDK baubar.
 
-Die technische Qt-Probe und der fachliche Kern sind noch getrennte ausführbare Prüfschnitte. Ihr typisierter Runtime-Transport folgt später. Der technische `BackendEvent`-Typ bleibt auf Status und Diagnosen begrenzt. [MOTION_CORE.md](MOTION_CORE.md) beschreibt den Fachvertrag und dessen Grenzen.
+Seit 0.7.0 verbindet [sim::motion_runtime](MOTION_RUNTIME.md) den fachlichen Port mit regulären Qt-Backend-Sessions. Die bisherigen Einzelproben bleiben erhalten. Der technische `BackendEvent`-Typ bleibt auf Status und Diagnosen begrenzt. [MOTION_CORE.md](MOTION_CORE.md) beschreibt den Fachvertrag und dessen Grenzen.
 
 ## Gemeinsame Zustandsmechanik seit 0.5.0
 
@@ -71,13 +72,13 @@ Der Catalog hält geladene Plugins nach kanonischem Dateipfad. Jeder Controller 
 
 Das ist eine Lebensdauergarantie, keine Zusage für Hot-Replacement oder tatsächliches Entladen: Qt setzt standardmäßig `PreventUnloadHint`. Ein separates Verfahren für Updates laufender Bibliotheken gehört nicht zum aktuellen Umfang.
 
-## Grenze zum späteren Datenkern und zur GUI
+## Grenze zum Datenkern und zur späteren GUI
 
 SEN-Proxies, FOM-Klassen und geliehene Busreferenzen bleiben im Integrationsadapter. Er liest sie im erlaubten Backend-Kontext und übersetzt sie in eigene fachliche Werte. Der Bewegungsdatenkern ordnet Beiträge bereits ausdrücklich eigenen EntityIds zu und aggregiert Felder. Allgemeine Korrelation und weitere Fachbereiche folgen später.
 
 Der eigene Präsentationsvertrag bietet bereits aufbereitete Bewegungsansichten und Änderungsbenachrichtigungen an. Benutzerabsichten folgen später. Der Qt-Präsentationsadapter überträgt diese in GUI-Modelle im GUI-Thread. QML bekommt weder Backend-Sessions noch SEN-Objekte. Benutzerbefehle durchlaufen dieselben architektonischen Grenzen in Gegenrichtung, mit eigenen typisierten Auftrags- und Ergebnisverträgen.
 
-Weitere Fachpfade, SEN 0.7.1, automatische Objektdiscovery und QML sind **geplant**. Der lokale JSON-Katalog und die getrennte Beobachtungs-/Planungsansicht sind seit 0.6.0 implementiert. Die Motion-Probe zeigt Mehrquellenprojektion; die Szenarioprobe zeigt B-01/B-02. Die Qt-Probe prüft weiterhin den technischen Backend-Vertrag.
+Der lokale JSON-Katalog, Beobachtungs-/Planungsansichten und SEN-Testmodell-Discovery sind implementiert. Die Motion-Session-Probe verbindet den Fachkern mit einem regulär geladenen Qt-Testbackend. Weitere Fachpfade, Produkt-FOM-Discovery und QML bleiben geplant. Die neue SEN-Session-Anbindung benötigt einen eigenen Zielnachweis.
 
 ## Technische Referenzen
 
@@ -89,4 +90,4 @@ Die Online-Dokumentation der Versionslinie kann einen neueren Patchstand anzeige
 
 ## Eingebettete SEN-Referenzintegration seit 0.6.1
 
-[SEN_INTEGRATION.md](SEN_INTEGRATION.md) beschreibt SDK, Qt-Testplugin und den typisierten Threadübergang. Der Benutzer hat die getrennte Einbus-Aufteilung aus 4c bestätigt. Reader, Testsimulation und Modell liegen in eigenen Bibliotheken; der Qt-Host ist gegen keine davon oder SEN gelinkt. [SEN_MULTIBUS.md](SEN_MULTIBUS.md) ergänzt 4d: zwei Quellenkontexte, Stoppsignale im SEN-Kontext und unabhängige Quellenenden. Der andere Bus liefert weiter. Native Wertporttests prüfen auch kollidierende Objektkennungen; der neue SEN-Ziellauf steht aus. Produktiver Backend-Vertrag, Produkt-Mapping und Steuerung folgen mit den fehlenden SE-Unterlagen.
+[SEN_INTEGRATION.md](SEN_INTEGRATION.md) und [SEN_MULTIBUS.md](SEN_MULTIBUS.md) beschreiben die vom Benutzer bestätigte Basis bis 4d. Reader, Testsimulation und Modell liegen in eigenen Bibliotheken. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) verbindet ab 0.7.0 den Bewegungsport mit regulären Backend-Sessions und geordnetem Abschluss. Der Host bleibt frei von SEN-/Modell-/Plugin-Link-Abhängigkeiten. Das Qt-Testbackend ist geprüft; die neue reguläre SEN-Testsession benötigt einen Ziellauf. Produkt-FOM-Abbildung und Steuerung folgen mit den fehlenden SE-Unterlagen.

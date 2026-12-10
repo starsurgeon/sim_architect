@@ -1,6 +1,6 @@
 # SEN-Mehrbusbetrieb und getrennte Quellenlebensdauer
 
-Stand 10.12.2026, Teilschritt 4d. Der Benutzer hat die Einbus-Basis aus 4c (87387f7) im Zielcontainer bestätigt. Dieser Schritt ergänzt eine eigene Mehrbusprobe; ihr echter SEN-Ziellauf ist noch zu bestätigen. Produkt-/FOM-Bindings liegen weiterhin nicht vor. Das verwendete Modell ist ausschließlich unser Testprotokoll.
+Stand 10.12.2026, Teilschritt 4d. Der Benutzer hat alle Einbus-/Mehrbustests dieses Stands (1b1aab6) bestätigt. Die Agentensitzung hat diese Zieltests nicht selbst ausgeführt. Die neue [reguläre SEN-Testsession aus 4e](MOTION_RUNTIME.md) verwendet denselben Testkern hinter der gemeinsamen Session-Steuerung und benötigt einen weiteren Ziellauf. Produkt-/FOM-Bindings liegen weiterhin nicht vor.
 
 ## Anforderung und Zuordnung
 
@@ -56,4 +56,4 @@ Die Bibliotheken aus 4c bleiben getrennt. sim_sen_demo_adapter enthält nur den 
 
 Der neue sen-probe-contract läuft ohne Qt und SEN. Er spielt eigene Wertnachrichten mit absichtlich gleichen opaken Objektkennungen, Epochs und Sequenzen aus zwei Quellen ein. Er prüft unabhängige Zuordnung, veraltete/verfügbare Zwischenzustände, weitere Lieferung von B, beide Planungen, endgültiges Ende und Zurückweisen verspäteter Nachrichten von A. Ein fachlich gültiger, aber vom falschen Bus übernommener Endwert wird gezielt als Fehler erkannt. Die echte SEN-Probe legt numerische SEN-Objektkennungen dagegen nicht selbst fest.
 
-Compiler-/Lint- und native Vertragstests ersetzen den neuen SEN-Lauf nicht. Die bestätigten 4b-/4c-Läufe bleiben als frühere, anders zugeschnittene Nachweise dokumentiert. Netzwerktransport, Verbindung zur tatsächlichen fremdverantworteten SE, Produkt-FOM-Abbildung und Steueroperationen folgen mit den dafür benötigten Unterlagen und Entscheidungen.
+Die 4b-/4c-/4d-Zielläufe sind durch den Benutzer bestätigt. Ihre Nachweise gelten nicht automatisch für die neue reguläre Session-Anbindung aus 4e. Netzwerktransport, Verbindung zur tatsächlichen fremdverantworteten SE, Produkt-FOM-Abbildung und Steueroperationen folgen mit den benötigten Unterlagen und Entscheidungen.
