@@ -140,3 +140,7 @@ Implementiert sind technischer Qt-Backend-Unterbau, Qt-/SEN-freier Fachkern, get
 ## Benutzerbestätigung 10.12.2026: SEN-Session-Anbindung 4e
 
 Der Benutzer bestätigt alle Tests einschließlich sen-session-integration für den Stand 1359bf7. Der Nachweis umfasst die reguläre Factory-/Session-Grenze, den typisierten Bewegungsport und die endliche lokale SEN-Mehrbus-Fixture mit eigenem Testmodell. Die Agentensitzung hat den SEN-Ziellauf nicht selbst ausgeführt. Eine Verbindung zur fremdverantworteten Produkt-SE, Netzwerktransport und Schreiboperationen werden daraus nicht abgeleitet.
+
+## Benutzerbestätigung 10.12.2026: Qt-Präsentationsadapter 4f
+
+Der Benutzer bestätigt alle Tests für c803aef. Der Nachweis umfasst den lesenden Qt-Präsentationsadapter, die Schema-Feldaddition und die bisherigen Backend-/SEN-Regressionstests. Eine sichtbare QML-Oberfläche ist erst der nächste Schritt; die Agentensitzung hat den Benutzer-Ziellauf nicht selbst ausgeführt.

@@ -357,5 +357,13 @@
       "No entity removal or in-place run switch",
       "Model structural callbacks must use deleteLater for destruction and must not throw"
     ]
+  },
+  "qt_presentation_confirmation": {
+    "date": "2026-12-10",
+    "reported_by": "user",
+    "baseline_commit": "c803aef",
+    "result": "All tests passed according to user",
+    "scope": "Qt presentation model, schema field addition, regular backend/SEN regression tests",
+    "agent_execution": false
   }
 }
