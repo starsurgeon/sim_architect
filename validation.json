@@ -26,7 +26,7 @@
     "sdk_builder": "Upstream Conan recipe and gcc12/C++17/libstdc++11 profile; user target run now reaches actual SEN plugin execution; no agent Linux build",
     "windows_sdk_sha256": "fa7444b3a12817c7934843cf0d0f165bf6094164cb20acf78e690405a9826480",
     "api_check": "Official SEN codegen; CMake built separate model/reader/fixture static libraries, Qt MOC and plugin object; SEN-free Qt host linked; no incompatible MSVC/MinGW plugin link/runtime attempted",
-    "runtime_test": "4b local SEN baseline passed according to user after caa1f94; new 4c producer/reader split awaits real SEN target rerun",
+    "runtime_test": "4b and 4c single-bus SEN baselines user-confirmed; external SE and multiple buses not yet covered",
     "product_mapping": "pending real FOM/bindings, bus configuration and SE contract; fixture uses private test model and local bus only"
   },
   "qt_source_builder": "passed natively with existing official source/archive cache; pinned SHA-256 verified",
@@ -266,7 +266,15 @@
       "Scripted Qt host positive/negative delivery probes passed",
       "UML and HTML/PDF updated"
     ],
-    "runtime": "new real SEN target run pending; successful 4b baseline not reused as new execution evidence",
+    "runtime": "all tests passed according to user confirmation on 2026-12-10, baseline 87387f7; not executed by agent",
     "product_fom_bindings": "user confirmed still unavailable"
+  },
+  "sen_split_confirmation": {
+    "date": "2026-12-10",
+    "reported_by": "user",
+    "baseline_commit": "87387f7",
+    "result": "all tests passed according to user",
+    "scope": "separate SEN producer/reader components, one local bus, one process, own test model",
+    "agent_execution": false
   }
 }

@@ -16,6 +16,8 @@ Teilschritt 4c vom 10.12.2026 trennt die lesende SEN-Komponente, die erzeugende 
 
 Der erfolgreiche Benutzerlauf bestätigt den Basistest aus 4b, nicht die neu geänderte 4c-Aufteilung. Deren echter SEN-Ziellauf bleibt offen. Der Agent verbindet weiterhin keine inkompatiblen MSVC-/MinGW-Bibliotheken zu einem Laufzeitnachweis. [SEN_INTEGRATION.md](docs/SEN_INTEGRATION.md) erklärt die Bibliotheken, Konfiguration, Reihenfolge und den erneuten Testaufruf. UML und Gesamtdokumentation zeigen die neue Aufteilung.
 
+Weitere Benutzerbestätigung 10.12.2026: Alle Tests der Aufteilung aus 4c (87387f7) funktionieren im Zielcontainer. Damit ist auch der Ablauf zwischen getrenntem ScenarioProducer und MotionReader über einen lokalen SEN-Bus bestätigt. Der Agent hat diesen Zieltest nicht selbst ausgeführt. Mehrbusbetrieb, echte SE-/Produkt-FOM-Abbildung und Steueroperationen waren nicht Gegenstand dieses Tests.
+
 ## Fachliche Umsetzung vom 08.12.2026
 
 Die beauftragten Schritte 1–3 sind umgesetzt. Schritt 1 definiert eigene Identität mit Laufkontext, Planung und Ansicht; Schritt 2 verbindet eine Live-Testquelle mit dem echten lokalen JSON-Katalog; Schritt 3 trennt wiederverwendbare Fachwerte vom Quellenumschlag und erzeugt die typisierte Feldabbildung. Details stehen in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md).
