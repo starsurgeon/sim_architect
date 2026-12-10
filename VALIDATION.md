@@ -118,3 +118,7 @@ Nur der ausdrücklich gewählte Conan-Buildweg benötigt ein passendes Remote. D
 ## Umfang
 
 Implementiert sind technischer Qt-Backend-Unterbau, Qt-/SEN-freier Fachkern, getrennte Beobachtung/Planung und JSON-Katalogadapter. Die Motion-Runtime verbindet eigene Bewegungswerte mit regulären Sessions; SEN-Testmodellproben bis 4d sind vom Benutzer bestätigt. Produkt-FOMs, dauerhafte SE-Anbindung, Produkt-Discovery, Schreibaufträge und GUI bleiben nachfolgende Schritte.
+
+## Benutzerbestätigung 10.12.2026: SEN-Session-Anbindung 4e
+
+Der Benutzer bestätigt alle Tests einschließlich sen-session-integration für den Stand 1359bf7. Der Nachweis umfasst die reguläre Factory-/Session-Grenze, den typisierten Bewegungsport und die endliche lokale SEN-Mehrbus-Fixture mit eigenem Testmodell. Die Agentensitzung hat den SEN-Ziellauf nicht selbst ausgeführt. Eine Verbindung zur fremdverantworteten Produkt-SE, Netzwerktransport und Schreiboperationen werden daraus nicht abgeleitet.
