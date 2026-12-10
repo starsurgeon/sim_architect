@@ -22,6 +22,8 @@ Teilschritt 4d vom 10.12.2026 ergänzt zwei lokale Busse mit getrennten Quellenk
 
 Für 4d bestehen alle 22 nativen CTest-Suiten einschließlich sen-probe-contract, Architekturprüfung und Qt-Pretty-Printern. Der neue Vertragstest prüft gleiche opake Objektkennungen und Sequenzen aus verschiedenen Quellen, getrennte Zwischenzustände, weitere Lieferung nach dem ersten Quellenverlust, unveränderte Planung, späte Nachrichten und absichtliche Wertevermischung. Drei temporäre Qt-Hostproben prüfen gültige Einbus-/Mehrbusfolgen und eine zusätzliche fehlerhafte Entfernung. Diese Proben transportieren eigene Werte und führen SEN nicht aus. Modell-/Reader-/Fixture-Bibliotheken, beide Pluginobjekte/MOC und der SEN-freie Host sind gegen die echte SDK übersetzt. Formatierung und clang-tidy der geänderten C++-Dateien bestehen. [SEN_MULTIBUS.md](docs/SEN_MULTIBUS.md) und UML-Sicht 23 erklären Ablauf, Besitz und die noch offenen Nachweise.
 
+Benutzerbestätigung 10.12.2026: Alle Tests von 4d (1b1aab6) funktionieren im Zielcontainer. Damit sind Einbus- und Mehrbusprobe einschließlich der unabhängig beendeten Datenversorgung bestätigt. Dies ist ein Benutzerbericht, keine eigene Zielausführung des Agenten. Netzwerktransport, reale SE-/FOM-Abbildung und Steueroperationen bleiben außerhalb dieses Nachweises.
+
 ## Fachliche Umsetzung vom 08.12.2026
 
 Die beauftragten Schritte 1–3 sind umgesetzt. Schritt 1 definiert eigene Identität mit Laufkontext, Planung und Ansicht; Schritt 2 verbindet eine Live-Testquelle mit dem echten lokalen JSON-Katalog; Schritt 3 trennt wiederverwendbare Fachwerte vom Quellenumschlag und erzeugt die typisierte Feldabbildung. Details stehen in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md).
