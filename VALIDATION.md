@@ -1,5 +1,11 @@
 # Validierung von SE Studio, Backend und Fachkern 0.9.0
 
+## Buildkorrektur 10.12.2026: Fontconfig und System-FreeType
+
+Der vom Benutzer gemeldete Linux-Quick-Build brach in QtBase ab, weil Fontconfig=ON mit System-FreeType=OFF kombiniert war. Der korrigierte Linux-Quick-Befehl aktiviert System-FreeType; die Dockerdatei deklariert Entwicklungs- und Laufzeitpaket ausdrücklich. [BUILDING.md](docs/BUILDING.md) erklärt Ursache und Wiederholung.
+
+Nachweis: 9/9 Qt-Setup-Prüfungen bestehen. Der neue Regressionstest schlägt gegen den bisherigen Builder für Linux fehl und besteht mit der Korrektur. Ein vollständiger Befehlsvergleich bestätigt, dass Core und Windows unverändert bleiben und bei Linux Quick ausschließlich der FreeType-Provider wechselt. Die GUI-/WSLg-Compose-Konfiguration wird akzeptiert. Der vollständige korrigierte Debian-/Docker-Build wurde von der Agentensitzung nicht ausgeführt und benötigt einen erneuten Benutzerlauf. Die nachfolgenden nativen GUI-Ergebnisse stammen aus dem zuvor geprüften Stand b2391a8; diese Buildkorrektur ändert keinen C++-/QML-Anwendungscode.
+
 ## Aktueller Nachweis: QML-Oberfläche (4g / 0.9.0)
 
 Stand 10.12.2026. Die bisherige Qt-/SEN-Basis ist durch den Benutzer für c803aef bestätigt. Dieser Schritt ergänzt die lesende Anwendung SE Studio mit dem vorhandenen Qt-Testbackend und lokalem Katalog. [QML_STUDIO.md](docs/QML_STUDIO.md) erklärt Bedienung, Grenzen, Startumgebung und Lebensdauer.

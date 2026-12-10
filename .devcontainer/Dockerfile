@@ -94,7 +94,7 @@ FROM qt-builder AS qt-quick-builder
 ARG DEBIAN_FRONTEND=noninteractive
 ARG QT_BUILD_JOBS=2
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libfontconfig1-dev libx11-xcb-dev libxkbcommon-x11-dev \
+    libfontconfig1-dev libfreetype-dev libx11-xcb-dev libxkbcommon-x11-dev \
     libxcb1-dev libxcb-util-dev libxcb-shm0-dev libxcb-sync-dev libxcb-xinput-dev \
     libxcb-cursor-dev libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev \
     libxcb-randr0-dev libxcb-render-util0-dev libxcb-shape0-dev \
@@ -108,7 +108,7 @@ RUN python3 /tmp/build_qt.py --modules quick --prefix /opt/qt/6.11.2 \
 FROM development AS development-qml
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libfontconfig1 fonts-dejavu-core libx11-xcb1 libxkbcommon-x11-0 \
+    libfontconfig1 libfreetype6 fonts-dejavu-core libx11-xcb1 libxkbcommon-x11-0 \
     libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
     libxcb-render-util0 libxcb-xinerama0 libxcb-xkb1 libxcb-randr0 \
     libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-xinput0 libxcb-util1 \

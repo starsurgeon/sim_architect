@@ -81,6 +81,20 @@ configure.sh legt zusätzlich die echte Compile-Datenbank des zuletzt gewählten
 
 Die [QML-Oberfläche SE Studio](QML_STUDIO.md) verwendet seit 0.9.0 einen zusätzlichen Quick-Container und gcc12-qml-debug. Der minimale Core-SDK-Build bleibt die Backend-Variante. Für einen direkten Quellbuild kann scripts/build_qt.py mit --modules quick aufgerufen werden; unter Linux werden zusätzlich die im Dockerfile genannten XCB-/Fontconfig-Entwicklungspakete benötigt. Dabei wird QtDeclarative 6.11.2 über ein eigenes geprüftes Archiv ergänzt.
 
+## Korrektur des Linux-Quick-Builds: Fontconfig und FreeType
+
+Der erste Benutzerlauf des GUI-Containerbaus erreichte am 10.12.2026 die QtBase-Konfiguration und brach dort ab: Fontconfig war eingeschaltet, gleichzeitig war System-FreeType ausdrücklich ausgeschaltet. Qt 6.11.2 verlangt in src/gui/configure.cmake für Fontconfig die Bedingung NOT APPLE AND NOT WIN32 AND QT_FEATURE_system_freetype AND Fontconfig_FOUND. Installierte Fontconfig-Pakete allein beheben diese widersprüchliche Optionskombination nicht.
+
+Der Linux-Quick-Build verwendet deshalb jetzt FEATURE_system_freetype=ON zusammen mit FEATURE_fontconfig=ON. Die Builder-Stufe installiert libfreetype-dev ausdrücklich; die GUI-Laufzeitstufe enthält libfreetype6. Die Pakete sind in [Debian 12 als Entwicklungspaket](https://packages.debian.org/bookworm/libfreetype-dev) und [Laufzeitbibliothek](https://packages.debian.org/bookworm/libfreetype6) verfügbar. Windows behält die gebündelte FreeType-Version. Die erzeugten Core-Befehle und die Windows-Quick-Befehle sind unverändert.
+
+Nach Übernahme der Korrektur im WSL-Projektverzeichnis denselben Containerbefehl erneut ausführen:
+
+~~~bash
+docker compose -f compose.yaml -f compose.qml.yaml -f compose.wslg.yaml up -d --build
+~~~
+
+Durch den geänderten gemeinsamen Buildhelfer wird auch die QtCore-Builder-Stufe einmal erneut ausgeführt. Der neue Regressionstest erkennt die bisherige Linux-Fehlkonfiguration. Ein erfolgreicher vollständiger Linux-Containerbau ist damit noch nicht nachgewiesen; tatsächliche Prüfergebnisse stehen in [VALIDATION.md](../VALIDATION.md).
+
 ## Quellen
 
 - [Conan: Rezeptauflösung und --build](https://docs.conan.io/2/reference/commands/install.html)

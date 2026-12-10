@@ -107,7 +107,11 @@ def commands(args, windows=None):
         # Software-Rendering genügt für diese lesende Oberfläche. Tests und
         # Container benötigen dadurch keine GPU-Durchreichung. Qt Quick
         # benötigt den ShaderTools-Compiler qsb trotzdem beim Übersetzen.
-        configure += ["-DFEATURE_freetype=ON", "-DFEATURE_system_freetype=OFF",
+        # Qt 6.11.2 erlaubt Fontconfig nur zusammen mit System-FreeType.
+        # Linux verwendet deshalb die Debian-Bibliothek; Windows behält
+        # ohne Fontconfig weiterhin die mit Qt gelieferte FreeType-Version.
+        configure += ["-DFEATURE_freetype=ON",
+                      "-DFEATURE_system_freetype=" + ("OFF" if is_windows else "ON"),
                       "-DFEATURE_harfbuzz=ON", "-DFEATURE_system_harfbuzz=OFF",
                       "-DFEATURE_png=ON", "-DFEATURE_system_png=OFF"]
         if not is_windows:

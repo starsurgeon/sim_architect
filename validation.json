@@ -29,7 +29,7 @@
     "runtime_test": "Previous Qt/SEN baseline through 4f user-confirmed at c803aef; no agent SEN runtime or product FOM/network integration",
     "product_mapping": "pending real FOM/bindings, bus configuration and SE contract; fixture uses private test model and local bus only"
   },
-  "qt_source_builder": "Eight setup tests passed; pinned official QtBase, QtShaderTools and QtDeclarative 6.11.2 source SDK built/installed natively; no Linux builder execution",
+  "qt_source_builder": "Nine setup tests passed after Linux Fontconfig/System-FreeType correction; previous native source-SDK and GUI checks retained; corrected Linux build not executed",
   "default_qt_provider": "installed SDK; no Conan invocation",
   "qt_pretty_printers": {
     "provider": "KDE/kdevelop",
@@ -385,5 +385,22 @@
       "No agent Debian/WSLg/MobaXterm or actual SEN runtime test",
       "No byte budget, update coalescing or GUI-scale performance claim"
     ]
+  },
+  "linux_quick_fontconfig_fix": {
+    "date": "2026-12-10",
+    "reported_by": "user",
+    "baseline_commit": "b2391a8",
+    "failure": "QtBase configuration rejects Fontconfig=ON with system_freetype=OFF",
+    "upstream_requirement": "Qt 6.11.2 src/gui/configure.cmake requires QT_FEATURE_system_freetype and Fontconfig_FOUND for fontconfig",
+    "correction": "Linux Quick uses system_freetype=ON; explicit libfreetype-dev builder and libfreetype6 runtime dependencies",
+    "checks": [
+      "9/9 Qt setup tests passed",
+      "New regression test rejects previous Linux configuration and accepts corrected configuration",
+      "Generated Core and Windows command lists exactly unchanged",
+      "Linux Quick command-list difference is solely system_freetype OFF -> ON",
+      "GUI/WSLg Compose configuration accepted"
+    ],
+    "target_runtime": "Corrected Debian/GCC12 Docker build not executed by agent; user rerun required",
+    "application_scope": "No C++ or QML application changes; previous b2391a8 native GUI proof retained"
   }
 }

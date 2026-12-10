@@ -107,6 +107,26 @@ class QtSetupTests(unittest.TestCase):
         self.assertIn('-DFEATURE_gui=OFF', core[0])
         self.assertNotIn('-DFEATURE_xcb=ON', core[0])
 
+    def test_fontconfig_requires_the_system_freetype_provider(self):
+        # Regression: Fontconfig war ON, System-FreeType aber OFF. Qt bricht
+        # bereits beim Konfigurieren ab, selbst wenn alle Pakete installiert sind.
+        args = SimpleNamespace(work_dir=Path('/build/qt'), prefix=Path('/sdk/qt'),
+                               cmake='cmake', ninja='ninja', cc='cc', cxx='c++', jobs=2, modules='quick')
+        for windows in [False, True]:
+            with self.subTest(windows=windows):
+                features = {}
+                for option in builder.commands(args, windows=windows)[0]:
+                    if option.startswith('-DFEATURE_'):
+                        name, value = option.removeprefix('-DFEATURE_').split('=', 1)
+                        self.assertNotIn(name, features)  # Keine widersprüchlichen Doppeloptionen.
+                        features[name] = value
+                if features.get('fontconfig') == 'ON':
+                    self.assertFalse(windows)  # Qt unterstützt Fontconfig hier nur unter Linux.
+                    self.assertEqual(features.get('freetype'), 'ON')
+                    self.assertEqual(features.get('system_freetype'), 'ON')
+                if windows:
+                    self.assertEqual(features.get('system_freetype'), 'OFF')
+
 
 if __name__ == "__main__":
     unittest.main()
