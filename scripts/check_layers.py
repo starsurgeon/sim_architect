@@ -62,7 +62,7 @@ assert 'MotionObservation' not in api
 sen_cmake = (root / 'cmake/SenIntegration.cmake').read_text(encoding='utf-8')
 host_links = re.search(r'target_link_libraries\(sim-sen-motion-probe\s+([^)]*)\)', sen_cmake).group(1)
 assert not any(item.startswith(('sen::', 'sim_sen_demo_adapter', 'sim_sen_demo_model',
-                                'sim_sen_demo_fixture', 'sim_sen_demo_plugin'))
+                                'sim_sen_demo_fixture', 'sim_sen_demo_plugin', 'sim_sen_multibus_plugin'))
                for item in host_links.split()), host_links
 # Testsimulation und lesender Adapter sind verschiedene Bibliotheken. Die
 # Abhängigkeit zeigt von der Fixture zum Reader, niemals in die Gegenrichtung.

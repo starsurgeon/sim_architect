@@ -57,7 +57,8 @@ def main():
         (build / 'compile_commands.json').read_text(encoding='utf-8'))}
     production += [path for path in [ROOT / 'libs/sim_sen_demo_adapter/src/MotionReader.cpp',
                    ROOT / 'tests/support/sen_motion/Fixture.cpp', ROOT / 'tests/support/sen_motion/ScenarioProducer.cpp',
-                   ROOT / 'plugins/sen_demo/Plugin.cpp', ROOT / 'tools/sen_motion_probe/main.cpp']
+                   ROOT / 'plugins/sen_demo/Plugin.cpp', ROOT / 'plugins/sen_multibus/Plugin.cpp',
+                   ROOT / 'tools/sen_motion_probe/main.cpp', ROOT / 'tests/SenProbeTests.cpp']
                    if path.resolve() in compiled]
     # Fehler-Fixtures verletzen absichtlich den Plugin-Vertrag. Sie werden durch
     # Vertragstests geprüft und nicht als Produktionscode lint-bereinigt.

@@ -74,6 +74,13 @@ if(BUILD_TESTING)
     target_link_libraries(sim-workspace-tests PRIVATE sim_application)
     sim_project_options(sim-workspace-tests)
     add_test(NAME workspace-contract COMMAND sim-workspace-tests)
+    # Der Testempfänger kennt nur eigene Fachwerte. Auch seine Mehrbusregeln
+    # müssen ohne Qt-/SEN-SDK reproduzierbar bleiben.
+    add_executable(sim-sen-probe-tests tests/SenProbeTests.cpp)
+    target_include_directories(sim-sen-probe-tests PRIVATE tools/sen_motion_probe)
+    target_link_libraries(sim-sen-probe-tests PRIVATE sim_application)
+    sim_project_options(sim-sen-probe-tests)
+    add_test(NAME sen-probe-contract COMMAND sim-sen-probe-tests)
     add_executable(sim-field-tests tests/FieldTests.cpp)
     target_link_libraries(sim-field-tests PRIVATE sim_application)
     sim_project_options(sim-field-tests)

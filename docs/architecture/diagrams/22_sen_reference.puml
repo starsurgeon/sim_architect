@@ -1,6 +1,6 @@
 @startuml
 !include style.iuml
-title SEN-Referenzintegration 4c: getrennte Testquelle und Reader; neuer Ziellauf offen
+title Bestätigte SEN-Basis 4c: getrennte Testquelle und Reader auf einem Bus
 left to right direction
 package "Qt-Anwendungsthread" {
   [QPluginLoader] as Loader

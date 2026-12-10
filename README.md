@@ -6,7 +6,7 @@ Der Prototyp enthält eine QtCore-Runtime, ein echtes ladbares Test-Plugin, eine
 
 Der aktuelle Fortschritt der beauftragten Schritte steht in [IMPLEMENTATION_STEPS.md](docs/IMPLEMENTATION_STEPS.md). Die Gesamtbeschreibung unterscheidet den fachlichen Entwurf und den umgesetzten Beobachtungs-/Planungsschnitt 0.6.0.
 
-Die [SEN-Integration](docs/SEN_INTEGRATION.md) beschreibt den zusätzlichen Container mit einer aus dem festgelegten Quellstand gebauten SEN-0.7.1-SDK. Der Benutzer hat den Basistest nach der Shutdown-Korrektur bestätigt. Teilschritt 4c trennt nun lesenden Adapter, erzeugende Testquelle und generiertes Testmodell in eigene Bibliotheken; dieser erweiterte Ablauf benötigt einen erneuten SEN-Ziellauf. Der normale Qt-/Kernbuild bleibt unabhängig davon verfügbar.
+Die [SEN-Integration](docs/SEN_INTEGRATION.md) beschreibt den zusätzlichen Container mit einer aus dem festgelegten Quellstand gebauten SEN-0.7.1-SDK. Der Benutzer hat die Einbus-Tests einschließlich der Bibliothekstrennung aus 4c bestätigt. Die neue [Mehrbusprobe aus 4d](docs/SEN_MULTIBUS.md) ergänzt zwei getrennte Quellenkontexte und das gezielte Ende nur eines Readers; ihr SEN-Ziellauf steht noch aus. Der normale Qt-/Kernbuild bleibt unabhängig davon verfügbar.
 
 ## Fachliche Ausrichtung
 
@@ -30,6 +30,7 @@ Der [Fachmodellentwurf](docs/DOMAIN_MODEL.md) und die [drei Anwendungsfälle](do
 | sim_sen_demo_adapter | Ausschließlich lesende SEN-Komponente, Abbildung in eigene Werte | Eigener Fachport; SEN und Testprotokoll privat |
 | sim_sen_demo_fixture | Endliche Testsimulation und Zusammensetzen zweier SEN-Komponenten | Reader und Testprotokoll; unter tests/support |
 | sim_sen_demo_plugin | Ladbares Qt-Testplugin für die SEN-Fixture | Fixture und QtCore; keine produktive Factory |
+| sim_sen_multibus_plugin | Zusätzliche Testvariante mit zwei Bussen | Derselbe endliche Testport, Fixture und QtCore |
 
 Die Probe ist nicht gegen ein konkretes Plugin gelinkt. Die Anwendung lädt es über seinen Dateipfad. Die eigenen Quellenverträge kennen weder Qt noch SEN.
 

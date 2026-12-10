@@ -1,4 +1,5 @@
 #include "FixturePluginApi.hpp"
+#include "ProbeReceiver.hpp"
 #include "TypedQueuedEventChannel.hpp"
 
 #include <QCoreApplication>
@@ -6,13 +7,10 @@
 #include <QTimer>
 #include <exception>
 #include <iostream>
-#include <sim/application/MotionApplication.hpp>
-#include <sim/application/MotionWorkspace.hpp>
 #include <sim/sen_demo/Fixture.hpp>
 #include <stdexcept>
 #include <string>
 #include <thread>
-#include <type_traits>
 #include <utility>
 
 namespace
@@ -20,115 +18,18 @@ namespace
 using Channel =
   sim::qt_runtime::detail::TypedQueuedEventChannel<sim::entities::MotionFeedEvent, sim::entities::IMotionFeedSink>;
 
-struct ViewSink final : sim::presentation::IMotionWorkspaceSink
+void report_success(bool multibus)
 {
-  void on_motion_workspace_view(sim::presentation::MotionWorkspaceView /*view*/) noexcept override {}
-};
-
-class Receiver final
-{
-public:
-  Receiver()
-    : workspace_(std::make_shared<sim::application::MotionWorkspace>("sen-demo", std::make_shared<ViewSink>()))
-    , application_("sen-demo", workspace_)
+  if (multibus)
   {
-    application_.register_entity({"demo-entity"}, "Integration aircraft");
-    sim::entities::MotionPlan plan{{"sen-demo", {"demo-entity"}}, {"demo-planning", "entry", 1}, {}};
-    plan.motion.altitude_msl_m = 1200;
-    if (workspace_->on_plan(plan) != sim::entities::PlanResult::Accepted)
-    {
-      throw std::runtime_error("Planung konnte nicht angelegt werden.");
-    }
+    std::cout << "PASS: embedded SEN multibus isolation/source loss; second source continues; planning separate\n";
   }
-
-  void accept(sim::entities::MotionFeedEvent event)
+  else
   {
-    if (owner_ != std::this_thread::get_id())
-    {
-      throw std::logic_error("Fachdaten müssen im Anwendungsthread verarbeitet werden.");
-    }
-    std::visit(
-      [this](auto&& value) {
-        using T = std::decay_t<decltype(value)>;
-        if constexpr (std::is_same_v<T, sim::entities::MotionSourceReady>)
-        {
-          application_.begin_source(value.source, value.epoch);
-        }
-        else if constexpr (std::is_same_v<T, sim::entities::MotionObjectDiscovered>)
-        {
-          // Nur diese Fixture ordnet zwei nacheinander gelieferte Testobjekte
-          // ausdrücklich derselben eigenen Identität zu. Kein Namensmatching.
-          application_.bind_object(value.key, {"demo-entity"}, 100);
-          ++discovered_;
-        }
-        else if constexpr (std::is_same_v<T, sim::entities::MotionObservation>)
-        {
-          const auto height = value.motion.altitude_msl_m;
-          if (application_.on_motion(std::forward<decltype(value)>(value)) !=
-              sim::entities::ObservationResult::Accepted)
-          {
-            throw std::runtime_error("Beobachtung abgewiesen.");
-          }
-          initial_seen_ = initial_seen_ || height == 1500;
-          changed_seen_ = changed_seen_ || height == 1600;
-        }
-        else if constexpr (std::is_same_v<T, sim::entities::MotionObjectRemoved>)
-        {
-          application_.remove_object(value.key);
-          ++removed_;
-        }
-        else
-        {
-          application_.disconnect_source(value.source, value.epoch);
-          finished_ = true;
-        }
-      },
-      std::move(event));
+    std::cout << "PASS: embedded SEN discovery/update/removal; separate SEN producer/reader; "
+                 "own values delivered in Qt thread; planning separate\n";
   }
-
-  [[nodiscard]] bool finished() const
-  {
-    return finished_;
-  }
-
-  void verify() const
-  {
-    // Einzelne Erwartungen liefern bei einem echten SEN-Lauf eine brauchbare
-    // Diagnose. Insbesondere Objektentfernung und Quellenverlust sind zwei
-    // fachlich unterschiedliche Ereignisse und dürfen nicht zusammenfallen.
-    const auto require = [](bool condition, const std::string& message) {
-      if (!condition)
-      {
-        throw std::runtime_error(message);
-      }
-    };
-    require(finished_, "SEN-Quellenverlust wurde nicht zugestellt.");
-    require(discovered_ == 2, "SEN-Discovery: erwartet 2, empfangen " + std::to_string(discovered_) + ".");
-    require(removed_ == 1, "SEN-Objektentfernung: erwartet 1, empfangen " + std::to_string(removed_) + ".");
-    require(initial_seen_, "SEN-Erstbeobachtung mit 1500 m fehlt.");
-    require(changed_seen_, "SEN-Änderungsbenachrichtigung mit 1600 m fehlt.");
-    const auto views = workspace_->snapshot();
-    require(views.size() == 1, "Es muss eine eigene Entität erhalten bleiben.");
-    const auto& view = views.front();
-    require(view.observed.altitude_msl_m.value == 1800, "Letzte SEN-Beobachtung: Höhe 1800 m fehlt.");
-    require(view.observed.course_over_ground_deg.value == 95, "Letzte SEN-Beobachtung: Kurs 95 Grad fehlt.");
-    require(view.observed.ground_speed_mps.value == 210, "Letzte SEN-Beobachtung: Geschwindigkeit 210 m/s fehlt.");
-    require(view.observed.altitude_msl_m.state == sim::presentation::ValueState::Stale,
-            "Nach SEN-Quellenverlust muss die letzte Beobachtung als veraltet erhalten bleiben.");
-    if (!view.plan)
-    {
-      throw std::runtime_error("Die getrennte Planung fehlt.");
-    }
-    require(view.plan->motion.altitude_msl_m == 1200, "Die Planungshöhe muss unabhängig von SEN bei 1200 m bleiben.");
-  }
-
-private:
-  std::thread::id owner_ = std::this_thread::get_id();
-  std::shared_ptr<sim::application::MotionWorkspace> workspace_;
-  sim::application::MotionApplication application_;
-  unsigned discovered_{}, removed_{};
-  bool initial_seen_{}, changed_seen_{}, finished_{};
-};
+}
 
 const sim::sen_demo::IMotionFixture& load_fixture(QPluginLoader& loader)
 {
@@ -150,13 +51,14 @@ int main(int argc, char** argv)
     QCoreApplication qt(argc, argv);
     QObject context;
     const auto args = QCoreApplication::arguments();
-    if (args.size() != 2)
+    const bool multibus = args.size() == 3 && args.at(2) == QStringLiteral("--multibus");
+    if (args.size() != 2 && !multibus)
     {
-      throw std::invalid_argument("Pfad zum SEN-Testplugin fehlt.");
+      throw std::invalid_argument("Aufruf: sim-sen-motion-probe PLUGIN [--multibus]");
     }
     QPluginLoader loader(args.at(1));
     const auto& fixture = load_fixture(loader);
-    Receiver receiver;
+    sim::sen_demo::probe::ProbeReceiver receiver(multibus);
     bool delivery_failed = false;
     auto channel = std::make_shared<Channel>(context, 128, [&](auto batch, bool overflow) {
       try
@@ -215,8 +117,7 @@ int main(int argc, char** argv)
       throw std::runtime_error("SEN-Probe wurde nicht vollständig zugestellt.");
     }
     receiver.verify();
-    std::cout << "PASS: embedded SEN discovery/update/removal; separate SEN producer/reader; "
-                 "own values delivered in Qt thread; planning separate\n";
+    report_success(multibus);
     return 0;
   }
   catch (const std::exception& error)

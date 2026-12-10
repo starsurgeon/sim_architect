@@ -127,8 +127,14 @@
   },
   {
     "id": "22_sen_reference",
-    "title": "SEN-Referenzintegration: Code umgesetzt, Ziellauf offen",
+    "title": "SEN-Referenzintegration 4c: Einbus-Basis vom Benutzer bestätigt",
     "kind": "Komponentendiagramm",
+    "status": "implemented"
+  },
+  {
+    "id": "23_sen_multibus",
+    "title": "SEN-Mehrbusprobe: getrennte Quellenlebensdauer, neuer Ziellauf offen",
+    "kind": "Sequenzdiagramm",
     "status": "implemented"
   }
 ]

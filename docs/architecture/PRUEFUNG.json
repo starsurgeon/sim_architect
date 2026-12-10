@@ -3,22 +3,23 @@
   "implementation_version": "0.6.1",
   "target_model_version": "1.3",
   "date": "2026-12-10",
-  "pdf_pages": 64,
-  "uml_diagrams": 22,
+  "pdf_pages": 66,
+  "uml_diagrams": 23,
   "plantuml_version": "1.2025.10",
   "checks": [
-    "22 PlantUML sources syntax-checked and rendered as SVG",
-    "19 Markdown sources and target model rendered into common HTML/PDF",
-    "21 full native CTest suites passed again; user confirms real 4b SEN baseline; new 4c SEN target run pending",
+    "23 PlantUML sources syntax-checked and rendered as SVG",
+    "20 Markdown sources and target model rendered into common HTML/PDF",
+    "22 full native CTest suites passed; user confirms 4b/4c SEN baselines; current single/multibus SEN target runs pending",
     "Official SEN codegen, static adapter compile, Qt plugin object/MOC and Qt-only host link checked",
-    "All 64 PDF pages text-checked, rendered by Poppler and visually inspected",
+    "All 66 PDF pages text-checked, rendered by Poppler and visually inspected",
     "Implemented observation/planning pipeline, contracts, catalog parsing and schema extension explained",
     "B-01/B-02 passed; remaining 20 acceptance scenarios explicitly marked as future design",
     "Exact requested technical event-flow explanation retained in extracted PDF text",
     "Local links, obsolete terminology, source/output digests and standalone HTML checked",
     "2026-12-10: GNU make provisioning fix, 6 SEN setup tests and Compose configuration passed; subsequent 4b target success user-confirmed",
     "2026-12-10: SEN shutdown release(false) fix API-compiled; format/tidy, scripted positive/negative Qt host probes and 4 targeted suites passed; corrected 4b target run user-confirmed",
-    "Step 4c: separate model/reader/fixture libraries API-compiled; format/tidy and updated architecture boundary checks passed; diagram 22 and execution explanation updated"
+    "Step 4c: separate model/reader/fixture libraries API-compiled; format/tidy and updated architecture boundary checks passed; diagram 22 and execution explanation updated",
+    "Step 4d: native receiver contracts and scripted Qt host cases passed; both SEN plugin objects compiled; new multibus sequence diagram and source-lifetime explanation reviewed"
   ],
   "decided": [
     "OD-03: Qt plugins with own C++ interfaces and compatible SDK (ADR 0002)",
@@ -44,7 +45,7 @@
     "Local JSON catalog, planning view and SEN test-model reader implemented; no product SE adapter or write commands",
     "No framework release approval implied",
     "Only B-01/B-02 of the use-case acceptance scenarios implemented; product-specific part of step 4 and step 5 require missing SE/FOM information",
-    "Embedded SEN reference code is API-compiled; 4b real SEN baseline user-confirmed after shutdown fix; new 4c two-component SEN target run pending",
+    "Embedded SEN reference code is API-compiled; 4b/4c real SEN baselines user-confirmed; new 4d single/multibus SEN target runs pending",
     "Qt test-plugin port is a finite fixture, not the product BackendSessionController contract"
   ]
 }

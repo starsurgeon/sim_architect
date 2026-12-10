@@ -22,7 +22,19 @@ struct ReaderConfig
   std::string run;
 };
 
-std::unique_ptr<sen::kernel::Component>
-make_motion_reader(ReaderConfig config, std::shared_ptr<entities::IMotionFeedSink> sink, std::atomic_bool& rejected);
+// Nur atomare Signale überschreiten hier den Thread. Der Aufrufer besitzt die
+// Steuerung länger als Komponente und Kernel. Ein beendeter Reader startet nicht
+// erneut; eine neue Anbindung benötigt einen neuen Quellenkontext.
+// stopped bestätigt das Ende der Datenlieferung, nicht das Ende des SEN-Threads.
+struct ReaderControl
+{
+  std::atomic_bool stop_requested{false};
+  std::atomic_bool stopped{false};
+};
+
+std::unique_ptr<sen::kernel::Component> make_motion_reader(ReaderConfig config,
+                                                           std::shared_ptr<entities::IMotionFeedSink> sink,
+                                                           std::atomic_bool& rejected,
+                                                           ReaderControl& control);
 } // namespace sim::sen_demo::detail
 #endif

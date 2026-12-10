@@ -1,0 +1,41 @@
+@startuml
+!include style.iuml
+title SEN-Mehrbusprobe 4d: Quellenleben getrennt; neuer SEN-Ziellauf offen
+participant "Testworker / TestKernel\nvirtuelle Testzeit" as Driver
+participant "ReaderControl A\nnur atomare Signale" as Control
+participant "Reader A\nSEN-Kontext / Bus A" as A
+participant "Reader B\nSEN-Kontext / Bus B" as B
+queue "TypedQueuedEventChannel\nkein eigener Thread" as Channel
+participant "Anwendung / Workspace\nQt-Anwendungsthread" as App
+Driver -> Driver : kernel.step(8)
+note over A,B
+  Zwei Produzenten liefern über verschiedene lokale Busse.
+  Gleiche Objektnamen, unterschiedliche Werte und Quellenkontexte.
+end note
+A -> Channel : eigene Beobachtungen A (zuletzt 1.800 m)
+B -> Channel : eigene Beobachtungen B (2.500 / 2.600 m)
+Channel -> App : getrennte Zuordnung und Planung
+Driver -> Control : stop_requested.store(true)
+Driver -> Driver : weitere SEN-Schritte
+A -> Control : stop_requested.load()
+A -> A : release(false); Guards lösen
+A -> Channel : MotionSourceLost(A), genau einmal
+Channel -> App : A veraltet; B weiter verfügbar
+note over A
+  Keine weiteren Ereignisse von A.
+  Bus B und beide Produzenten laufen weiter.
+end note
+B -> Channel : weitere Discovery / Änderung / Entfernung
+Channel -> App : B zuletzt 2.800 m; A bleibt veraltet
+Driver -> Driver : vollständiger Kernel-Shutdown
+note over A,B
+  Reader-Gruppe 3 wird vor Producer-Gruppe 2 abgebaut.
+  Alle SEN-Kontexte enden vor den Komponenten.
+end note
+Driver -> Channel : MotionSourceLost(B)
+Channel -> App : B veraltet; alle erwarteten Quellen beendet
+note over Driver,App
+  Worker joinen, Kanal schließen, zuletzt QObject-Zustellziel zerstören.
+  Nur eigene Werte passieren die Adaptergrenze; keine Produkt-/NETN-Verbindung.
+end note
+@enduml

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/architecture"
 SOURCES = [
     "docs/DOMAIN_MODEL.md", "docs/USE_CASES.md", "docs/adr/0006-domain-driven-contracts.md",
-    "docs/ARCHITECTURE.md", "docs/IMPLEMENTATION_STEPS.md", "docs/SEN_INTEGRATION.md", "docs/GLOSSARY.md", "docs/MOTION_CORE.md", "docs/SCALING.md", "docs/WORKFLOWS.md",
+    "docs/ARCHITECTURE.md", "docs/IMPLEMENTATION_STEPS.md", "docs/SEN_INTEGRATION.md", "docs/SEN_MULTIBUS.md", "docs/GLOSSARY.md", "docs/MOTION_CORE.md", "docs/SCALING.md", "docs/WORKFLOWS.md",
     "docs/THREADING.md", "docs/REQUIREMENTS.md", "docs/TEAM_GUIDE.md",
     "docs/REVIEW.md", "docs/adr/0002-qt-plugins-events.md",
     "docs/adr/0003-session-control-event-channels.md", "docs/adr/0004-motion-core.md", "docs/adr/0005-schema-scaling.md", "docs/MIGRATION-0.3.md",

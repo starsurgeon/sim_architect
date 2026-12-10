@@ -19,10 +19,14 @@ namespace
 class MotionReader final : public sen::kernel::Component
 {
 public:
-  MotionReader(ReaderConfig config, std::shared_ptr<entities::IMotionFeedSink> sink, std::atomic_bool& rejected)
+  MotionReader(ReaderConfig config,
+               std::shared_ptr<entities::IMotionFeedSink> sink,
+               std::atomic_bool& rejected,
+               ReaderControl& control)
     : config_(std::move(config))
     , sink_(std::move(sink))
     , rejected_(rejected)
+    , control_(control)
   {
     if (config_.bus.empty() || config_.source.value.empty() || config_.epoch == 0 || config_.run.empty() || !sink_)
     {
@@ -85,25 +89,48 @@ public:
   sen::kernel::FuncResult run(sen::kernel::RunApi& api) override
   {
     return api.execLoop(std::chrono::milliseconds(20), [this] {
-      publish_dirty();
+      if (control_.stop_requested.load())
+      {
+        stop_reading();
+      }
+      else if (!control_.stopped.load())
+      {
+        publish_dirty();
+      }
     });
   }
 
   // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved)
   sen::kernel::FuncResult unload(sen::kernel::UnloadApi&& /*api*/) override
   {
+    detach();
+    return sen::Ok();
+  }
+
+private:
+  void detach()
+  {
     // Abmelden ist kein fachliches Entfernen der noch vorhandenen Flugzeuge.
-    // Der Quellenverlust folgt nach dem vollständigen Kernel-Shutdown.
     if (subscription_)
     {
       subscription_->release(false);
     }
     subscription_.reset();
     entries_.clear();
-    return sen::Ok();
   }
 
-private:
+  void stop_reading()
+  {
+    if (!control_.stopped.load())
+    {
+      // Ausschließlich der SEN-Kontext löst Subscription und Guards. Andere
+      // Busse laufen weiter. Nach Quellenverlust kommt von diesem Reader nichts.
+      detach();
+      send(entities::MotionSourceLost{config_.source, config_.epoch});
+      control_.stopped.store(true);
+    }
+  }
+
   struct Entry
   {
     const sim_demo::AircraftInterface* object; // Ausschließlich lesender Zugriff im SEN-Kontext.
@@ -133,7 +160,7 @@ private:
 
   void send(entities::MotionFeedEvent event)
   {
-    if (!rejected_.load() && !sink_->publish(std::move(event)))
+    if (!control_.stopped.load() && !rejected_.load() && !sink_->publish(std::move(event)))
     {
       rejected_.store(true); // Nach Ablehnung keine weiteren Daten liefern.
     }
@@ -142,6 +169,7 @@ private:
   ReaderConfig config_;
   std::shared_ptr<entities::IMotionFeedSink> sink_;
   std::atomic_bool& rejected_;
+  ReaderControl& control_;
   std::shared_ptr<sen::Subscription<sim_demo::AircraftInterface>> subscription_;
   std::map<sen::ObjectId, Entry> entries_;
   std::map<sen::ObjectId, std::uint64_t> generations_;
@@ -149,9 +177,11 @@ private:
 };
 } // namespace
 
-std::unique_ptr<sen::kernel::Component>
-make_motion_reader(ReaderConfig config, std::shared_ptr<entities::IMotionFeedSink> sink, std::atomic_bool& rejected)
+std::unique_ptr<sen::kernel::Component> make_motion_reader(ReaderConfig config,
+                                                           std::shared_ptr<entities::IMotionFeedSink> sink,
+                                                           std::atomic_bool& rejected,
+                                                           ReaderControl& control)
 {
-  return std::make_unique<MotionReader>(std::move(config), std::move(sink), rejected);
+  return std::make_unique<MotionReader>(std::move(config), std::move(sink), rejected, control);
 }
 } // namespace sim::sen_demo::detail

@@ -1,0 +1,5 @@
+{
+  "pluginId": "sim.sen.multibus-fixture",
+  "purpose": "Finite two-bus SEN integration fixture; not a product adapter",
+  "senVersion": "0.7.1"
+}

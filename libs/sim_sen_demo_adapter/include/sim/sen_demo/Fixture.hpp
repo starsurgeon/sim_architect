@@ -25,5 +25,9 @@ public:
 // Im Worker aufrufen. Der Sink muss Übergaben aus SEN-Threads unterstützen.
 // Nur eigene Werte verlassen diese Bibliothek; SEN-Header bleiben privat.
 void run_motion_fixture(const std::shared_ptr<entities::IMotionFeedSink>& sink);
+
+// Zusätzlicher Testfall mit zwei Bussen und unabhängig beendeter Datenversorgung.
+// Derselbe endliche Testport; kein neuer produktiver Plugin-Vertrag.
+void run_multibus_fixture(const std::shared_ptr<entities::IMotionFeedSink>& sink);
 } // namespace sim::sen_demo
 #endif

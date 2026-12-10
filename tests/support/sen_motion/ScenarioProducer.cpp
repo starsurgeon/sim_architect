@@ -26,8 +26,9 @@ public:
 class ScenarioProducer final : public sen::kernel::Component
 {
 public:
-  explicit ScenarioProducer(std::string bus)
+  ScenarioProducer(std::string bus, ScenarioVariation variation)
     : bus_(std::move(bus))
+    , variation_(variation)
   {}
 
   ~ScenarioProducer() override = default;
@@ -68,9 +69,9 @@ private:
 
   void set_values(Sample values)
   {
-    aircraft_->setNextAltitudeMslM(values.altitude_msl_m);
-    aircraft_->setNextCourseOverGroundDeg(values.course_over_ground_deg);
-    aircraft_->setNextGroundSpeedMps(values.ground_speed_mps);
+    aircraft_->setNextAltitudeMslM(values.altitude_msl_m + variation_.altitude_offset_m);
+    aircraft_->setNextCourseOverGroundDeg(values.course_over_ground_deg + variation_.course_offset_deg);
+    aircraft_->setNextGroundSpeedMps(values.ground_speed_mps + variation_.speed_offset_mps);
   }
 
   void add_aircraft(const std::string& name, Sample values)
@@ -87,7 +88,12 @@ private:
   {
     // Nur diese Testkomponente schreibt in SEN. Der Reader erfährt davon über
     // einen eigenen Bus-Teilnehmer; er ruft diese Funktionen niemals auf.
-    switch (cycle_++)
+    const auto cycle = cycle_++;
+    if (cycle < variation_.start_cycle)
+    {
+      return;
+    }
+    switch (cycle - variation_.start_cycle)
     {
     case 0:
       add_aircraft("first", {1500, 90, 200});
@@ -111,14 +117,15 @@ private:
   }
 
   std::string bus_;
+  ScenarioVariation variation_;
   std::shared_ptr<sen::ObjectSource> source_;
   std::shared_ptr<Aircraft> aircraft_;
   unsigned cycle_{};
 };
 } // namespace
 
-std::unique_ptr<sen::kernel::Component> make_scenario_producer(std::string bus)
+std::unique_ptr<sen::kernel::Component> make_scenario_producer(std::string bus, ScenarioVariation variation)
 {
-  return std::make_unique<ScenarioProducer>(std::move(bus));
+  return std::make_unique<ScenarioProducer>(std::move(bus), variation);
 }
 } // namespace sim::sen_demo::test

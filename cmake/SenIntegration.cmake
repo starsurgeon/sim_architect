@@ -37,6 +37,13 @@ set_target_properties(sim_sen_demo_plugin PROPERTIES AUTOMOC ON
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/plugins")
 sim_project_options(sim_sen_demo_plugin)
 
+add_library(sim_sen_multibus_plugin MODULE plugins/sen_multibus/Plugin.cpp)
+target_include_directories(sim_sen_multibus_plugin PRIVATE plugins/sen_demo)
+target_link_libraries(sim_sen_multibus_plugin PRIVATE sim_sen_demo_fixture Qt6::Core)
+set_target_properties(sim_sen_multibus_plugin PROPERTIES AUTOMOC ON
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/plugins")
+sim_project_options(sim_sen_multibus_plugin)
+
 add_executable(sim-sen-motion-probe tools/sen_motion_probe/main.cpp)
 set_target_properties(sim-sen-motion-probe PROPERTIES AUTOMOC OFF)
 target_include_directories(sim-sen-motion-probe PRIVATE libs/sim_qt_runtime/src
@@ -47,4 +54,8 @@ if(BUILD_TESTING)
     add_test(NAME sen-motion-integration COMMAND sim-sen-motion-probe $<TARGET_FILE:sim_sen_demo_plugin>)
     set_tests_properties(sen-motion-integration PROPERTIES TIMEOUT 30
         PASS_REGULAR_EXPRESSION "PASS: embedded SEN discovery/update/removal")
+    add_test(NAME sen-multibus-integration COMMAND sim-sen-motion-probe
+        $<TARGET_FILE:sim_sen_multibus_plugin> --multibus)
+    set_tests_properties(sen-multibus-integration PROPERTIES TIMEOUT 30
+        PASS_REGULAR_EXPRESSION "PASS: embedded SEN multibus isolation/source loss")
 endif()
