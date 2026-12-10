@@ -30,7 +30,7 @@ Die erzeugte Funktion visit_values führt den Katalogadapter über die typisiert
 
 schema-role-field-addition erweitert eine Kopie des Bewegungsschemas um vertical_speed_mps und den eigenen Ansichtsnamen climb_rate_mps. Derselbe Katalogparser liest einen Planwert 7 m/s, dieselbe Anwendung verarbeitet eine Beobachtung 3 m/s. Die Ansicht zeigt beide Rollen getrennt; die zusätzliche Bereichsregel wird auch für Planung geprüft. Store, Projektionsmotor, Workspace und Parser erhalten für diese Feldaddition keine feldspezifische Codeänderung.
 
-Dieser Meilenstein führte Paketversion 0.6.0 ein. Beobachtungsansichten tragen ihre Laufkennung; der Workspace prüft den verbundenen Kontext. Der aktuelle SDK-Stand ist 0.7.0; Verbraucher neu bauen und find_package(SimBackend 0.7 CONFIG REQUIRED) verwenden.
+Dieser Meilenstein führte Paketversion 0.6.0 ein. Beobachtungsansichten tragen ihre Laufkennung; der Workspace prüft den verbundenen Kontext. Der aktuelle SDK-Stand ist 0.8.0; Verbraucher neu bauen und find_package(SimBackend 0.8 CONFIG REQUIRED) verwenden.
 
 ![Implementierter Beobachtungs- und Planungspfad](architecture/diagrams/21_observation_planning.svg)
 
@@ -51,10 +51,12 @@ Teilschritt 4c trennt Verantwortlichkeiten auch in den Buildzielen: sim_sen_demo
 
 Teilschritt 4d ergänzt eine eigenständige Mehrbus-Fixture mit zwei Readern und zwei Produzenten. Die erste Datenversorgung endet gezielt, während die zweite weitere Objekte und Werte liefert. sen-probe-contract prüft eigene Wertnachrichten ohne Qt/SEN, darunter gleiche Objektkennungen und absichtliche Wertevermischung. Der Benutzer hat alle Tests dieses Stands (1b1aab6) bestätigt. [SEN_MULTIBUS.md](SEN_MULTIBUS.md) erklärt Zuordnung, Stoppsignal und Grenzen.
 
-Teilschritt 4e verbindet den Bewegungsport mit dem regulären Factory-/Session-Lebenszyklus. Das optionale IMotionFeedSource-Interface gehört zur Session; SessionSetup bindet den Sink nach create und vor start. sim::motion_runtime puffert eigene Bewegungswerte, liefert sie im Anwendungsthread und schließt offene Datenversorgungen vor seinem finished ab. BackendEvent bleibt auf Status und Diagnose beschränkt. Ein reguläres Qt-Testbackend prüft diese Strecke ohne SEN. Die vorhandene endliche SEN-Fixture ist zusätzlich als reguläre Backend-Session vorbereitet; sen-session-integration benötigt einen neuen Zielnachweis. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) erläutert Portbindung und Abschlussreihenfolge.
+Teilschritt 4e verbindet den Bewegungsport mit regulären Sessions über IMotionFeedSource und SessionSetup. sim::motion_runtime puffert eigene Werte und schließt offene Datenversorgungen vor finished. Der Benutzer bestätigt alle Tests einschließlich sen-session-integration für 1359bf7. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) erklärt Portbindung und Abschluss.
 
-Das aktuelle SDK hat Version 0.7.0. Verbraucher und Plugins neu bauen und find_package(SimBackend 0.7 CONFIG REQUIRED) verwenden. Die Grund-Factory-IID und ihre virtuellen Methoden bleiben unverändert. Neue Fachports werden gruppenweise ergänzt; zusätzliche Bewegungsfelder erfordern keine Runtime-Schnittstelle pro Feld.
+Das aktuelle SDK hat Version 0.8.0. Verbraucher und Plugins neu bauen und find_package(SimBackend 0.8 CONFIG REQUIRED) verwenden. Die Grund-Factory-IID und ihre virtuellen Methoden bleiben unverändert. Neue Fachports werden gruppenweise ergänzt; zusätzliche Bewegungsfelder erfordern keine Runtime-Schnittstelle pro Feld.
 
 ## Danach
+
+Teilschritt 4f ergänzt unabhängig von fehlenden Produkt-FOMs den lesenden Qt-Präsentationsadapter. MotionWorkspaceModel konsumiert nur eigene Workspace-Ansichten und liefert Qt-Rollen. Die gemeinsame Kanalmechanik wurde ohne Verhaltensänderung nach sim::qt_support verschoben. Die End-to-End-Probe verbindet geladenes Qt-Testbackend, echten JSON-Katalog, Fachkern und Modell. Eine Schema-Erweiterungsprobe trägt ein zusätzliches Feld mit eigenem Ansichtsnamen bis in beobachtete und geplante Qt-Rollen. [QT_PRESENTATION.md](QT_PRESENTATION.md) beschreibt Grenzen und den zusätzlichen Modellabschluss. QML-Oberfläche und Schreibaktionen bleiben weitere Schritte.
 
 Der Produktteil von Schritt 4 und Schritt 5 benötigen weiterhin die SE-Unterlagen und die jeweiligen fachlichen Entscheidungen zu Zuständigkeit und Auftragsbestätigung. Die vereinbarten beiden Bewegungsaktionen bleiben getrennte Operationen. Die lokalen SEN-Proben bestätigen weder eine Verbindung zur fremdverantworteten SE noch die neuen Auftragsfälle. Netzwerktransport und Produkt-Mapping werden nicht aus dem lokalen Mehrbustest abgeleitet.

@@ -44,5 +44,22 @@ public:
   virtual void on_vehicle_systems_view(VehicleSystemsView view) noexcept = 0;
 };
 
+struct VehicleSystemsViewFields
+{
+  template <class Visitor> static void visit_observed(const VehicleSystemsView& value, Visitor visit)
+  {
+    visit(types::FieldDescription{"lights_enabled", "boolean", ""}, value.lights_enabled);
+    visit(types::FieldDescription{"landing_gear", "GearPosition", ""}, value.landing_gear);
+    visit(types::FieldDescription{"fuel_kg", "real", "kg"}, value.fuel_kg);
+  }
+
+  template <class Visitor> static void visit_planned(const entities::VehicleSystemsState& value, Visitor visit)
+  {
+    visit(types::FieldDescription{"lights_enabled", "boolean", ""}, value.navigation_lights_on);
+    visit(types::FieldDescription{"landing_gear", "GearPosition", ""}, value.gear_position);
+    visit(types::FieldDescription{"fuel_kg", "real", "kg"}, value.fuel_mass_kg);
+  }
+};
+
 } // namespace sim::presentation
 #endif

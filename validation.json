@@ -1,31 +1,31 @@
 {
   "date": "2026-12-10",
-  "stage": "0.7.0 step 4e: typed motion port at regular backend session lifecycle; Qt runtime proven; new SEN session target run pending",
+  "stage": "0.8.0 step 4f: Qt presentation adapter with schema-driven field mapping; SEN 4e baseline user-confirmed at 1359bf7",
   "cpp_standard": 17,
   "qt_version": "6.11.2",
   "qt_linkage": "shared",
   "plugin_contract_version": 1,
   "native_toolchain": "Clang 23.1.6 / LLVM-MinGW / Windows",
-  "native_tests": "23/23 full native CTest suites and 15/15 Qt-free core suites passed on 2026-12-10; actual Qt plugin loading and pretty-printers included; no new SEN runtime claim",
-  "sanitizers": "Historical 0.6.0 core-only ASan + UBSan: 13/13 passed. New Qt motion runtime and SEN session code not sanitizer-tested in 0.7.0",
-  "cmake_package_consumer": "Fresh 0.7.0 core/full installs and independent find_package(SimBackend 0.7) consumers built and executed; Qt search disabled for core; full consumer dynamically loaded installed motion plugin and received 70 values before finished",
+  "native_tests": "26/26 full native CTest suites and 15/15 Qt-free core suites passed on 2026-12-10; new Qt model contract, end-to-end probe and schema-Qt field addition included",
+  "sanitizers": "Historical 0.6.0 core-only ASan + UBSan 13/13 passed; 0.8 Qt presentation and shared channel placement not sanitizer-tested",
+  "cmake_package_consumer": "Fresh 0.8.0 core/full installs and independent find_package(SimBackend 0.8) consumers built and executed; core Qt discovery disabled; Qt model consumer links only sim::qt_presentation and uses no application/backend runtime",
   "tooling": {
     "llvm_major": 23,
     "format": "passed; original configuration unchanged",
-    "tidy": "Passed with user rules for 4 changed normal TUs and 2 new SEN session/probe TUs in step 4e; unchanged TUs retain prior baseline evidence",
-    "clangd": "Historical baseline retained; new 4e TUs compiler- and clang-tidy-checked, no fresh clangd run",
+    "tidy": "Passed with user rules for model, end-to-end probe, changed motion test backend, both new Qt model tests and changed SEN host; model checked against baseline and extended schema compile commands",
+    "clangd": "Historical baseline retained; new 0.8 files compiler- and clang-tidy-checked, no fresh clangd run",
     "additional_contract_tests": "RoleContracts, MotionWorkspaceTests, CatalogTests and CatalogExtensionTests checked with project configuration; historical FieldTests and SchemaExtensionTests clean; deliberate invalid enum value has a local explained NOLINT",
     "large_scaling_test_analysis": "additional clang-tidy run timed out at 120 seconds; not claimed as a complete lint pass; compiler/runtime/ASan/UBSan tests passed"
   },
   "compose_config": "passed",
-  "linux_gcc12_container": "No agent execution due previously denied WSL/Docker access; user confirms real SEN baselines through 4d/1b1aab6; new 4e target run pending",
+  "linux_gcc12_container": "No agent execution due previously denied WSL/Docker access; user confirms SEN baselines through 4e/1359bf7; current 0.8 SEN regression run not executed by agent",
   "conan_qt_resolution": "ConanCenter qt/6.11.2 recipe: HTTP 404; optional internal recipe route retained",
   "sen_adapter": {
     "source_tag": "0.7.1",
     "source_commit": "076df0d2b59369423b357a2d504850962b1320df",
     "sdk_builder": "Upstream Conan recipe and gcc12/C++17/libstdc++11 profile; user target run now reaches actual SEN plugin execution; no agent Linux build",
     "windows_sdk_sha256": "fa7444b3a12817c7934843cf0d0f165bf6094164cb20acf78e690405a9826480",
-    "api_check": "Official SEN model, reader/fixture static libraries and new regular-session Qt plugin MOC/object built; new SEN-free host fully linked; no incompatible MSVC/MinGW plugin link/runtime attempted",
+    "api_check": "SEN model/reader/fixture targets, all three plugin objects/MOC and both SEN-free Qt hosts checked after shared-channel extraction; no incompatible MSVC/MinGW plugin link/runtime attempted",
     "runtime_test": "SEN baselines through 4e including sen-session-integration user-confirmed at 1359bf7; no product FOM/network integration",
     "product_mapping": "pending real FOM/bindings, bus configuration and SE contract; fixture uses private test model and local bus only"
   },
@@ -46,21 +46,19 @@
     "linux_attach": "not executed from this session"
   },
   "documentation": {
-    "uml_sources": 24,
-    "pdf_pages": 70,
+    "uml_sources": 26,
+    "pdf_pages": 73,
     "plantuml_version": "1.2025.10",
     "checks": [
-      "local links",
-      "old names confined to migration",
-      "source/output digests",
-      "HTML/PDF from common sources",
-      "all PDF pages rendered and visually inspected",
-      "exact explanation found in PDF",
-      "Updated prior future-runtime statements and target-model scope to current 0.7.0 slice",
-      "All pages rendered; changed pages visually inspected, unchanged page bodies pixel-matched to previously reviewed pages"
+      "Local links and anchors",
+      "Old names confined to migration",
+      "Source/output digests",
+      "HTML/PDF from 22 common Markdown sources and target model; 26 UML views",
+      "All 73 pages rendered; changed pages visually inspected, unchanged page bodies pixel-matched to reviewed prior pages",
+      "Exact requested event-flow explanation retained; Qt boundary and separate model completion explained"
     ],
     "reviewed_on": "2026-12-10",
-    "markdown_sources": 21
+    "markdown_sources": 22
   },
   "motion_core": {
     "cpp_only_build": true,
@@ -69,7 +67,7 @@
     "aggregation": "field-wise: availability, configured priority, lexical source/object tie-break",
     "transport": "Synchronous own domain port, optionally fed by bounded Qt motion_runtime channel in the same application owner thread",
     "presentation": "owned snapshots and synchronous change notifications",
-    "source_simulation": "Deterministic live test source, actual local JSON catalog, regular Qt motion test backend and embedded SEN test-model reader; new regular SEN session target run pending"
+    "source_simulation": "Deterministic test sources, actual JSON catalog and regular Qt motion backend; embedded SEN test-model baseline through 4e user-confirmed; Qt end-to-end presentation probe uses the SEN-free test backend"
   },
   "based_on_user_commit": "07860384bbaa3b19cbd41faebbb30ea3f9b547da",
   "schema_scaling": {
@@ -175,7 +173,7 @@
   },
   "domain_design": {
     "date": "2026-12-08",
-    "status": "Steps 1-3 implemented; SEN 4b/4c/4d user-confirmed; 4e regular Qt session integration proven, new regular SEN session target run pending",
+    "status": "Steps 1-3 implemented; SEN 4b-4e user-confirmed; 4f read-only Qt model and schema-driven field mapping proven natively",
     "user_confirmed": "Target requests and direct state setting are separate operations; future first quantities: course over ground, ground speed, altitude MSL",
     "use_cases": [
       "Observe existing object",
@@ -187,7 +185,7 @@
       "create": 6,
       "motion": 10
     },
-    "next_slice": "Run sen-session-integration in existing SEN container; product mapping and write operations require missing SE/FOM contracts",
+    "next_slice": "Visible QML interface; product SE and write contracts still require missing bindings and decisions",
     "open_decisions": [
       "F-02",
       "F-03",
@@ -196,14 +194,13 @@
       "F-06"
     ],
     "checks": [
-      "24 PlantUML views syntax-checked and rendered",
-      "70 PDF pages rendered, text-checked and visually inspected",
-      "23 native full and 15 Qt-free core CTest suites passed",
-      "Fresh core/full SDK 0.7 consumers built and executed",
-      "New SEN regular-session plugin object/MOC compiled and SEN-free host linked",
-      "SEN baselines through 4d user-confirmed; additional 4e SEN session target run pending"
+      "26 native full and 15 Qt-free core CTest suites passed",
+      "Independent 0.8 core and Qt-model SDK consumers built/executed",
+      "Actual SEN static targets/plugin objects and SEN-free host links checked; no agent SEN runtime execution",
+      "SEN baseline through 4e user-confirmed at 1359bf7",
+      "22 Markdown sources, 26 UML views and 73 reviewed PDF pages"
     ],
-    "implementation_version": "0.7.0",
+    "implementation_version": "0.8.0",
     "step_commits": {
       "step_1": "87d35c8",
       "step_2": "1d40056",
@@ -335,6 +332,30 @@
       "External SE connection",
       "Network transport",
       "Write operations"
+    ]
+  },
+  "qt_presentation": {
+    "version": "0.8.0",
+    "date": "2026-12-10",
+    "target": "sim::qt_presentation",
+    "boundary": "Only own presentation_api and QtCore public; qt_support private; no Application, State, Backend runtime or SEN dependency",
+    "model": "Read-only QAbstractListModel, fixed run, own EntityId rows, separate observed/planned role maps",
+    "schema": "Generated field visitors use declared view names for observed and plan values; no field-specific role list in adapter",
+    "threading": "Thread-safe own-value sink; always queued to model owner thread; no new thread",
+    "completion": "Producer quiescence required; finish closes input and queues final drain; model finished after all pending views; immediate destruction is cancellation",
+    "overload": "Bounded message count; overflow discards queue and permanently sets deliveryFailed, even if final drain overtakes overflow callback",
+    "checks": [
+      "Qt row signal protocol, role values, missing versus zero, old/wrong-run views and uint64 precision",
+      "Foreign std::thread delivery, 70-view final drain, finish requested from model signal, overload and sink outliving model",
+      "Actual dynamic backend + JSON catalog + core + Qt model end-to-end probe",
+      "Unmodified production Qt adapter compiled against schema-only vertical-speed addition and independent climb-rate view name",
+      "Installed Qt SDK consumer linked solely to sim::qt_presentation"
+    ],
+    "limitations": [
+      "No visual QtQuick/QML test or UI yet",
+      "No byte budget, coalescing or frame-rate limit",
+      "No entity removal or in-place run switch",
+      "Model structural callbacks must use deleteLater for destruction and must not throw"
     ]
   }
 }

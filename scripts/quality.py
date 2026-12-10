@@ -50,6 +50,8 @@ def main():
                   ROOT / 'tools/motion_probe/main.cpp',
                   ROOT / 'libs/sim_qt_runtime/src/BackendSessionController.cpp',
                   ROOT / 'libs/sim_motion_runtime/src/MotionSessionController.cpp',
+                  ROOT / 'libs/sim_qt_presentation/src/MotionWorkspaceModel.cpp',
+                  ROOT / 'tools/qt_presentation_probe/main.cpp',
                   ROOT / 'plugins/motion_test/Plugin.cpp',
                   ROOT / 'tools/motion_session_probe/main.cpp',
                   ROOT / 'plugins/test_backend/TestBackend.cpp',

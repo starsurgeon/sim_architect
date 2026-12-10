@@ -1,6 +1,24 @@
-# Validierung von Backend und Datenkern 0.7.0
+# Validierung von Backend, Fachkern und Qt-Präsentation 0.8.0
 
-## Aktueller Nachweis: reguläre Sessions und Bewegungsport (4e)
+## Aktueller Nachweis: Qt-Präsentationsadapter (4f)
+
+Stand 10.12.2026. Der Benutzer bestätigt alle SEN-Tests bis einschließlich sen-session-integration für 1359bf7. Der neue Qt-Präsentationsadapter wird gegen eigene Workspace-Ansichten geprüft. [QT_PRESENTATION.md](docs/QT_PRESENTATION.md) erklärt Rollen, Feldbesucher, Thread-/Lebensdauerregeln und den zusätzlichen Modellabschluss.
+
+| Prüfung | Ausgeführtes Ergebnis |
+|---|---|
+| Voller nativer Build | 26/26 CTest-Suiten erfolgreich mit echtem QtCore 6.11.2; bestehende Backend-/Motion-Tests und Pretty-Printer bleiben bestanden |
+| Qt-freier Kernbuild | 15/15 CTest-Suiten erfolgreich, Qt-Suche deaktiviert |
+| Qt-Modellvertrag | Werte aus fremdem Thread, Qt-Zeilensignale, Rollen, Revision/Lauf, fehlende Werte versus Null, exakte 64-Bit-Revision, finaler Drain über 70 Ansichten, Überlast sowie Senke nach Modellzerstörung erfolgreich |
+| End-to-End-Probe | Regulär geladenes Testbackend plus echter JSON-Katalog über Fachkern/Workspace bis zum Qt-Modell: beobachtet 1.570 m stale, unabhängig geplant 1.200 m |
+| Feldaddition | Nur im Schema ergänzte vertical_speed_mps erscheint im unveränderten Qt-Produktionsadapter als climb_rate_mps: beobachtet 3 m/s stale, geplant 7 m/s |
+| SDK-Installation | Frische Kern-/Qt-Installationen 0.8.0; unabhängige find_package(SimBackend 0.8)-Verbraucher gebaut und ausgeführt. Qt-Verbraucher linkt ausschließlich sim::qt_presentation und damit weder Application noch Backend-Runtime |
+| Codequalität | Alle C++-Dateien mit unveränderten Benutzer-Formatregeln geprüft; clang-tidy für neues Modell, Probe, geändertes Testbackend, beide neue Tests und geänderten SEN-Host sauber |
+| SEN-API | Bestehende SEN-Modell-/Reader-/Fixtureziele, MOC und drei Pluginobjekte geprüft; beide SEN-freien Hosts gelinkt. Keine inkompatible MSVC-/MinGW-Verknüpfung oder SEN-Ausführung durch die Agentensitzung |
+| Dokumentation | 22 Markdown-Quellen, 26 UML-Sichten, 73 PDF-Seiten; alle gerendert, Änderungen visuell geprüft und unveränderte Seitenkörper mit geprüften Vorseiten verglichen; ursprüngliche Ablaufserklärung unverändert enthalten |
+
+Die Agentenprüfung verwendet Windows/LLVM-MinGW/Clang 23.1.6. Ein aktueller Debian-/Docker-Lauf für 0.8.0 wurde hier nicht ausgeführt. Die bisherigen SEN-Zielnachweise gelten für den bestätigten Stand 1359bf7; die vollständigen SEN-Proben bleiben Regressionstests. Im bestehenden SEN-Dev-Container bash scripts/build.sh gcc12-sen-debug ausführen. QtQuick, sichtbare QML-Oberfläche, Produkt-FOM-Abbildung und Steuerbefehle sind weiterhin nicht implementiert. Die nachfolgenden Abschnitte dokumentieren frühere Nachweise.
+
+## Historischer Nachweis: reguläre Sessions und Bewegungsport (4e / 0.7.0)
 
 Stand 10.12.2026. Die vom Benutzer bestätigte SEN-Mehrbusbasis 1b1aab6 ist als eigener Nachweis festgehalten. Der neue Schritt verbindet einen eigenen typisierten Bewegungsport mit dem vorhandenen Factory-/Session-Lebenszyklus. [MOTION_RUNTIME.md](docs/MOTION_RUNTIME.md) erklärt Portbindung, Zustellkontext und Abschlussreihenfolge.
 

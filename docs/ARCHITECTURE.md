@@ -1,6 +1,6 @@
 # Architektur: quellenunabhängige Anwendung, explizite Session-Steuerung
 
-Implementierungsstand 0.7.0; Dokumentation 10.12.2026. Diese Seite beschreibt den Backend-Unterbau. Der [Bewegungsdatenkern](MOTION_CORE.md) und die [Motion-Runtime](MOTION_RUNTIME.md) ergänzen Fachwerte und ihren Session-Transport. Das [fachliche Zielbild](architecture/README.md) beschreibt weitere Datenquellen, Fachbibliotheken, Aggregation und Präsentation.
+Implementierungsstand 0.8.0; Dokumentation 10.12.2026. Der [Fachkern](MOTION_CORE.md), die [Motion-Runtime](MOTION_RUNTIME.md) und der [Qt-Präsentationsadapter](QT_PRESENTATION.md) bilden getrennte Bibliotheken. Das [Zielbild](architecture/README.md) beschreibt darüber hinaus Produktintegration, weitere Fachfamilien und GUI-Aktionen.
 
 ## Fachliche Ausrichtung der nächsten Schritte
 
@@ -27,6 +27,8 @@ Die Anforderungen mit Begründung, Umsetzungsstand und Prüfnachweis stehen in [
 | `sim::qt_plugin_api` | Registrierung des eigenen Factory-Interfaces bei Qt | `sim::source_api`, QtCore |
 | `sim::qt_runtime` | `PluginCatalog`, `BackendSessionController` und interne `QueuedEventChannel`-Objekte | Eigene Verträge, QtCore; Qt-Plugin-Registrierung privat |
 | `sim::motion_runtime` | Typisierter Bewegungsport, Zustellung und Datenabschluss an einer regulären Session | `sim::qt_runtime`, `sim::entities`; keine SEN-Abhängigkeit |
+| `sim::qt_support` | Gemeinsame fachneutrale Kanalmechanik | QtCore |
+| `sim::qt_presentation` | Eigene Workspace-Ansichten auf Qt-Modellrollen abbilden | Eigene Präsentationsverträge, QtCore; keine Backend-/Application-Abhängigkeit |
 | `sim_backend_test` | Ladbare Testquelle mit eigener Session und einem Datenquellen-Thread | Eigene Verträge, QtCore, C++-Threads |
 | `sim-backend-probe` | Headless-Anwendung zur Beobachtung des Ablaufs | `sim::qt_runtime`; kein Link gegen die konkrete Testquelle |
 
@@ -78,7 +80,7 @@ SEN-Proxies, FOM-Klassen und geliehene Busreferenzen bleiben im Integrationsadap
 
 Der eigene Präsentationsvertrag bietet bereits aufbereitete Bewegungsansichten und Änderungsbenachrichtigungen an. Benutzerabsichten folgen später. Der Qt-Präsentationsadapter überträgt diese in GUI-Modelle im GUI-Thread. QML bekommt weder Backend-Sessions noch SEN-Objekte. Benutzerbefehle durchlaufen dieselben architektonischen Grenzen in Gegenrichtung, mit eigenen typisierten Auftrags- und Ergebnisverträgen.
 
-Der lokale JSON-Katalog, Beobachtungs-/Planungsansichten und SEN-Testmodell-Discovery sind implementiert. Die Motion-Session-Probe verbindet den Fachkern mit einem regulär geladenen Qt-Testbackend. Weitere Fachpfade, Produkt-FOM-Discovery und QML bleiben geplant. Die neue SEN-Session-Anbindung benötigt einen eigenen Zielnachweis.
+Der lokale Katalog, Beobachtungs-/Planungsansichten und SEN-Testmodell-Discovery sind implementiert; die SEN-Basis ist bis 4e bestätigt. Die Qt-Präsentationsprobe verbindet Testbackend und Katalog über den Fachkern mit dem eigenen Modell. Weitere Fachpfade, Produkt-FOM-Discovery und sichtbares QML bleiben geplant.
 
 ## Technische Referenzen
 
@@ -90,4 +92,4 @@ Die Online-Dokumentation der Versionslinie kann einen neueren Patchstand anzeige
 
 ## Eingebettete SEN-Referenzintegration seit 0.6.1
 
-[SEN_INTEGRATION.md](SEN_INTEGRATION.md) und [SEN_MULTIBUS.md](SEN_MULTIBUS.md) beschreiben die vom Benutzer bestätigte Basis bis 4d. Reader, Testsimulation und Modell liegen in eigenen Bibliotheken. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) verbindet ab 0.7.0 den Bewegungsport mit regulären Backend-Sessions und geordnetem Abschluss. Der Host bleibt frei von SEN-/Modell-/Plugin-Link-Abhängigkeiten. Das Qt-Testbackend ist geprüft; die neue reguläre SEN-Testsession benötigt einen Ziellauf. Produkt-FOM-Abbildung und Steuerung folgen mit den fehlenden SE-Unterlagen.
+[SEN_INTEGRATION.md](SEN_INTEGRATION.md), [SEN_MULTIBUS.md](SEN_MULTIBUS.md) und [MOTION_RUNTIME.md](MOTION_RUNTIME.md) beschreiben die vom Benutzer bestätigte SEN-Testmodellbasis bis 4e. [QT_PRESENTATION.md](QT_PRESENTATION.md) ergänzt seit 0.8.0 das eigene Qt-Modell. Die gemeinsame Kanalmechanik liegt in sim::qt_support; keine Fachbibliothek hängt dadurch von Qt ab. Produkt-FOM-Abbildung und Steuerung benötigen weiterhin die fehlenden SE-Unterlagen.

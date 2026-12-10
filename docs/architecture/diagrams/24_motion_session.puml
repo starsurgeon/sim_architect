@@ -1,6 +1,6 @@
 @startuml
 !include style.iuml
-title Session und typisierter Bewegungsport 4e: Qt-Testbackend geprüft, SEN-Ziellauf offen
+title Session und typisierter Bewegungsport 4e: Qt-Testbackend geprüft, SEN-Ziellauf durch Benutzer bestätigt
 actor "Aufrufer\nAnwendungsthread" as Caller
 participant "MotionSessionController\nOwner-Thread" as Motion
 participant "BackendSessionController\nSession-Ausführung" as Backend

@@ -1,6 +1,6 @@
 # Typisierter Bewegungsport an der gemeinsamen Session-Steuerung
 
-Stand 10.12.2026, SimBackend 0.7.0, Teilschritt 4e. Die SEN-Einbus-/Mehrbusbasis aus 4d ist vom Benutzer bestätigt. Dieser Schritt verbindet Fachwerte mit dem regulären Backend-Lebenszyklus. Der neue Qt-Testbackend-Lauf ist nativ geprüft; die neue reguläre SEN-Testsession muss im Zielcontainer geprüft werden. Produkt-/FOM-Bindings liegen weiterhin nicht vor.
+Stand 10.12.2026, Teilschritt 4e (eingeführt in 0.7.0). Der Benutzer bestätigt alle Tests einschließlich sen-session-integration für 1359bf7. Die Agentensitzung hat den SEN-Ziellauf nicht selbst ausgeführt. Seit 0.8.0 verwendet die Runtime sim::qt_support und kann mit dem [Qt-Präsentationsadapter](QT_PRESENTATION.md) verbunden werden. Produkt-/FOM-Bindings liegen weiterhin nicht vor.
 
 ## Anforderung und Bibliotheksgrenzen
 
@@ -14,7 +14,7 @@ Die bisherige BackendSessionController-Strecke transportiert Quellenstatus und D
 | sim::motion_runtime | MotionSessionController: Port binden, begrenzt puffern, im Owner-Thread zustellen und vor finished vollständig abschließen. |
 | sim::application | Identität, Quellenzuordnung, fachliche Werteprüfung, Projektion und getrennte Planung. Keine Qt-/SEN-Abhängigkeit. |
 
-MotionSessionController enthält eine generische BackendSessionController und einen zusätzlichen Bewegungskanal. Er erzeugt keinen weiteren Session-Ausführungsthread. Der Bewegungskanal verwendet dieselbe private TypedQueuedEventChannel-Mechanik; er erzeugt ebenfalls keinen Thread. Die Controller und der konsumierende Anwendungskern bleiben in ihrem erzeugenden Anwendungsthread. Eine spätere Präsentation erhält die aufbereiteten eigenen Ansichten, keine Session und keine SEN-Objekte.
+MotionSessionController enthält eine generische BackendSessionController und einen zusätzlichen Bewegungskanal. Er erzeugt keinen weiteren Session-Ausführungsthread. Der Bewegungskanal verwendet die gemeinsame TypedQueuedEventChannel-Mechanik aus sim::qt_support; er erzeugt ebenfalls keinen Thread. Die Controller und der konsumierende Anwendungskern bleiben in ihrem erzeugenden Anwendungsthread. Der Qt-Präsentationsadapter erhält die aufbereiteten eigenen Ansichten, keine Session und keine SEN-Objekte.
 
 ## Warum eine optionale Session-Fähigkeit?
 
@@ -24,7 +24,7 @@ Die generische Steuerung bietet dafür einen optionalen SessionSetup-Aufruf. Er 
 
 Das ist eine C++-SDK-Grenze: Compiler, Standardbibliothek und Qt-Konfiguration müssen zusammenpassen; RTTI ist für diese Fähigkeitsprüfung erforderlich. Die Interface-Typinformation bleibt bei ELF-Plugins auch mit ansonsten versteckten Symbolen sichtbar. Es wird keine compilerunabhängige ABI zugesagt. Die Factory-IID und Vertragsversion bleiben 1; inkompatible Änderungen eines Fachinterfaces benötigen eine ausdrückliche SDK-/Vertragsmigration.
 
-SimBackend hat jetzt Version 0.7.0. Verbraucher und Plugins neu bauen und find_package(SimBackend 0.7 CONFIG REQUIRED) verwenden. Der bisherige zweiparametrige start-Aufruf bleibt verfügbar. Qt bleibt 6.11.2, SEN bleibt 0.7.1. Die Kerninstallation ohne Qt exportiert die Fachwerte, aber keine Motion-Runtime.
+Das aktuelle SDK hat Version 0.8.0. Verbraucher und Plugins neu bauen und find_package(SimBackend 0.8 CONFIG REQUIRED) verwenden. Der zweiparametrige start-Aufruf bleibt verfügbar. Qt bleibt 6.11.2, SEN bleibt 0.7.1. Die Kerninstallation ohne Qt exportiert die Fachwerte, aber keine Qt-Runtimes oder Qt-Modelle.
 
 ## Ablauf, Datenbesitz und Abschluss
 
@@ -48,7 +48,7 @@ sim_motion_test ist eine reguläre Qt-Factory mit einer C++-Session, die IMotion
 
 motion-session-contract prüft normales Ende, Rückstau über mehrere Batches, fehlendes explizites Quellenende, frühen Stop, Startfehler nach ersten Werten, Überlast, ein Backend ohne Bewegungsfähigkeit und direkte Zerstörung während der letzten Zustellung. Die Ausführung verwendet echte geladene Qt-Module und echte Threads; sie benötigt kein SEN.
 
-sim_sen_session_plugin stellt zusätzlich die bestehende endliche SEN-Fixture hinter dieselbe reguläre Factory-/Session-Grenze. sim-sen-session-probe konsumiert ihre zwei Busse über MotionSessionController und prüft dieselben fachlichen Erwartungen wie die bestätigte Mehrbusbasis. Der Host ist gegen keine SEN-, Fixture- oder konkrete Pluginbibliothek gelinkt. Der neue sen-session-integration-Lauf ist noch kein bestätigter Zielnachweis.
+sim_sen_session_plugin stellt zusätzlich die bestehende endliche SEN-Fixture hinter dieselbe reguläre Factory-/Session-Grenze. sim-sen-session-probe konsumiert ihre zwei Busse über MotionSessionController und prüft dieselben fachlichen Erwartungen wie die bestätigte Mehrbusbasis. Der Host ist gegen keine SEN-, Fixture- oder konkrete Pluginbibliothek gelinkt. Der Benutzer hat sen-session-integration für 1359bf7 bestätigt.
 
 Die endliche SEN-Session beendet ihren Worker nach fester virtueller Schrittzahl; stop joint diesen endlichen Ablauf. Das ersetzt keine kooperative Stopplogik für eine dauerhafte reale SE. Produkt-FOM-Abbildung, Live-Verbindung, Wiederanbindung und Schreiboperationen folgen separat. Die beiden direkten SEN-Fixturetests bleiben als Regressionstests erhalten.
 

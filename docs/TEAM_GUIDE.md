@@ -42,6 +42,6 @@ Die Review-Fragen stehen in [REVIEW.md](REVIEW.md). [VALIDATION.md](../VALIDATIO
 
 ## Vor einer Freigabe als Framework
 
-Gemeinsam mit den nutzenden Teams müssen öffentliche API, Toolchain-/Qt-Kombinationen, Fehler-/Stop-Verträge und Änderungsregeln vereinbart werden. [MOTION_RUNTIME.md](MOTION_RUNTIME.md) erklärt den jetzt angebundenen lesenden Bewegungsport. Die SEN-Testmodellbasis bis 4d ist vom Benutzer bestätigt; der neue Session-Test benötigt einen Ziellauf. Produkt-SE, GUI und Schreibverträge bleiben offen.
+Gemeinsam mit den nutzenden Teams müssen API, Toolchain, Fehler-/Stop-Verträge und Änderungsregeln vereinbart werden. [QT_PRESENTATION.md](QT_PRESENTATION.md) ergänzt den Lesepfad um Rollen, Feldbesucher und Modellabschluss. SEN-Testmodellproben bis 4e sind vom Benutzer bestätigt. Produkt-SE, QML-Oberfläche und Schreibverträge bleiben offen.
 
 Die vorliegenden Texte machen diese Grenzen sichtbar. Sie behaupten keine bereits abgeschlossene Freigabe und keinen Nachweis aller zukünftigen Fachpfade.

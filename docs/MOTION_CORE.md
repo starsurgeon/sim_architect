@@ -88,7 +88,7 @@ Beide Quellen sind skriptgesteuerte Testquellen. Es handelt sich noch nicht um d
 
 Die Anwendung besitzt keinen eigenen Thread. Alle fachlichen Operationen einschließlich `snapshot()` laufen im erzeugenden Anwendungsthread und werden dort geprüft. Die Zerstörung setzt voraus, dass keine weiteren Aufrufer aktiv sind. Benachrichtigungen sind synchron im selben Thread; vor dem Callback sind die Ansichten aktualisiert. Der Handler darf lesen, aber keine reentranten Änderungen auslösen. Er ist `noexcept` und darf keine Exceptions entweichen lassen. Eine langsame Senke blockiert diesen Anwendungsthread. Die Motion-Runtime begrenzt den vorgelagerten Transport; GUI-Frequenzbegrenzung folgt separat.
 
-Die feste Senke wird bei Konstruktion als `shared_ptr` übernommen. Es gibt noch keine dynamischen Abonnements. Anwendung und Senke dürfen sich nicht gegenseitig besitzend referenzieren. Ein späterer Qt-Adapter muss eigene Ansichten gepuffert in den GUI-Thread überführen; Queued Connections entstehen durch diese Interfaces nicht automatisch.
+Die feste Senke wird bei Konstruktion als `shared_ptr` übernommen. Es gibt noch keine dynamischen Abonnements. Anwendung und Senke dürfen sich nicht gegenseitig besitzend referenzieren. Seit 0.8 übernimmt der [Qt-Präsentationsadapter](QT_PRESENTATION.md) eigene Ansichten gepuffert in den Modellthread; der Fachvertrag selbst erzeugt weiterhin keine Queued Connection.
 
 ## Bauen und nachvollziehen
 
@@ -108,7 +108,7 @@ ctest --test-dir build/core-debug --output-on-failure
 ./build/core-debug/bin/sim-motion-probe
 ~~~
 
-Die normalen Qt-Presets bleiben verfügbar. Der Kernexport kann mit `find_package(SimBackend 0.7 CONFIG REQUIRED)` und `sim::application` konsumiert werden. Bei einer Kerninstallation ohne Qt bleiben die Qt-Targets ausgeschlossen.
+Die normalen Qt-Presets bleiben verfügbar. Der Kernexport kann mit `find_package(SimBackend 0.8 CONFIG REQUIRED)` und `sim::application` konsumiert werden. Bei einer Kerninstallation ohne Qt bleiben die Qt-Targets ausgeschlossen.
 
 ## Grenzen und nächste Integration
 
@@ -116,4 +116,4 @@ Dieser Schritt liefert aktuelle Bewegungsansichten und synchrone Änderungsbenac
 
 Seit 0.5.0 projiziert ein Einzelupdate nur die betroffene Entität und liest über einen Index deren Quellenbindungen. Quellenverlust und Epochwechsel betreffen die Entitäten mit tatsächlichen Beiträgen der Quelle. [SCALING.md](SCALING.md) beschreibt den gemeinsamen Store und die 10-/100-/1.000-Felder-Prüfungen. Vollständige Lesestände und Ansichten verursachen weiterhin feldzahlabhängige Kosten. Die Motion-Runtime begrenzt Nachrichtenanzahl und bricht bei Überlast sichtbar ab; Byte-Limits bleiben offen. Tombstones wachsen innerhalb einer Sitzung mit den gesehenen Objektkennungen.
 
-Der typisierte Bewegungsport ist seit 0.7.0 an die gemeinsame Session-Steuerung angebunden. Ein späterer Qt-Präsentationsadapter kann die vorhandenen Ansichten konsumieren. Fachliche Steueraufträge bekommen eigene Absichts-/Ergebnisverträge; sie werden nicht als beobachtete Bewegungswerte ausgegeben.
+Der typisierte Bewegungsport ist seit 0.7.0 an die gemeinsame Session-Steuerung angebunden. Seit 0.8 konsumiert der Qt-Präsentationsadapter die vorhandenen Ansichten. Fachliche Steueraufträge bekommen eigene Absichts-/Ergebnisverträge; sie werden nicht als beobachtete Bewegungswerte ausgegeben.

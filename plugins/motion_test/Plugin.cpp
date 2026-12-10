@@ -108,7 +108,10 @@ private:
     sim::entities::MotionObservation value{
       object_key(),
       sequence,
-      {"motion-session-run", static_cast<std::int64_t>(sequence * 20)},
+      {
+        config_.options.count("run") != 0 ? config_.options.at("run") : "motion-session-run",
+        static_cast<std::int64_t>(sequence * 20),
+      },
       {},
     };
     value.motion.altitude_msl_m = 1500 + static_cast<double>(sequence);
@@ -178,9 +181,14 @@ public:
   {
     for (const auto& option : config.options)
     {
-      if (option.first != "hold" && option.first != "fail_start" && option.first != "omit_lost")
+      if (option.first != "hold" && option.first != "fail_start" && option.first != "omit_lost" &&
+          option.first != "run")
       {
         throw sim::source::BackendError("Unbekannte Bewegungs-Testoption.");
+      }
+      if (option.first == "run" && option.second.empty())
+      {
+        throw sim::source::BackendError("Testlaufkennung darf nicht leer sein.");
       }
     }
     return std::make_unique<MotionTestSession>(config);

@@ -142,5 +142,17 @@
     "title": "Gemeinsame Session-Steuerung und typisierter Bewegungsport",
     "kind": "Sequenzdiagramm",
     "status": "implemented"
+  },
+  {
+    "id": "25_qt_presentation",
+    "title": "Qt-Präsentationsmodell und Bibliotheksgrenzen",
+    "kind": "Komponentendiagramm",
+    "status": "implemented"
+  },
+  {
+    "id": "26_qt_model_delivery",
+    "title": "Ansichtszustellung und Qt-Modellabschluss",
+    "kind": "Sequenzdiagramm",
+    "status": "implemented"
   }
 ]

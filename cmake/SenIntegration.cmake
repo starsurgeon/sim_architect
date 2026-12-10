@@ -58,9 +58,8 @@ sim_project_options(sim-sen-session-probe)
 
 add_executable(sim-sen-motion-probe tools/sen_motion_probe/main.cpp)
 set_target_properties(sim-sen-motion-probe PROPERTIES AUTOMOC OFF)
-target_include_directories(sim-sen-motion-probe PRIVATE libs/sim_qt_runtime/src
-    plugins/sen_demo)
-target_link_libraries(sim-sen-motion-probe PRIVATE sim_application sim_sen_demo_api Qt6::Core Threads::Threads)
+target_include_directories(sim-sen-motion-probe PRIVATE plugins/sen_demo)
+target_link_libraries(sim-sen-motion-probe PRIVATE sim_application sim_sen_demo_api sim_qt_support Threads::Threads)
 sim_project_options(sim-sen-motion-probe)
 if(BUILD_TESTING)
     add_test(NAME sen-motion-integration COMMAND sim-sen-motion-probe $<TARGET_FILE:sim_sen_demo_plugin>)

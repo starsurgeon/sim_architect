@@ -1,5 +1,3 @@
-#include "TypedQueuedEventChannel.hpp"
-
 #include <QPointer>
 #include <QThread>
 #include <algorithm>
@@ -7,6 +5,7 @@
 #include <map>
 #include <sim/entities/MotionFeedSource.hpp>
 #include <sim/motion_runtime/MotionSessionController.hpp>
+#include <sim/qt_support/detail/TypedQueuedEventChannel.hpp>
 #include <type_traits>
 #include <utility>
 
@@ -14,7 +13,7 @@ namespace sim::motion_runtime
 {
 namespace
 {
-using Channel = qt_runtime::detail::TypedQueuedEventChannel<entities::MotionFeedEvent, entities::IMotionFeedSink>;
+using Channel = qt_support::detail::TypedQueuedEventChannel<entities::MotionFeedEvent, entities::IMotionFeedSink>;
 
 class RecordingSink final : public entities::IMotionFeedSink
 {

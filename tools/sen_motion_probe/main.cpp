@@ -1,12 +1,12 @@
 #include "FixturePluginApi.hpp"
 #include "ProbeReceiver.hpp"
-#include "TypedQueuedEventChannel.hpp"
 
 #include <QCoreApplication>
 #include <QPluginLoader>
 #include <QTimer>
 #include <exception>
 #include <iostream>
+#include <sim/qt_support/detail/TypedQueuedEventChannel.hpp>
 #include <sim/sen_demo/Fixture.hpp>
 #include <stdexcept>
 #include <string>
@@ -16,7 +16,7 @@
 namespace
 {
 using Channel =
-  sim::qt_runtime::detail::TypedQueuedEventChannel<sim::entities::MotionFeedEvent, sim::entities::IMotionFeedSink>;
+  sim::qt_support::detail::TypedQueuedEventChannel<sim::entities::MotionFeedEvent, sim::entities::IMotionFeedSink>;
 
 void report_success(bool multibus)
 {

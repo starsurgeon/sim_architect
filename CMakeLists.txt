@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(sim_backend VERSION 0.7.0 LANGUAGES CXX)
+project(sim_backend VERSION 0.8.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -95,6 +95,27 @@ if(SIM_BUILD_QT_BACKEND)
         message(FATAL_ERROR "QtCore 6.11.2 fehlt. Dev Container neu bauen; reiner Datenkern: -DSIM_BUILD_QT_BACKEND=OFF.")
     endif()
     set(CMAKE_AUTOMOC ON)
+    # Gemeinsame fachneutrale Kanalmechanik. Präsentation darf keine privaten
+    # Header der Backend-Runtime einschließen müssen.
+    add_library(sim_qt_support INTERFACE)
+    add_library(sim::qt_support ALIAS sim_qt_support)
+    set_target_properties(sim_qt_support PROPERTIES EXPORT_NAME qt_support)
+    target_include_directories(sim_qt_support INTERFACE
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libs/sim_qt_support/include>"
+        "$<INSTALL_INTERFACE:include/sim_qt_support>")
+    target_link_libraries(sim_qt_support INTERFACE Qt6::Core)
+    install(DIRECTORY libs/sim_qt_support/include/ DESTINATION include/sim_qt_support)
+    add_library(sim_qt_presentation STATIC
+        libs/sim_qt_presentation/src/MotionWorkspaceModel.cpp
+        libs/sim_qt_presentation/include/sim/qt_presentation/MotionWorkspaceModel.hpp)
+    add_library(sim::qt_presentation ALIAS sim_qt_presentation)
+    set_target_properties(sim_qt_presentation PROPERTIES EXPORT_NAME qt_presentation)
+    target_include_directories(sim_qt_presentation PUBLIC
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libs/sim_qt_presentation/include>"
+        "$<INSTALL_INTERFACE:include/sim_qt_presentation>")
+    target_link_libraries(sim_qt_presentation PUBLIC sim_presentation_api Qt6::Core PRIVATE sim_qt_support)
+    sim_project_options(sim_qt_presentation)
+    install(DIRECTORY libs/sim_qt_presentation/include/ DESTINATION include/sim_qt_presentation)
     add_library(sim_catalog_adapter STATIC libs/sim_catalog_adapter/src/ScenarioCatalog.cpp)
     add_library(sim::catalog_adapter ALIAS sim_catalog_adapter)
     set_target_properties(sim_catalog_adapter PROPERTIES EXPORT_NAME catalog_adapter AUTOMOC OFF)
@@ -121,8 +142,7 @@ if(SIM_BUILD_QT_BACKEND)
         add_test(NAME scenario-probe COMMAND sim-scenario-probe "${CMAKE_CURRENT_SOURCE_DIR}/examples/scenario-catalog.json")
         set_tests_properties(scenario-probe PROPERTIES PASS_REGULAR_EXPRESSION "PASS: B-01/B-02")
         add_executable(sim-motion-channel-tests tests/MotionChannelTests.cpp)
-        target_include_directories(sim-motion-channel-tests PRIVATE libs/sim_qt_runtime/src)
-        target_link_libraries(sim-motion-channel-tests PRIVATE sim_entities Qt6::Core Threads::Threads)
+        target_link_libraries(sim-motion-channel-tests PRIVATE sim_entities sim_qt_support Threads::Threads)
         set_target_properties(sim-motion-channel-tests PROPERTIES AUTOMOC OFF)
         sim_project_options(sim-motion-channel-tests)
         add_test(NAME motion-channel COMMAND sim-motion-channel-tests)
@@ -144,7 +164,7 @@ if(SIM_BUILD_QT_BACKEND)
     target_include_directories(sim_qt_runtime PUBLIC
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libs/sim_qt_runtime/include>"
         "$<INSTALL_INTERFACE:include/sim_qt_runtime>")
-    target_link_libraries(sim_qt_runtime PUBLIC sim_source_api Qt6::Core PRIVATE sim_qt_plugin_api Threads::Threads)
+    target_link_libraries(sim_qt_runtime PUBLIC sim_source_api Qt6::Core PRIVATE sim_qt_plugin_api sim_qt_support Threads::Threads)
     sim_project_options(sim_qt_runtime)
     add_library(sim_motion_runtime STATIC
         libs/sim_motion_runtime/src/MotionSessionController.cpp
@@ -153,9 +173,8 @@ if(SIM_BUILD_QT_BACKEND)
     set_target_properties(sim_motion_runtime PROPERTIES EXPORT_NAME motion_runtime)
     target_include_directories(sim_motion_runtime PUBLIC
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libs/sim_motion_runtime/include>"
-        "$<INSTALL_INTERFACE:include/sim_motion_runtime>"
-        PRIVATE libs/sim_qt_runtime/src)
-    target_link_libraries(sim_motion_runtime PUBLIC sim_qt_runtime sim_entities)
+        "$<INSTALL_INTERFACE:include/sim_motion_runtime>")
+    target_link_libraries(sim_motion_runtime PUBLIC sim_qt_runtime sim_entities PRIVATE sim_qt_support)
     sim_project_options(sim_motion_runtime)
     function(sim_backend_module target source)
         add_library(${target} MODULE ${source})
@@ -171,6 +190,11 @@ if(SIM_BUILD_QT_BACKEND)
     set_target_properties(sim-motion-session-probe PROPERTIES AUTOMOC OFF)
     target_link_libraries(sim-motion-session-probe PRIVATE sim_motion_runtime sim_application)
     sim_project_options(sim-motion-session-probe)
+    add_executable(sim-qt-presentation-probe tools/qt_presentation_probe/main.cpp)
+    set_target_properties(sim-qt-presentation-probe PROPERTIES AUTOMOC OFF)
+    target_link_libraries(sim-qt-presentation-probe PRIVATE sim_motion_runtime sim_application sim_catalog_adapter sim_qt_presentation)
+    sim_project_options(sim-qt-presentation-probe)
+    install(TARGETS sim-qt-presentation-probe RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     add_executable(sim-backend-probe tools/backend_probe/main.cpp)
     target_link_libraries(sim-backend-probe PRIVATE sim_qt_runtime)
     sim_project_options(sim-backend-probe)
@@ -192,6 +216,16 @@ if(SIM_BUILD_QT_BACKEND)
             $<TARGET_FILE:sim_motion_test> $<TARGET_FILE:sim_backend_test>)
         set_tests_properties(motion-session-contract PROPERTIES TIMEOUT 20
             PASS_REGULAR_EXPRESSION "PASS: typed motion session")
+        add_executable(sim-qt-presentation-tests tests/QtPresentationTests.cpp)
+        set_target_properties(sim-qt-presentation-tests PROPERTIES AUTOMOC OFF)
+        target_link_libraries(sim-qt-presentation-tests PRIVATE sim_qt_presentation Threads::Threads)
+        sim_project_options(sim-qt-presentation-tests)
+        add_test(NAME qt-presentation-contract COMMAND sim-qt-presentation-tests)
+        set_tests_properties(qt-presentation-contract PROPERTIES TIMEOUT 20)
+        add_test(NAME qt-presentation-probe COMMAND sim-qt-presentation-probe
+            $<TARGET_FILE:sim_motion_test> "${CMAKE_CURRENT_SOURCE_DIR}/examples/scenario-catalog.json")
+        set_tests_properties(qt-presentation-probe PROPERTIES TIMEOUT 20
+            PASS_REGULAR_EXPRESSION "PASS: backend [+] catalog [+] domain core [+] Qt model")
         # Kleine, immer mit Debugwerten gebaute Fixture für einen echten GDB-Test.
         add_executable(sim-debug-values tests/fixtures/QtDebugValues.cpp)
         target_link_libraries(sim-debug-values PRIVATE Qt6::Core)
@@ -205,7 +239,8 @@ if(SIM_BUILD_QT_BACKEND)
         sim_project_options(sim-debug-values)
     endif()
 
-    install(TARGETS sim_qt_plugin_api sim_qt_runtime sim_motion_runtime EXPORT SimBackendTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    install(TARGETS sim_qt_plugin_api sim_qt_runtime sim_motion_runtime sim_qt_support sim_qt_presentation
+        EXPORT SimBackendTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
     install(DIRECTORY libs/sim_motion_runtime/include/ DESTINATION include/sim_motion_runtime)
     install(TARGETS sim-motion-session-probe RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(TARGETS sim_motion_test LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/sim/plugins RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}/sim/plugins)

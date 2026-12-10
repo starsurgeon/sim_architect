@@ -1,10 +1,9 @@
-#include "TypedQueuedEventChannel.hpp"
-
 #include <QCoreApplication>
 #include <QEventLoop>
 #include <QTimer>
 #include <iostream>
 #include <sim/entities/MotionFeed.hpp>
+#include <sim/qt_support/detail/TypedQueuedEventChannel.hpp>
 #include <stdexcept>
 #include <thread>
 #include <utility>
@@ -13,7 +12,7 @@
 namespace
 {
 using Channel =
-  sim::qt_runtime::detail::TypedQueuedEventChannel<sim::entities::MotionFeedEvent, sim::entities::IMotionFeedSink>;
+  sim::qt_support::detail::TypedQueuedEventChannel<sim::entities::MotionFeedEvent, sim::entities::IMotionFeedSink>;
 
 void require(bool condition, const char* message)
 {

@@ -15,6 +15,8 @@ allowed = {
     'sim_qt_plugin_api': {'sim_source_api', 'sim_types'},
     'sim_qt_runtime': {'sim_source_api', 'sim_types'},
     'sim_motion_runtime': {'sim_qt_runtime', 'sim_source_api', 'sim_entities', 'sim_types'},
+    'sim_qt_support': set(),
+    'sim_qt_presentation': {'sim_presentation_api', 'sim_entities', 'sim_types'},
 }
 headers = {}
 for library in allowed:
@@ -24,7 +26,7 @@ for library in allowed:
     for path in (root / 'libs' / library / 'include').rglob('*.hpp'):
         for name in re.findall(r'#include\s*[<"]([^>"]+)[>"]', path.read_text(encoding='utf-8')):
             assert not name.startswith(('sen/', 'stl/')), (path, name)
-            if library not in {'sim_qt_plugin_api', 'sim_qt_runtime', 'sim_motion_runtime'}:
+            if library not in {'sim_qt_plugin_api', 'sim_qt_runtime', 'sim_motion_runtime', 'sim_qt_support', 'sim_qt_presentation'}:
                 assert not name.startswith(('Q', 'Qt')), (path, name)
             if name in headers:
                 dependency = headers[name][0]
@@ -58,6 +60,17 @@ for library in ['sim_types', 'sim_source_api', 'sim_entities', 'sim_state', 'sim
         for name in re.findall(r'#include\s*[<" ]([^>"]+)[>"]', path.read_text(encoding='utf-8')):
             assert not name.startswith(('Q', 'Qt', 'sen/', 'stl/')), (path, name)
 assert 'MotionObservation' not in api
+# Der Qt-Adapter konsumiert nur eigene Präsentationsverträge; selbst seine
+# Implementierung darf weder den Datenkern aufrufen noch Backends steuern.
+for path in (root / 'libs/sim_qt_presentation').rglob('*'):
+    if path.suffix in {'.cpp', '.hpp'}:
+        assert not re.search(r'#include\s*[<"]sim/(?:application|state|source|qt_runtime|motion_runtime|sen)',
+                             path.read_text(encoding='utf-8')), path
+links = re.search(r'target_link_libraries\(sim_qt_presentation\s+([^)]*)\)', cmake).group(1)
+assert not any(item.startswith(('sen', 'sim_qt_runtime', 'sim_motion_runtime', 'sim_application', 'sim_source_api'))
+               for item in links.split()), links
+ui_probe_links = re.search(r'target_link_libraries\(sim-qt-presentation-probe\s+([^)]*)\)', cmake).group(1)
+assert 'sim_motion_test' not in ui_probe_links and 'sen::' not in ui_probe_links, ui_probe_links
 runtime = (root / 'libs/sim_qt_runtime/include/sim/qt_runtime/BackendSessionController.hpp').read_text(encoding='utf-8')
 assert 'sim/entities/' not in runtime  # Der generische Controller bleibt fachneutral.
 motion_links = re.search(r'target_link_libraries\(sim-motion-session-probe\s+([^)]*)\)', cmake).group(1)

@@ -1,5 +1,5 @@
-#ifndef SIM_QT_RUNTIME_TYPED_QUEUED_EVENT_CHANNEL_HPP
-#define SIM_QT_RUNTIME_TYPED_QUEUED_EVENT_CHANNEL_HPP
+#ifndef SIM_QT_SUPPORT_TYPED_QUEUED_EVENT_CHANNEL_HPP
+#define SIM_QT_SUPPORT_TYPED_QUEUED_EVENT_CHANNEL_HPP
 #include <QMetaObject>
 #include <QObject>
 #include <deque>
@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace sim::qt_runtime::detail
+namespace sim::qt_support::detail
 {
 // Gerichteter Ereigniskanal: publish() übernimmt eigene Werte, eine begrenzte
 // Queue puffert sie, und Qt plant ihre Zustellung im Thread des Zielobjekts ein.
@@ -183,5 +183,5 @@ private:
   bool closed_ = false, overflow_ = false, scheduled_ = false;
 };
 
-} // namespace sim::qt_runtime::detail
+} // namespace sim::qt_support::detail
 #endif

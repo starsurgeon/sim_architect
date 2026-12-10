@@ -1,0 +1,33 @@
+@startuml
+!include style.iuml
+title Implementiert 0.8.0: Workspace-Ansicht und eigener Qt-Modellabschluss
+participant "Composition Root" as Root
+participant "MotionApplication / Workspace\nAnwendungsthread" as App
+participant "Präsentationssenke\nthreadfähiger Werteingang" as Sink
+queue "Typisierter Kanal\nkein eigener Thread" as Channel
+participant "MotionWorkspaceModel\nQt-Modellthread" as Model
+participant "Spätere Qt-/QML-Sicht" as Gui
+Root -> Model : erzeugen; sink() holen
+Root -> App : Workspace mit eigener Senke erzeugen
+App -> Sink : synchrone vollständige WorkspaceView
+Sink -> Channel : eigene Wertkopie einreihen
+Sink --> App : keine Qt-Modellrückrufe
+Channel -> Model : Batch im Modellthread
+Model -> Gui : begin/endInsertRows oder dataChanged
+note over App,Model
+  In der Probe derselbe Hauptthread; Zustellung bleibt queued.
+  Ein Vertragstest liefert zusätzlich aus einem fremden Thread.
+  Nur eigene Ansichtsfeldnamen; keine Roh-Beobachtungsaggregation im Modell.
+end note
+Root -> Root : MotionSessionController.finished\nalle synchronen Kern-Callbacks beendet
+Root -> Model : finish()
+Model -> Channel : schließen; Restansichten übernehmen
+Model -> Model : finalen Drain einreihen
+Model -> Gui : letzte Rollenwerte / Änderungen
+Model --> Root : finished; inputFinished = true
+note over Channel,Gui
+  Normales Budget 64; finaler Drain übernimmt alle verbleibenden Ansichten.
+  Überlast bleibt deliveryFailed; finished allein bedeutet keinen Erfolg.
+  Destruktion verwirft Restansichten und meldet keinen Abschluss.
+end note
+@enduml

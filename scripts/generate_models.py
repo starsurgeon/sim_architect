@@ -48,6 +48,8 @@ def validate(schema):
     for group in [["payload", "observation", "input_sink"], ["view", "view_reader", "view_sink"]]:
         if len({schema[key] for key in group}) != len(group):
             raise ValueError("Öffentliche Typnamen müssen je Namensraum eindeutig sein")
+    if schema['name'] + 'ViewFields' in {schema[key] for key in ['view', 'view_reader', 'view_sink']}:
+        raise ValueError('Ansichtsname kollidiert mit dem erzeugten Feldbesucher')
     enums = schema.get("enums", {})
     for name, members in enums.items():
         identifier(name)
@@ -207,6 +209,21 @@ def render(schema):
     view_body += f"class {receiver} {{public:\n{special_members(receiver, True)}"
     view_body += f"// Vollständige Ansicht, synchron im Anwendungsthread; Handler darf nicht mutieren.\n"
     view_body += f"virtual void {notify}({view} view) noexcept = 0;\n}};\n"
+    # Präsentationsadapter besuchen die eigene Ansicht samt deklarierter
+    # Metadaten. Die Zuordnung darf vom Eingangsfeldnamen abweichen; dieselbe
+    # Benennung gilt auch für Planwerte. Keine Qt-Typen im erzeugten Vertrag.
+    view_body += f"\nstruct {name}ViewFields {{\n"
+    for method, argument, value_key in [
+            ('visit_observed', f'const {view}& value', 'name'),
+            ('visit_planned', f'const entities::{payload}& value', 'source')]:
+        view_body += f'template<class Visitor> static void {method}({argument}, Visitor visit){{\n'
+        for mapping in s['view_fields']:
+            field = fields[mapping['source']]
+            description = ','.join(json.dumps(value, ensure_ascii=True) for value in
+                                   [mapping['name'], field['type'], field.get('unit', '')])
+            view_body += f'visit(types::FieldDescription{{{description}}},value.{mapping[value_key]});\n'
+        view_body += '}\n'
+    view_body += '};\n'
     outputs[f"libs/sim_presentation_api/include/sim/presentation/{name}View.hpp"] = header(
         name + "View", ["vector", f"sim/entities/{name}Values.hpp", "sim/types/Identity.hpp",
                        "sim/presentation/PresentedValue.hpp"],

@@ -4,7 +4,7 @@ Stand 0.6.0, 08.12.2026. Dieser Schritt reduziert die wiederholte Handarbeit bei
 
 Der [fachliche Arbeitsentwurf](DOMAIN_MODEL.md) ordnet diesen implementierten Prototyp ein. Neue Anwendungsfälle und ihre Regeln werden vor weiterer Generierung aus der Fachlichkeit abgeleitet. Die bisherigen Quellen-/Auswahlregeln sind dadurch keine allgemeine Produktpolitik.
 
-Seit 0.6.0 liegen Fachwerte und Beobachtungsumschlag in getrennten Headern. Ein typisierter erzeugter Visitor trägt Standardfelder auch durch den Katalogadapter. Der vollständige Nachweis steht in [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md). Für den aktuellen Stand alle SDK-Verbraucher gegen 0.7 neu bauen; fachliche Skalierungsregeln bleiben unverändert.
+Seit 0.6.0 liegen Fachwerte und Beobachtungsumschlag in getrennten Headern. Ein typisierter erzeugter Visitor trägt Standardfelder auch durch den Katalogadapter. Der vollständige Nachweis steht in [IMPLEMENTATION_STEPS.md](IMPLEMENTATION_STEPS.md). Für den aktuellen Stand alle SDK-Verbraucher gegen 0.8 neu bauen; fachliche Skalierungsregeln bleiben unverändert.
 
 ## Problem und Entscheidung
 
@@ -76,7 +76,7 @@ Der Debugger sieht gewöhnliche Structs, optionale Werte und benannte Ports. Fü
 2. Die gemeinsame Quellenmechanik prüft Kontext und generierte Feldregeln. Erst bei Annahme ersetzt sie den Beitrag der Bindung und meldet deren betroffene EntityId zurück.
 3. Ein Index von EntityId auf Quellen-/Objektbindungen liefert nur die Kandidaten dieser Entität. Geliehene Referenzen bleiben auf die synchrone Projektion beschränkt und verlassen sie nicht.
 4. Die erzeugte Projektion wählt je **Ansichtsfeld** nach der bisherigen Politik: verfügbare Quelle, Priorität, stabiler Schlüssel. Herkunft wird pro Kandidatenbeobachtung einmal angelegt und zwischen Feldern geteilt.
-5. Nur eine inhaltlich geänderte Ansicht erhält die nächste Revision und wird als eigener Wert synchron gemeldet. Die Ansicht enthält keine Store-/SEN-Referenz. Spätere Qt-Zustellung bleibt Aufgabe des Präsentationsadapters.
+5. Nur eine inhaltlich geänderte Ansicht erhält die nächste Revision und wird als eigener Wert synchron gemeldet. Die Ansicht enthält keine Store-/SEN-Referenz. Seit 0.8 übernimmt sim::qt_presentation die gepufferte Qt-Zustellung mit erzeugten Feldbesuchern.
 
 Ein Quellenverlust bearbeitet nur Entitäten mit tatsächlichen Beiträgen dieser Quelle. Ein Epochwechsel entfernt deren alte Bindungen aus dem Index; die neue Sitzung muss neu binden. Objektentfernung entfernt ihre Indexbindung und behält die Generation als Tombstone. Der Anwendungskern erzeugt weiterhin keinen Thread und keine zusätzliche Queue.
 
@@ -108,6 +108,6 @@ Die Ausgabe enthält Feldzahl, Entitäten, Bindungen, Updates, Mikrosekunden und
 
 ## Umstellung von 0.4 auf 0.5
 
-Öffentliche Fachheader und benannte Motion-Methoden bleiben für die vorhandenen Aufrufer nutzbar. `MotionStore` ist nun ein Alias auf die gemeinsame Template-Implementierung statt einer separat kompilierten Klasse. `ObservationResult` und `GeoPosition` liegen gemeinsam in `sim::types`; die bisherigen Namen in `sim::entities` bleiben als Aliase erhalten. `ValueOrigin` wird unveränderlich geteilt statt als optionaler Wert gespeichert. Das ist eine C++-SDK-/ABI-Änderung: alle Kernverbraucher neu bauen und `find_package(SimBackend 0.7 CONFIG REQUIRED)` verwenden.
+Öffentliche Fachheader und benannte Motion-Methoden bleiben für die vorhandenen Aufrufer nutzbar. `MotionStore` ist nun ein Alias auf die gemeinsame Template-Implementierung statt einer separat kompilierten Klasse. `ObservationResult` und `GeoPosition` liegen gemeinsam in `sim::types`; die bisherigen Namen in `sim::entities` bleiben als Aliase erhalten. `ValueOrigin` wird unveränderlich geteilt statt als optionaler Wert gespeichert. Das ist eine C++-SDK-/ABI-Änderung: alle Kernverbraucher neu bauen und `find_package(SimBackend 0.8 CONFIG REQUIRED)` verwenden.
 
 Qt-Plugin-IID und der technische Backend-Vertrag ändern sich nicht. Seit 0.7.0 verbindet [sim::motion_runtime](MOTION_RUNTIME.md) den typisierten Fachport mit regulären Backend-Sessions. Fachwerte und gemeinsamer Zustandskern bleiben dabei ohne Qt baubar.

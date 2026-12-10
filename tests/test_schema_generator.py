@@ -46,6 +46,7 @@ class SchemaContract(unittest.TestCase):
             lambda s: s["view_fields"][0].update(source="unknown"),
             lambda s: s["view_fields"][0].update(name="revision"),
             lambda s: s["view_fields"][0].update(name="run"),
+            lambda s: s.update(view=s['name'] + 'ViewFields'),
             lambda s: s["enums"].update(Other=["On", "On"]),
         ]:
             with self.subTest(change=change):

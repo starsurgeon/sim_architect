@@ -17,6 +17,7 @@ Die Anforderungen leiten das Design. Die Tabelle unterscheidet implementierte te
 | A-11 | Eigene Fachbegriffe und Anwendungsfälle sollen die Verträge bestimmen. | Fachmodell vor Schema-, Adapter- und GUI-Abbildung; Entscheidung ADR 0006. | Arbeitsentwurf in [DOMAIN_MODEL.md](DOMAIN_MODEL.md) und [USE_CASES.md](USE_CASES.md); neue Fälle noch nicht implementiert. |
 | A-12 | Beobachtungen, Katalogplanung und Benutzerabsichten müssen unterscheidbar bleiben. | Getrennte Informationsrollen und passende Auswahlregeln; kein Katalog-Anfangswert als Live-Ersatz. | B-01/B-02 durch workspace-contract und echte JSON-Katalogprobe nachgewiesen; bestehende generische Fallback-Tests behalten ihren eigenen Umfang. |
 | A-13 | Zielvorgabe und direkte Zustandssetzung werden beide benötigt. | Getrennte Operationen und Fähigkeiten; Auftrag, gemeldete Ausführung und Wirkung getrennt verfolgen. | Vom Benutzer bestätigt; Größen des Prototyps vereinbart: Kurs/Geschwindigkeit über Grund und Höhe über MSL; Produktfähigkeiten und Ergebnisnachweise noch zu klären. |
+| A-14 | Qt soll ausschließlich eigene Fachansichten konsumieren; neue Standardfelder sollen bis zur Anzeige durchlaufen. | sim::qt_presentation ohne Application-/Backend-Abhängigkeit, erzeugte Feldbesucher und eigener Modellabschluss. | Qt-Modellvertrag, End-to-End-Probe und schema-qt-field-addition; sichtbare QML-Oberfläche bleibt ein eigener Schritt. |
 
 ## Bewusste Grenzen
 

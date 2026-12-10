@@ -1,6 +1,6 @@
 # Thread-Vertrag, Reihenfolge und Shutdown
 
-Stand 0.7.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
+Stand 0.8.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKFLOWS.md](WORKFLOWS.md) erklärt ihren Ablauf; [ADR 0003](adr/0003-session-control-event-channels.md) begründet die Aufteilung.
 
 ## Zuständigkeiten
 
@@ -9,7 +9,7 @@ Stand 0.7.0. Diese Regeln sind der Vertrag der aktuellen Implementierung. [WORKF
 | Thread der Backend-Steuerung | `PluginCatalog`, Plugin-Wurzelobjekt, öffentliche `BackendSessionController`-Aufrufe und dessen Signale |
 | Session-Ausführungsthread je Controller | Session erzeugen, starten, stoppen und zerstören; Eingangsereignisse prüfen |
 | Adaptereigene Datenquellen-Threads | Fremde Daten im erlaubten Kontext empfangen, in eigene Werte kopieren und `publish()` aufrufen |
-| Späterer GUI-Thread | Qt-Präsentationsmodelle ändern und QML anbinden |
+| Qt-Modellthread (später GUI) | Implementiertes Präsentationsmodell ändern; sichtbares QML folgt separat |
 
 In der Probe sind Hauptthread, Qt-Core-Eventloop und Thread der Backend-Steuerung identisch. `QueuedEventChannel` besitzt keinen Thread. Das `QThread`-Objekt selbst lebt bei der Steuerung; sein `session_context` wird dem verwalteten Ausführungsthread zugeordnet.
 
@@ -74,5 +74,7 @@ SEN-Adapter lesen und kopieren Daten im erlaubten SEN-Kontext; Busobjekte bleibe
 Die optionale [SEN-Referenzprobe](SEN_INTEGRATION.md) benutzt einen eigenen Testworker zum Fortschalten virtueller SEN-Zeit. SEN-Callbacks bleiben im SEN-Ausführungskontext. Eigene MotionFeedEvent-Werte werden durch dieselbe typisierte Kanalmechanik im Qt-Anwendungsthread zugestellt. Der Loader bleibt bis nach Worker-Join erhalten. Der Kanal wird vor seinem QObject-Ziel geschlossen. Diese Testtaktung legt keine Threadzahl oder Produktionsausführung der späteren SE fest.
 
 ## Bewegungsdaten und stärkerer Abschluss seit 0.7.0
+
+Seit 0.8.0 ergänzt [QT_PRESENTATION.md](QT_PRESENTATION.md) eine zweite Abschlussgrenze: Erst nach allen Kern-Callbacks wird MotionWorkspaceModel.finish angefordert. Sein eigenes finished bestätigt den letzten Qt-Modellstand. Die Präsentationssenke nimmt eigene Kopien aus dem Kernthread an, während Modellmethoden ausschließlich im Modellthread laufen. Sie erzeugt keinen weiteren Thread.
 
 [MOTION_RUNTIME.md](MOTION_RUNTIME.md) erklärt den getrennten Bewegungskanal und die optionale Session-Fähigkeit. Der generische finished-Nachweis bestätigt gestoppte/gejointe Schreiber und zerstörte Session; der Session-Ausführungsthread bleibt bis zur Controller-Zerstörung bestehen. MotionSessionController übernimmt danach noch wartende Bewegungswerte, beendet offene Datenversorgungen und meldet erst dann sein eigenes finished. Bereits gemeldete Quellenenden werden nicht doppelt erzeugt. Nach diesem Signal folgen keine eigenen Daten-/Statussignale. Ein zerstörter Empfänger bekommt keine Abschlusszustellung. Normales Budget und abschließender Drain werden dort ausdrücklich unterschieden.

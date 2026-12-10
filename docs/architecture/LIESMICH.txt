@@ -1,4 +1,4 @@
-SE-Anwendung: Architektur und Abläufe - Stand 0.7.0 - 10.12.2026
+SE-Anwendung: Architektur und Abläufe - Stand 0.8.0 - 10.12.2026
 
 SIM_Architektur_UML.pdf: Gesamtbeschreibung im A3-Querformat mit Vektordiagrammen.
 SIM_Architektur_UML.html: offline lesbare Gesamtbeschreibung mit eingebetteten SVGs und UML-Quellen.
@@ -7,10 +7,11 @@ Teil A: Fachentwurf, B-01/B-02 implementiert; Erzeugen und die getrennten Steuer
 Teil B: technischer Unterbau, Bewegungsdatenkern, Katalog und typisierter Session-Port; Begriffe, Ablauf, Anforderungen, Thread-Vertrag und Entscheidungen.
 Teil C: geplantes fachliches Zielbild; keine Zusage bereits implementierter SEN-/FOM-/GUI-Funktionalität.
 
-diagrams/: 24 editierbare PlantUML-Dateien, gemeinsame style.iuml, SVG-Exporte und Statusindex.
+diagrams/: 26 editierbare PlantUML-Dateien, gemeinsame style.iuml, SVG-Exporte und Statusindex.
 Sichten 01-12 sind geplant. Sichten 13-17 beschreiben die implementierte Grundlage.
 Sichten 18 und 20 ergänzen den fachlichen Arbeitsentwurf; 19 und 21 beschreiben den implementierten Beobachtungs-/Planungsschnitt.
 Sichten 22/23 beschreiben die bestätigte SEN-Testmodellbasis. Sicht 24 erklärt die reguläre Session-Anbindung und ihren geordneten Datenabschluss.
+Sichten 25/26 erklären das lesende Qt-Modell und seinen zusätzlichen Abschluss.
 OD-03 (technischer Loader/Plugin-Vertrag) ist durch ADR 0002 entschieden.
 OD-01/02/04/05/06/07 und die konkreten Fachverträge bleiben zu klären.
 
@@ -18,4 +19,4 @@ Die Markdown-Seiten unter docs und target-model.json sind die Inhaltsquellen.
 scripts/build_architecture_docs.py erzeugt die Exporte; Details stehen in README.md.
 document-build.json hält Quellbezüge fest; PRUEFUNG.json dokumentiert tatsächlich ausgeführte Prüfungen.
 
-SEN-Referenzintegration: 4b-/4c-/4d-Zielläufe durch Benutzer bestätigt; der zusätzliche sen-session-integration-Test aus 4e benötigt einen neuen Ziellauf.
+SEN-Referenzintegration: 4b-/4c-/4d-Zielläufe durch Benutzer bestätigt; auch sen-session-integration aus 4e ist für 1359bf7 bestätigt.

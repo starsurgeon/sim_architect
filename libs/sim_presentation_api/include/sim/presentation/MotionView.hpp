@@ -45,5 +45,24 @@ public:
   virtual void on_motion_view(EntityMotionView view) noexcept = 0;
 };
 
+struct MotionViewFields
+{
+  template <class Visitor> static void visit_observed(const EntityMotionView& value, Visitor visit)
+  {
+    visit(types::FieldDescription{"position_wgs84", "geo_position", "WGS84 degrees"}, value.position_wgs84);
+    visit(types::FieldDescription{"altitude_msl_m", "real", "m MSL"}, value.altitude_msl_m);
+    visit(types::FieldDescription{"course_over_ground_deg", "real", "degree true"}, value.course_over_ground_deg);
+    visit(types::FieldDescription{"ground_speed_mps", "real", "m/s ground"}, value.ground_speed_mps);
+  }
+
+  template <class Visitor> static void visit_planned(const entities::MotionState& value, Visitor visit)
+  {
+    visit(types::FieldDescription{"position_wgs84", "geo_position", "WGS84 degrees"}, value.position_wgs84);
+    visit(types::FieldDescription{"altitude_msl_m", "real", "m MSL"}, value.altitude_msl_m);
+    visit(types::FieldDescription{"course_over_ground_deg", "real", "degree true"}, value.course_over_ground_deg);
+    visit(types::FieldDescription{"ground_speed_mps", "real", "m/s ground"}, value.ground_speed_mps);
+  }
+};
+
 } // namespace sim::presentation
 #endif

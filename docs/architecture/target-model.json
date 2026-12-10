@@ -1,8 +1,8 @@
 {
   "title": "UML Architektur einer quellenunabhängigen SE Anwendung",
-  "version": "Zielbild 1.3 / Implementierungsstand 0.7.0",
+  "version": "Zielbild 1.3 / Implementierungsstand 0.8.0",
   "date": "10.12.2026",
-  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Teil A und Sichten 18-20 konkretisieren Fachmodell und Anwendungsfälle. Teil B beschreibt die technische Grundlage bis 0.7.0: Fachkern, Katalog, SEN-Testmodell und reguläre Sessions mit typisiertem Bewegungsport. Produkt-SE, Schreiboperationen und GUI bleiben offen.",
+  "scope": "Fachliches Gesamtzielbild. Die Sichten 01-12 sind noch nicht vollständig umgesetzt. Teil A konkretisiert Fachmodell und Anwendungsfälle. Teil B beschreibt Fachkern, Katalog, bestätigte SEN-Testmodellbasis bis 4e und Qt-Präsentationsmodell aus 4f. Produkt-SE, Schreiboperationen und sichtbare QML-Oberfläche bleiben offen.",
   "views": [
     {
       "id": "01_context",
@@ -10,7 +10,7 @@
       "intro": "Die Anwendung konsumiert und steuert eine fremde Synthetic Environment. Sie besitzt ihr eigenes fachliches Modell und ihre eigenen Schnittstellen. Entitäten, Umwelt und Kommunikation sind gleichberechtigte Fachbereiche.",
       "notes": [
         "Das SE-Projekt und seine SEN-Busse bleiben unter der Verantwortung des SE-Anbieters. Ein lokaler SEN-Client darf Bestandteil des eigenen Prozesses sein; die Simulation wird dadurch nicht Eigentum der Anwendung.",
-        "Die Pfeile zeigen das fachliche Gesamtziel. Der Qt-freie Bewegungsdatenkern ist seit 0.7.0 über einen typisierten Port an reguläre Backend-Sessions angebunden. SEN-Testmodellproben bis 4d sind bestätigt; die zusätzliche SEN-Session-Anbindung benötigt einen Ziellauf. Produkt-SE und GUI folgen später."
+        "Die Pfeile zeigen das Gesamtziel. Der eigene Fachkern ist über typisierte Ports an reguläre Backend-Sessions und seit 0.8 an ein lesendes Qt-Modell angebunden. SEN-Testmodellproben bis 4e sind bestätigt; Produkt-SE, QML-Oberfläche und Steuerung folgen separat."
       ]
     },
     {
@@ -401,7 +401,7 @@
     [
       "4",
       "Plugin- und SEN-Machbarkeit",
-      "SEN-Testmodellproben bis 4d sind vom Benutzer bestätigt. Die neue reguläre SEN-Testsession aus 4e benötigt einen Ziellauf. OD-01 und Produkt-Mappings erfordern weiterhin gesonderte Proben und SE-Unterlagen."
+      "SEN-Testmodellproben bis einschließlich regulärer Session-Anbindung 4e sind vom Benutzer bestätigt. OD-01 und Produkt-Mappings erfordern weiterhin gesonderte Proben und SE-Unterlagen."
     ],
     [
       "5",
@@ -411,7 +411,7 @@
     [
       "6",
       "Qt-Anbindung und echte SE",
-      "Die Qt-Runtime bindet bereits den lesenden Bewegungsport. Als nächste Grenzen folgen Qt-Präsentation und Produkt-SE; Produkt-FOM-Bindings sowie Verbindungs-/Steuerverträge fehlen weiterhin."
+      "Das lesende Qt-Präsentationsmodell ist seit 0.8.0 über eigene Ansichten angebunden. Sichtbare QML-Oberfläche und Produkt-SE folgen separat; Produkt-FOM-Bindings sowie Verbindungs-/Steuerverträge fehlen weiterhin."
     ]
   ],
   "references": [
@@ -441,5 +441,5 @@
       "Fachliche Übersetzungsgrenze gegenüber fremden Modellen."
     ]
   ],
-  "implementation_version": "0.7.0"
+  "implementation_version": "0.8.0"
 }

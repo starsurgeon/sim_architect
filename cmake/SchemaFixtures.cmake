@@ -48,4 +48,20 @@ if(SIM_BUILD_QT_BACKEND)
     add_test(NAME schema-role-field-addition COMMAND sim-catalog-extension-tests
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/planned_vertical_speed.json")
     set_tests_properties(schema-role-field-addition PROPERTIES TIMEOUT 30)
+    # Derselbe Produktionsadapter gegen ausschließlich im Schema ergänzte
+    # Fach-/Ansichtstypen. Kein Link auf die mit Basistypen übersetzte Bibliothek.
+    add_executable(sim-qt-presentation-extension-tests tests/QtPresentationExtensionTests.cpp
+        "${schema_fixture_dir}/extension/libs/sim_application/src/MotionApplication.cpp"
+        libs/sim_application/src/MotionWorkspace.cpp
+        libs/sim_catalog_adapter/src/ScenarioCatalog.cpp
+        libs/sim_qt_presentation/src/MotionWorkspaceModel.cpp
+        libs/sim_qt_presentation/include/sim/qt_presentation/MotionWorkspaceModel.hpp)
+    sim_schema_test(sim-qt-presentation-extension-tests "${schema_fixture_dir}/extension")
+    set_target_properties(sim-qt-presentation-extension-tests PROPERTIES AUTOMOC ON)
+    target_include_directories(sim-qt-presentation-extension-tests PRIVATE
+        libs/sim_catalog_adapter/include libs/sim_qt_presentation/include)
+    target_link_libraries(sim-qt-presentation-extension-tests PRIVATE sim_qt_support)
+    add_test(NAME schema-qt-field-addition COMMAND sim-qt-presentation-extension-tests
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/planned_vertical_speed.json")
+    set_tests_properties(schema-qt-field-addition PROPERTIES TIMEOUT 30)
 endif()

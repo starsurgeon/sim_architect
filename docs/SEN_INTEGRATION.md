@@ -33,7 +33,7 @@ Der Präfix muss beschreibbar sein. Ein bereits vorhandener Präfix wird nur bei
 
 Die sechs unabhängigen Python-Prüfungen testen die Auswahl des genauen Hostpakets, fehlende/mehrdeutige Pakete, veränderte Quellen, Weitergabe von Buildfehlern, die expliziten Host-/Buildprofile und fehlendes make vor dem ersten Download oder Conan-Aufruf. Sie bauen SEN nicht.
 
-Der Benutzer bestätigt am 10.12.2026 die Basistests aus 4b, 4c und 4d einschließlich Mehrbusbetrieb. Die Agentensitzung hat diese Zielläufe nicht selbst ausgeführt. Die neue [reguläre SEN-Testsession aus 4e](MOTION_RUNTIME.md) ist eine weitere Änderung und benötigt einen eigenen SEN-Ziellauf.
+Der Benutzer bestätigt am 10.12.2026 alle Tests bis 4e einschließlich sen-session-integration für 1359bf7. Die Agentensitzung hat diese SEN-Zielläufe nicht selbst ausgeführt. 0.8 ergänzt den [Qt-Präsentationsadapter](QT_PRESENTATION.md) und verlegt die unveränderte Kanalmechanik nach sim::qt_support; der aktuelle SEN-Build bleibt ein Regressionstest.
 
 Nach Teilschritt 4a bestehen nativ unter Windows alle 20 CTest-Suiten einschließlich Setup und echter Qt-Pretty-Printer. Die zusammengeführte Compose-Konfiguration wird von docker compose config --quiet akzeptiert; dafür wurde keine Docker-Engine gestartet.
 
@@ -125,6 +125,6 @@ cmake --build --preset gcc12-sen-debug
 ctest --preset gcc12-sen-debug -R '^sen-motion-integration$' --output-on-failure
 ~~~
 
-Aus der normalen WSL-Sitzung führt bash scripts/sen-container-check.sh den vollständigen Build und Testsatz aus. Die vorhandenen 4b-/4c-/4d-Proben sind bestätigt und bleiben als Regressionstests erhalten. Zusätzlich prüft sen-session-integration dieselben Mehrbusdaten hinter der regulären Factory-/Session-Grenze. Dieser neue Zielnachweis steht aus; die SEN-SDK muss dafür nicht neu gebaut werden.
+Aus der normalen WSL-Sitzung führt bash scripts/sen-container-check.sh den vollständigen Build und Testsatz aus. Die Proben bis einschließlich sen-session-integration sind vom Benutzer bestätigt. Nach Änderungen bleiben sie Regressionstests. Für den Qt-Präsentationsschritt muss die SEN-SDK nicht neu gebaut werden.
 
 Quellen: [SEN 0.7.1](https://github.com/airbus/sen/tree/076df0d2b59369423b357a2d504850962b1320df), [Upstream-Conan-Rezept](https://github.com/airbus/sen/blob/076df0d2b59369423b357a2d504850962b1320df/conanfile.py), [Conan-libtool-Rezept](https://github.com/conan-io/conan-center-index/blob/master/recipes/libtool/all/conanfile.py), [SEN-Subscription-Lebenszyklus](https://github.com/airbus/sen/blob/076df0d2b59369423b357a2d504850962b1320df/libs/core/include/sen/core/obj/subscription.h).

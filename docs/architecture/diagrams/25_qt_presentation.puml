@@ -1,0 +1,26 @@
+@startuml
+!include style.iuml
+title Implementiert 0.8.0: eigene Ansichten an der Qt-Präsentationsgrenze
+left to right direction
+component "Composition Root\nsim-qt-presentation-probe" as root
+component "sim_application\nMotionApplication / MotionWorkspace" as app
+component "sim_presentation_api\nMotionWorkspaceView / Sink\nMotionViewFields aus Schema" as api
+component "sim_qt_presentation\nMotionWorkspaceModel\nQt-Rollen / private Senke" as qt
+component "sim_qt_support\nTypedQueuedEventChannel\nfachneutrale Mechanik" as support
+component "sim_motion_runtime\nregulärer Bewegungsport" as runtime
+component "QtCore\nQAbstractListModel / Eventloop" as core
+root --> app : erzeugt / verbindet
+root --> qt : erzeugt / schließt ab
+root --> runtime : lädt Backend
+app --> api
+qt --> api : nur eigene Ansichten
+qt --> support : privat
+runtime --> support : privat
+qt --> core
+support --> core
+note bottom of qt
+  Kein Link gegen Application, State oder Backend-Runtime.
+  Keine SEN-/FOM-Typen. Kein eigener Thread.
+  QML-Oberfläche und Steuerung folgen separat.
+end note
+@enduml
